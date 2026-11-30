@@ -65,6 +65,7 @@ All stories are printed into the page by the skin, so they are present in the pa
 - The header button needs both a label and a link. So does the notification strip button.
 - A story with no title, typed or picked, is hidden completely. The stories that are left set the layout.
 - No image, typed or picked: the story shows a navy block with the "no image" label. With that label blank it is a plain navy block.
+- An image that will not load (not published yet, moved or mistyped): the story shows a navy block with the site logo repeated faintly across it (the white logo file the site header already uses), and the name and role over a featured image still show. It switches to the image on its own once the file exists. This needs the script; without it the block is plain grey.
 - Type "None": no icon on the image, even when a picked story has a type of its own. The picked story's type still sets the action label (Read, Listen or Watch); with no picked story a blank action label reads "Read".
 - Featured story with a picked story: the author's name moves onto the image, so the meta line under the summary shows only the date.
 - No link, typed or picked: the action link is hidden. The share button still shows and shares the page the visitor is on. A link of "#" is treated the same way when sharing.

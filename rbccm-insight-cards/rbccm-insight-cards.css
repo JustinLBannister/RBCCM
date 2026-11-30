@@ -433,6 +433,45 @@
 .rbccm-insight-cards__card-media.rbccm-insight-cards__card-media--outlook-2027.rbccm-insight-cards__card-media--placeholder {
   background: linear-gradient(180deg, #09254A 0%, #05152A 100%);
 }
+/* A story whose image will not load (not published yet, moved or
+   mistyped): the script marks the block --missing and adds a pattern
+   to it. The block turns navy with the site's white logo repeated
+   faintly across it, tilted, so the card never shows an empty grey
+   box. The logo is the file the site header already loads, so there
+   is nothing extra to upload. The pattern is a grid of that logo with
+   36px between copies (a repeating background cannot leave gaps
+   between copies of a file, so the script lays the logos out). It is
+   centred on the image block, which is far smaller, and clipped by
+   it. Badges, the type icon and the speaker's name stay on top. */
+.rbccm-insight-cards__card-media.rbccm-insight-cards__card-media--outlook-2027.rbccm-insight-cards__card-media--missing {
+  background: linear-gradient(180deg, #09254A 0%, #05152A 100%);
+}
+.rbccm-insight-cards__card-pattern.rbccm-insight-cards__card-pattern--outlook-2027 {
+  align-content: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 36px;
+  height: 846px;               /* 9 rows: 9 x 62 + 8 x 36 */
+  left: 50%;
+  margin: -423px 0 0 -654px;
+  opacity: 0.09;
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  transform: rotate(-14deg);
+  width: 1308px;               /* 8 across: 8 x 132 + 7 x 36 */
+}
+.rbccm-insight-cards__card-pattern-logo.rbccm-insight-cards__card-pattern-logo--outlook-2027 {
+  display: block;
+  flex: 0 0 auto;
+  height: 62px !important;
+  margin: 0 !important;
+  max-width: none !important;
+  width: 132px !important;
+}
+.rbccm-insight-cards__card-media.rbccm-insight-cards__card-media--outlook-2027.rbccm-insight-cards__card-media--missing .rbccm-insight-cards__card-img.rbccm-insight-cards__card-img--outlook-2027 {
+  visibility: hidden;          /* no broken-image mark or stray alt text */
+}
 .rbccm-insight-cards__card-img.rbccm-insight-cards__card-img--outlook-2027 {
   display: block;
   height: 100% !important;     /* fill the block; beat site-wide img { height: auto } */

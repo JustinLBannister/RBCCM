@@ -3,7 +3,7 @@
    Deploy path: /assets/rbccm/js/components/rbccm-insight-cards.js
    =========================================================================
    Runs on every [data-insight-cards] section. The skin prints every
-   story into the page; this file only adds three things, and all of
+   story into the page; this file only adds four things, and all of
    them stay hidden if it never loads:
 
    1. Share popup
@@ -38,6 +38,14 @@
       per story ([data-insight-carousel-nav]), keeps the current dot
       marked as the row scrolls, and scrolls to a story when its dot or
       an arrow is pressed.
+
+   4. Missing images
+      A story image that fails to load gets its block marked
+      __card-media--missing and a pattern added to it
+      (__card-pattern): the site's white logo, the file the header
+      already loads, laid out in a grid. The stylesheet shows it as a
+      navy block with the logo repeated faintly across it. The mark
+      comes off again if the image does load.
 
    Safe to include more than once (each section's skin outputs the
    script tag): sections are set up once and the page-level listeners
@@ -303,6 +311,51 @@
     build();
   }
 
+  /* ---------- Missing images ---------- */
+
+  var LOGO = '/assets/rbccm/images/rbc-cm-logo-white.svg';
+  var LOGO_COUNT = 72;         /* 8 across, 9 rows */
+
+  /* The logo pattern for a block whose image is missing. Decoration
+     only, hidden from screen readers. Put first in the block so the
+     badge, type icon and speaker's name stay on top of it. */
+  function addPattern(media) {
+    if (media.querySelector('.' + BLOCK + '__card-pattern')) return;
+    var box = document.createElement('span');
+    box.className = BLOCK + '__card-pattern ' + BLOCK + '__card-pattern--outlook-2027';
+    box.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < LOGO_COUNT; i++) {
+      var logo = document.createElement('img');
+      logo.className = BLOCK + '__card-pattern-logo ' + BLOCK + '__card-pattern-logo--outlook-2027';
+      logo.alt = '';
+      logo.width = 132;
+      logo.height = 62;
+      logo.src = LOGO;
+      box.appendChild(logo);
+    }
+    media.insertBefore(box, media.firstChild);
+  }
+
+  function watchImages(root) {
+    var missing = BLOCK + '__card-media--missing';
+    var imgs = root.querySelectorAll('.' + BLOCK + '__card-img');
+    for (var i = 0; i < imgs.length; i++) {
+      (function (img) {
+        var media = closest(img, '.' + BLOCK + '__card-media');
+        if (!media) return;
+        var miss = function () { media.classList.add(missing); addPattern(media); };
+        img.addEventListener('error', miss);
+        img.addEventListener('load', function () {
+          media.classList.remove(missing);
+          var box = media.querySelector('.' + BLOCK + '__card-pattern');
+          if (box) media.removeChild(box);
+        });
+        /* Already failed before this script ran. */
+        if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) miss();
+      })(imgs[i]);
+    }
+  }
+
   /* ---------- Set up each section once ---------- */
 
   function setup(root) {
@@ -329,6 +382,7 @@
     if (filters) filters.hidden = false;
 
     setupCarousel(root);
+    watchImages(root);
   }
 
   function init() {
