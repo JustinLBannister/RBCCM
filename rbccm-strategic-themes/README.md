@@ -31,7 +31,7 @@ Presents a short set of themes one at a time, each with its number, a title, a d
 
 ### What it does not do
 
-- It does not advance on a timer. The visitor moves through the themes by scrolling, with the numbered tabs, or with the previous and next buttons beside each theme's button.
+- It does not advance on a timer. The visitor moves through the themes by scrolling, with the numbered tabs, or with the previous and next buttons beside the theme's button. There is one set of these buttons; it stays in the same place and fades in with each theme.
 - Each drawn graphic plays through once when its theme shows, then rests; it plays again each time the visitor comes back to that theme. With the Loop animation setting on, the graphics keep repeating instead. The first graphic waits until the section scrolls into view. Pause only stops that movement part-way (the radar sweep, the tile highlights and so on), and starts it again. It does not change the scroll or the layout, and the visitor cannot turn the pinned scroll off. A pause lasts for the theme it was pressed on: moving to another theme, by scrolling, a tab or the previous and next buttons, starts the movement again.
 - The ring round the pause button shows how far the showing graphic is through its one play. It holds while paused, stays full once the graphic has finished, and starts again with each theme. When the graphic has finished, the button turns to play and pressing it plays the graphic again. It is decoration and is not read out.
 - The pause button shows only on themes with a drawn graphic. It shows with reduced motion turned on too, because the graphics play by default there as well.
@@ -82,9 +82,9 @@ All theme text and links are printed into the page by the skin, so they are pres
 - Headings: section heading is an h2, each theme title is an h3. The editor cannot change the levels.
 - The section is named for screen readers by its heading, or by "Section aria label" when that is filled in.
 - The themes are a numbered list. The visible "01 / 05" counter is hidden from screen readers because the list already gives the position.
-- The numbered tabs are buttons in a group named "Themes" (or the name typed in the tabs field). The showing one is marked as current.
+- The numbered tabs are a list of buttons named "Themes" (or the name typed in the tabs field), so a screen reader gives the number of themes and each one's place in the list. The showing one is marked as current.
 - Keyboard: Tab reaches each numbered tab; Enter or Space shows that theme; Left and Right arrows move to the next tab and show its theme. Focus stays on the tabs; it is not moved into the theme.
-- Previous, next and pause are real buttons named "Previous theme", "Next theme" and "Pause the animation", in a group named "Move between themes". Previous and next are marked as unavailable at the first and last theme. Pause is a toggle and says whether it is pressed. When the theme changes, focus stays on the same button.
+- Previous, next and pause are real buttons named "Previous theme", "Next theme" and "Pause the animation", in a group named "Move between themes". Previous and next are marked as unavailable at the first and last theme. Pause is a toggle and says whether it is pressed; it stays pressed from theme to theme until it is pressed again, and a theme that arrives while paused shows its graphic drawn and at rest. The same three buttons serve every theme, so focus stays on the button that was pressed and it is not read out again.
 - The graphics play once each time their theme shows, then stop (or keep repeating when Loop animation is on). Pause is the visitor's way to stop that movement part-way.
 - Only the showing theme can be reached. The other themes' text and buttons are hidden from the keyboard and from screen readers until their tab is chosen.
 - Each button names its theme for screen readers: the button label, a colon, then the title ("Watch the episode: Defense Outlook").
@@ -92,7 +92,7 @@ All theme text and links are printed into the page by the skin, so they are pres
 - The sideways swipe is touch only. The tabs do the same job for everyone else.
 - The tabs and the buttons show a focus outline.
 - Reduced motion: the tabs version is used and the glides between themes are off. The drawn graphics still play by default, and the pause button stops them.
-- A change of theme is not announced to screen readers; the chosen tab is marked as current.
+- When a tab or the previous or next button changes the theme, the new theme is announced ("Theme 2 of 5: {title}") and the chosen tab is marked as current. A change by scrolling or swiping is not announced.
 
 ### Open questions
 

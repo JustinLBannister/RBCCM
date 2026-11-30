@@ -1411,6 +1411,13 @@ h1.rbccm-hero__body,    p.rbccm-hero__body {
 .rbccm-hero .rbccm-hero__breadcrumbs {
   margin: 0;
 }
+/* The site's header script adds "shrink" to every nav on the page once
+   the page has scrolled a little, and the site's .shrink rule gives it
+   a fixed height. On the breadcrumbs that made the hero taller mid
+   scroll and the page jumped. The breadcrumbs keep their own height. */
+.rbccm-hero .rbccm-hero__breadcrumbs.shrink {
+  height: auto !important;
+}
 .rbccm-hero .rbccm-hero__breadcrumb-list {
   align-items: center;
   color: var(--rbccm-hero-crumb-color, #fff);

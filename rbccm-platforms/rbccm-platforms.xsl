@@ -287,12 +287,12 @@
       <xsl:when test="$field = 'body'">
         <xsl:choose>
           <!-- Outlook 2027 -->
-          <xsl:when test="$key = 'strategic-alternatives'">Uncover new ways to drive growth and create value with insights from our capital markets experts.</xsl:when>
-          <xsl:when test="$at = 'rbc-imagine@outlook-2027'">Discover the forces of change reshaping industries, economies and societies &#8211; and turn disruption into strategic direction.</xsl:when>
-          <xsl:when test="$at = 'rbc-economics@outlook-2027'">In-depth analysis and perspectives on the economic and market forces shaping the year ahead.</xsl:when>
-          <xsl:when test="$at = 'real-time-geopolitics@outlook-2027'">Timely insight into the geopolitical developments influencing economies, markets, and industries.</xsl:when>
-          <xsl:when test="$at = 'markets-in-motion@outlook-2027'">Perspectives on the trends, catalysts, and market developments shaping U.S. equities.</xsl:when>
-          <xsl:when test="$at = 'macro-minutes@outlook-2027'">Concise analysis of the latest economic and market developments from RBC&#8217;s strategists.</xsl:when>
+          <xsl:when test="$key = 'strategic-alternatives'">Uncover new ways to drive growth and create value from our capital markets experts.</xsl:when>
+          <xsl:when test="$at = 'rbc-imagine@outlook-2027'">Discover the forces of change reshaping industries, economies and societies.</xsl:when>
+          <xsl:when test="$at = 'rbc-economics@outlook-2027'">In-depth analysis and insights on the forces shaping businesses and markets.</xsl:when>
+          <xsl:when test="$at = 'real-time-geopolitics@outlook-2027'">Decode the evolving power dynamics around energy, commodities and security.</xsl:when>
+          <xsl:when test="$at = 'markets-in-motion@outlook-2027'">Nuanced, data-driven perspectives on the trends moving U.S. equity markets.</xsl:when>
+          <xsl:when test="$at = 'macro-minutes@outlook-2027'">High-conviction insights on the latest market and economic developments from RBC's desk strategists.</xsl:when>
           <!-- US Credentials -->
           <xsl:when test="$at = 'rbc-imagine@us-credentials'">Forward-looking insights into the disruptive forces redefining business and society.</xsl:when>
           <xsl:when test="$at = 'rbc-economics@us-credentials'">The macro backdrop and rates outlook behind every capital decision.</xsl:when>

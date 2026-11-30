@@ -431,7 +431,7 @@
               <xsl:call-template name="CARD">
                 <xsl:with-param name="n" select="1"/>
                 <xsl:with-param name="role" select="'feature'"/>
-                <xsl:with-param name="showShare" select="$SHOW_SHARE"/>
+                <xsl:with-param name="showShare" select="$SHOW_SHARE"/><xsl:with-param name="shareId" select="concat($ID_BASE, '-share')"/>
                 <xsl:with-param name="noImageLabel" select="$NO_IMAGE_LABEL"/>
               </xsl:call-template>
               <xsl:if test="$SIDE_COUNT &gt; 0">
@@ -440,10 +440,10 @@
                     <p class="rbccm-insight-cards__side-heading rbccm-insight-cards__side-heading--outlook-2027" data-animate="fadeInUp"><xsl:value-of select="$SIDE_HEADING"/></p>
                   </xsl:if>
                   <ul class="rbccm-insight-cards__list rbccm-insight-cards__list--outlook-2027">
-                    <xsl:call-template name="CARD"><xsl:with-param name="n" select="2"/><xsl:with-param name="role" select="$SIDE_ROLE"/><xsl:with-param name="showShare" select="$SHOW_SHARE"/><xsl:with-param name="noImageLabel" select="$NO_IMAGE_LABEL"/></xsl:call-template>
-                    <xsl:call-template name="CARD"><xsl:with-param name="n" select="3"/><xsl:with-param name="role" select="$SIDE_ROLE"/><xsl:with-param name="showShare" select="$SHOW_SHARE"/><xsl:with-param name="noImageLabel" select="$NO_IMAGE_LABEL"/></xsl:call-template>
-                    <xsl:call-template name="CARD"><xsl:with-param name="n" select="4"/><xsl:with-param name="role" select="$SIDE_ROLE"/><xsl:with-param name="showShare" select="$SHOW_SHARE"/><xsl:with-param name="noImageLabel" select="$NO_IMAGE_LABEL"/></xsl:call-template>
-                    <xsl:call-template name="CARD"><xsl:with-param name="n" select="5"/><xsl:with-param name="role" select="$SIDE_ROLE"/><xsl:with-param name="showShare" select="$SHOW_SHARE"/><xsl:with-param name="noImageLabel" select="$NO_IMAGE_LABEL"/></xsl:call-template>
+                    <xsl:call-template name="CARD"><xsl:with-param name="n" select="2"/><xsl:with-param name="role" select="$SIDE_ROLE"/><xsl:with-param name="showShare" select="$SHOW_SHARE"/><xsl:with-param name="shareId" select="concat($ID_BASE, '-share')"/><xsl:with-param name="noImageLabel" select="$NO_IMAGE_LABEL"/></xsl:call-template>
+                    <xsl:call-template name="CARD"><xsl:with-param name="n" select="3"/><xsl:with-param name="role" select="$SIDE_ROLE"/><xsl:with-param name="showShare" select="$SHOW_SHARE"/><xsl:with-param name="shareId" select="concat($ID_BASE, '-share')"/><xsl:with-param name="noImageLabel" select="$NO_IMAGE_LABEL"/></xsl:call-template>
+                    <xsl:call-template name="CARD"><xsl:with-param name="n" select="4"/><xsl:with-param name="role" select="$SIDE_ROLE"/><xsl:with-param name="showShare" select="$SHOW_SHARE"/><xsl:with-param name="shareId" select="concat($ID_BASE, '-share')"/><xsl:with-param name="noImageLabel" select="$NO_IMAGE_LABEL"/></xsl:call-template>
+                    <xsl:call-template name="CARD"><xsl:with-param name="n" select="5"/><xsl:with-param name="role" select="$SIDE_ROLE"/><xsl:with-param name="showShare" select="$SHOW_SHARE"/><xsl:with-param name="shareId" select="concat($ID_BASE, '-share')"/><xsl:with-param name="noImageLabel" select="$NO_IMAGE_LABEL"/></xsl:call-template>
                   </ul>
                 </div>
               </xsl:if>
@@ -454,11 +454,11 @@
           <xsl:otherwise>
             <ul class="rbccm-insight-cards__list rbccm-insight-cards__list--outlook-2027">
               <xsl:if test="$HAS_CAROUSEL"><xsl:attribute name="data-insight-carousel"></xsl:attribute></xsl:if>
-              <xsl:call-template name="CARD"><xsl:with-param name="n" select="1"/><xsl:with-param name="showShare" select="$SHOW_SHARE"/><xsl:with-param name="noImageLabel" select="$NO_IMAGE_LABEL"/></xsl:call-template>
-              <xsl:call-template name="CARD"><xsl:with-param name="n" select="2"/><xsl:with-param name="showShare" select="$SHOW_SHARE"/><xsl:with-param name="noImageLabel" select="$NO_IMAGE_LABEL"/></xsl:call-template>
-              <xsl:call-template name="CARD"><xsl:with-param name="n" select="3"/><xsl:with-param name="showShare" select="$SHOW_SHARE"/><xsl:with-param name="noImageLabel" select="$NO_IMAGE_LABEL"/></xsl:call-template>
-              <xsl:call-template name="CARD"><xsl:with-param name="n" select="4"/><xsl:with-param name="showShare" select="$SHOW_SHARE"/><xsl:with-param name="noImageLabel" select="$NO_IMAGE_LABEL"/></xsl:call-template>
-              <xsl:call-template name="CARD"><xsl:with-param name="n" select="5"/><xsl:with-param name="showShare" select="$SHOW_SHARE"/><xsl:with-param name="noImageLabel" select="$NO_IMAGE_LABEL"/></xsl:call-template>
+              <xsl:call-template name="CARD"><xsl:with-param name="n" select="1"/><xsl:with-param name="showShare" select="$SHOW_SHARE"/><xsl:with-param name="shareId" select="concat($ID_BASE, '-share')"/><xsl:with-param name="noImageLabel" select="$NO_IMAGE_LABEL"/></xsl:call-template>
+              <xsl:call-template name="CARD"><xsl:with-param name="n" select="2"/><xsl:with-param name="showShare" select="$SHOW_SHARE"/><xsl:with-param name="shareId" select="concat($ID_BASE, '-share')"/><xsl:with-param name="noImageLabel" select="$NO_IMAGE_LABEL"/></xsl:call-template>
+              <xsl:call-template name="CARD"><xsl:with-param name="n" select="3"/><xsl:with-param name="showShare" select="$SHOW_SHARE"/><xsl:with-param name="shareId" select="concat($ID_BASE, '-share')"/><xsl:with-param name="noImageLabel" select="$NO_IMAGE_LABEL"/></xsl:call-template>
+              <xsl:call-template name="CARD"><xsl:with-param name="n" select="4"/><xsl:with-param name="showShare" select="$SHOW_SHARE"/><xsl:with-param name="shareId" select="concat($ID_BASE, '-share')"/><xsl:with-param name="noImageLabel" select="$NO_IMAGE_LABEL"/></xsl:call-template>
+              <xsl:call-template name="CARD"><xsl:with-param name="n" select="5"/><xsl:with-param name="showShare" select="$SHOW_SHARE"/><xsl:with-param name="shareId" select="concat($ID_BASE, '-share')"/><xsl:with-param name="noImageLabel" select="$NO_IMAGE_LABEL"/></xsl:call-template>
             </ul>
             <!-- Phones, swipe row only: arrows and dots. Printed hidden;
                  the script adds one dot per story and shows them, so a
@@ -517,10 +517,14 @@
         </xsl:if>
 
         <!-- Share popup. One per section, hidden; the script moves it
-             next to the share button that was pressed and fills in the
-             links for that story. -->
+             straight after the share button that was pressed and fills
+             in the links for that story. It is a plain group that the
+             share buttons show and hide (aria-controls points at its
+             id), not a dialog: Tab moves through it and on down the
+             page. -->
         <xsl:if test="$SHOW_SHARE and $COUNT &gt; 0">
-          <div class="rbccm-insight-cards__share rbccm-insight-cards__share--outlook-2027" role="dialog" aria-label="Share" hidden="hidden" data-insight-share-panel="">
+          <div class="rbccm-insight-cards__share rbccm-insight-cards__share--outlook-2027" role="group" aria-label="Share" hidden="hidden" data-insight-share-panel="">
+            <xsl:attribute name="id"><xsl:value-of select="$ID_BASE"/>-share</xsl:attribute>
             <div class="rbccm-insight-cards__share-head rbccm-insight-cards__share-head--outlook-2027">
               <p class="rbccm-insight-cards__share-title rbccm-insight-cards__share-title--outlook-2027">Share</p>
               <button type="button" class="rbccm-insight-cards__share-close rbccm-insight-cards__share-close--outlook-2027" aria-label="Close share options" data-insight-share-close="">
@@ -626,6 +630,7 @@
     <xsl:param name="n"/>
     <xsl:param name="role" select="'card'"/>
     <xsl:param name="showShare" select="true()"/>
+    <xsl:param name="shareId"/>
     <xsl:param name="noImageLabel"/>
 
     <xsl:variable name="UPPER" select="'ABCDEFGHIJKLMNOPQRSTUVWXYZ'"/>
@@ -930,9 +935,14 @@
                     <xsl:call-template name="iconArrow"><xsl:with-param name="class" select="'rbccm-insight-cards__card-action-icon rbccm-insight-cards__card-action-icon--outlook-2027'"/></xsl:call-template>
                   </a>
                 </xsl:if>
-                <!-- Share button. Printed hidden; the script shows it. -->
+                <!-- Share button. Printed hidden; the script shows it.
+                     aria-expanded says whether the share options are
+                     open and aria-controls names them. -->
                 <xsl:if test="$showShare">
-                  <button type="button" class="rbccm-insight-cards__card-share rbccm-insight-cards__card-share--outlook-2027" aria-haspopup="dialog" aria-expanded="false" hidden="hidden" data-insight-share="">
+                  <button type="button" class="rbccm-insight-cards__card-share rbccm-insight-cards__card-share--outlook-2027" aria-expanded="false" hidden="hidden" data-insight-share="">
+                    <xsl:if test="$shareId != ''">
+                      <xsl:attribute name="aria-controls"><xsl:value-of select="$shareId"/></xsl:attribute>
+                    </xsl:if>
                     <xsl:attribute name="aria-label"><xsl:value-of select="concat('Share: ', $TITLE)"/></xsl:attribute>
                     <xsl:attribute name="data-insight-share-title"><xsl:value-of select="$TITLE"/></xsl:attribute>
                     <xsl:if test="normalize-space($LINK) != ''">

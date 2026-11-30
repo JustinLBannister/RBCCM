@@ -126,11 +126,25 @@
 }
 
 /* ---------- Numbered tabs: progress bar, number, short title ---------- */
+/* A list of buttons, one per theme, so a screen reader gives the
+   number of themes and each one's place. */
 .rbccm-strategic-themes__tabs.rbccm-strategic-themes__tabs--outlook-2027 {
   display: grid;
   gap: 10px;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rbccm-strategic-themes__tabs-item.rbccm-strategic-themes__tabs-item--outlook-2027 {
+  display: flex;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+.rbccm-strategic-themes__tabs-item.rbccm-strategic-themes__tabs-item--outlook-2027::before {
+  content: none;               /* no site-wide list bullets */
 }
 .rbccm-strategic-themes__tab.rbccm-strategic-themes__tab--outlook-2027 {
   -webkit-appearance: none;
@@ -141,6 +155,7 @@
   color: #666666;              /* 5.2:1 on the section background (#898989 was 3.2:1, under the 4.5:1 needed for text) */
   cursor: pointer;
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 8px;
   margin: 0;
@@ -360,11 +375,57 @@
 }
 
 /* ---------- Button row: the theme's button, then previous, next, pause ----------
-   The round buttons are printed hidden and shown by the script.
-   Previous and next step one theme and go pale at each end. Pause
-   stops the movement that repeats in the drawn graphics (see "Paused"
-   under the graphics) and starts it again; nothing else changes. It
-   shows on themes that have a drawn graphic. */
+   There is one set of round buttons for the whole section, printed
+   after the list, hidden, and shown by the script. Each theme's row
+   keeps a gap for them (__controls-space) and the script places the
+   set over the showing theme's gap, so the same three buttons stay put
+   as the themes change. With the script the themes' text blocks share
+   one height (--rbccm-themes-text, the tallest) and the row sits at
+   the bottom of it, which keeps the gap in the same place on every
+   theme. Previous and next step one theme and go pale at each end.
+   Pause stops the movement in the drawn graphics (see "Paused" under
+   the graphics) and starts it again; nothing else changes. It shows on
+   themes that have a drawn graphic. */
+.rbccm-strategic-themes__inner.rbccm-strategic-themes__inner--outlook-2027 {
+  position: relative;          /* the round buttons are placed against this */
+}
+.rbccm-strategic-themes--enhanced .rbccm-strategic-themes__text.rbccm-strategic-themes__text--outlook-2027 {
+  min-height: var(--rbccm-themes-text, 0px);
+}
+.rbccm-strategic-themes--enhanced .rbccm-strategic-themes__actions.rbccm-strategic-themes__actions--outlook-2027 {
+  margin-top: auto;
+  padding-top: 6px;
+}
+.rbccm-strategic-themes__controls-space.rbccm-strategic-themes__controls-space--outlook-2027 {
+  display: none;
+  flex: 0 0 auto;
+  height: 36px;
+  width: 124px;                /* three 36px buttons and two 8px gaps */
+}
+.rbccm-strategic-themes__controls-space.rbccm-strategic-themes__controls-space--outlook-2027.rbccm-strategic-themes__controls-space--short {
+  width: 80px;                 /* no pause on a theme without a drawn graphic */
+}
+.rbccm-strategic-themes--enhanced .rbccm-strategic-themes__controls-space.rbccm-strategic-themes__controls-space--outlook-2027 {
+  display: block;
+}
+/* The round buttons fade in with each theme, alongside the theme's
+   text. Opacity only: they stay where they are. The script restarts
+   the fade and sets its delay to match the button row. */
+.rbccm-strategic-themes__controls.rbccm-strategic-themes__controls--outlook-2027.rbccm-strategic-themes__controls--in {
+  animation: rbccm-themes-fade 0.6s both;
+}
+/* Read out by screen readers when a button changes the theme; not shown. */
+.rbccm-strategic-themes__status.rbccm-strategic-themes__status--outlook-2027 {
+  border: 0;
+  clip: rect(0 0 0 0);
+  height: 1px;
+  margin: -1px !important;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
 .rbccm-strategic-themes__actions.rbccm-strategic-themes__actions--outlook-2027 {
   align-items: center;
   align-self: stretch;
@@ -380,6 +441,10 @@
   display: flex;
   flex: 0 0 auto;
   gap: 8px;
+  left: 0;                     /* set by the script */
+  position: absolute;
+  top: 0;
+  z-index: 2;                  /* above the themes, which overlap */
 }
 .rbccm-strategic-themes__control.rbccm-strategic-themes__control--outlook-2027 {
   -webkit-appearance: none;
@@ -464,12 +529,21 @@
     height: 34px;
     width: 34px;
   }
+  .rbccm-strategic-themes__controls-space.rbccm-strategic-themes__controls-space--outlook-2027 {
+    height: 34px;
+    width: 118px;
+  }
+  .rbccm-strategic-themes__controls-space.rbccm-strategic-themes__controls-space--outlook-2027.rbccm-strategic-themes__controls-space--short {
+    width: 76px;
+  }
 }
+/* Pause shows the play icon while paused and once the graphic has
+   played through (--resting, set by the script). */
 .rbccm-strategic-themes__control-icon.rbccm-strategic-themes__control-icon--outlook-2027.rbccm-strategic-themes__control-icon--play,
-.rbccm-strategic-themes__control.rbccm-strategic-themes__control--outlook-2027[aria-pressed="true"] .rbccm-strategic-themes__control-icon.rbccm-strategic-themes__control-icon--outlook-2027.rbccm-strategic-themes__control-icon--pause {
+.rbccm-strategic-themes__control.rbccm-strategic-themes__control--outlook-2027.rbccm-strategic-themes__control--resting .rbccm-strategic-themes__control-icon.rbccm-strategic-themes__control-icon--outlook-2027.rbccm-strategic-themes__control-icon--pause {
   display: none;
 }
-.rbccm-strategic-themes__control.rbccm-strategic-themes__control--outlook-2027[aria-pressed="true"] .rbccm-strategic-themes__control-icon.rbccm-strategic-themes__control-icon--outlook-2027.rbccm-strategic-themes__control-icon--play {
+.rbccm-strategic-themes__control.rbccm-strategic-themes__control--outlook-2027.rbccm-strategic-themes__control--resting .rbccm-strategic-themes__control-icon.rbccm-strategic-themes__control-icon--outlook-2027.rbccm-strategic-themes__control-icon--play {
   display: block;
 }
 
@@ -734,7 +808,7 @@
   }
   .rbccm-strategic-themes--pinned .rbccm-strategic-themes__text.rbccm-strategic-themes__text--outlook-2027 {
     gap: clamp(10px, 2vh, 18px);
-    min-height: clamp(200px, 34vh, 300px);
+    min-height: max(clamp(200px, 34vh, 300px), var(--rbccm-themes-text, 0px));
   }
   .rbccm-strategic-themes--pinned .rbccm-strategic-themes__count-num.rbccm-strategic-themes__count-num--outlook-2027 {
     font-size: clamp(38px, 6.5vh, 50px);
@@ -1144,9 +1218,10 @@
    Each graphic plays through once when its theme shows, then rests.
    Paused part-way, its moving parts stop where they are: the radar sweep and pings, the tile highlights, the cell wave,
    the dot on the chain, the pulse on the chart and the flicker in the
-   leaf. The script clears the pause when the theme changes, so the
-   next theme plays. These rules come after the repeating ones, which
-   would otherwise set the parts running again. */
+   leaf. The pause carries over when the theme changes: the script
+   shows the next theme's graphic drawn and at rest. These rules come
+   after the repeating ones, which would otherwise set the parts
+   running again. */
 .rbccm-strategic-themes--still .rbccm-strategic-themes__item--shown .rbccm-strategic-themes__graphic.rbccm-strategic-themes__graphic--outlook-2027 .rbccm-strategic-themes__gfx-radar-sweep,
 .rbccm-strategic-themes--still .rbccm-strategic-themes__item--shown .rbccm-strategic-themes__graphic.rbccm-strategic-themes__graphic--outlook-2027 .rbccm-strategic-themes__gfx-blip-ring,
 .rbccm-strategic-themes--still .rbccm-strategic-themes__item--shown .rbccm-strategic-themes__graphic.rbccm-strategic-themes__graphic--outlook-2027 .rbccm-strategic-themes__gfx-tile,

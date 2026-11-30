@@ -27,22 +27,37 @@
                 tabs switch it. Left and right arrow keys on a tab, and
                 a sideways swipe on the themes, do the same.
 
-   Each theme has round buttons beside its own button
-   ([data-strategic-themes-control]): previous, next and pause.
+   The tabs are a list of buttons ([data-strategic-themes-tab]); the
+   showing theme's button carries aria-current.
+
+   One set of round buttons serves the whole section
+   ([data-strategic-themes-controls]): previous, next and pause. They
+   are the same three buttons whichever theme shows, so focus stays on
+   the one that was pressed. They fade in with each theme (class
+   __controls--in), staying where they are. Each theme keeps a gap for them beside its
+   own button ([data-strategic-themes-controls-space]) and the script
+   places the set over the showing theme's gap. The themes' text blocks
+   are given one height (--rbccm-themes-text, the tallest), so the gap,
+   and the buttons with it, stay where they are from theme to theme.
+   When a button or tab changes the theme, the new theme is read out
+   through [data-strategic-themes-status].
+
    Previous and next step one theme. Each drawn graphic plays through
    once when its theme shows, then rests. Pause stops that movement
-   part-way (class --still on the section) and starts it again; the scroll and the layout do not change. Moving to
-   another theme, by any route, starts the movement again, so a theme
-   never arrives paused. Pause shows on themes that have a drawn
-   graphic. The graphics always start moving, whatever the device's
-   reduced-motion setting; pause is how a visitor turns them off. The
-   ring round the pause button shows how far through its one play the
-   showing graphic is (up to the end of its last animation). It holds
-   while paused and stays full once the graphic has finished. The
-   button then shows play, and pressing it plays the graphic again.
-   With --loop on the section (the LoopAnimation field) the graphics
-   keep repeating instead, and the ring shows how far through one
-   round the graphic is.
+   part-way (class --still on the section) and starts it again; the
+   scroll and the layout do not change. Pause is a toggle
+   (aria-pressed) and stays pressed from theme to theme: a theme that
+   arrives while paused shows its graphic drawn and at rest. Pause
+   shows on themes that have a drawn graphic. The graphics always start
+   moving, whatever the device's reduced-motion setting; pause is how
+   a visitor turns them off. The ring round the pause button shows how
+   far through its one play the showing graphic is (up to the end of
+   its last animation). It holds while paused and stays full once the
+   graphic has finished. The button then shows play (class
+   __control--resting), and pressing it plays the graphic again. With
+   --loop on the section (the LoopAnimation field) the graphics keep
+   repeating instead, and the ring shows how far through one round the
+   graphic is.
 
    The state is re-chosen on resize. On each theme:
      --active   the theme that is showing (text visible, tab marked)
@@ -338,11 +353,17 @@
     root.setAttribute('data-strategic-themes-ready', 'true');
 
     var stage = root.querySelector('.' + BLOCK + '__stage');
+    var inner = root.querySelector('.' + BLOCK + '__inner');
     var items = [].slice.call(root.querySelectorAll('[data-strategic-themes-item]'));
     var tabsBox = root.querySelector('[data-strategic-themes-tabs]');
     var tabs = [].slice.call(root.querySelectorAll('[data-strategic-themes-tab]'));
     var fills = tabs.map(function (tab) { return tab.querySelector('.' + BLOCK + '__tab-fill'); });
     var slides = items.map(function (item) { return item.querySelector('.' + BLOCK + '__slide'); });
+    var texts = items.map(function (item) { return item.querySelector('.' + BLOCK + '__text'); });
+    var spaces = items.map(function (item) { return item.querySelector('[data-strategic-themes-controls-space]'); });
+    var controlsBox = root.querySelector('[data-strategic-themes-controls]');
+    var ring = controlsBox ? controlsBox.querySelector('[data-strategic-themes-ring]') : null;
+    var status = root.querySelector('[data-strategic-themes-status]');
     var count = items.length;
     if (!stage || !count) return;
 
@@ -357,44 +378,101 @@
     var lead = 0;
     var frame = 0;
     var still = false;         /* the visitor paused the graphics */
+    var sayAt = -1;            /* the theme a button asked for: read it out when it shows */
     /* --loop (the LoopAnimation field): the graphics keep repeating,
        so they never finish and the ring follows one round at a time. */
     var looping = root.classList.contains(BLOCK + '--loop');
 
-    function control(item, kind) {
-      return item ? item.querySelector('[data-strategic-themes-control="' + kind + '"]') : null;
+    function control(kind) {
+      return controlsBox ? controlsBox.querySelector('[data-strategic-themes-control="' + kind + '"]') : null;
+    }
+
+    function drawn(item) {
+      return !!(item && item.querySelector('[data-strategic-themes-graphic]'));
     }
 
     /* Previous and next go pale at each end. Pause shows on a theme
-       with a drawn graphic. It reads as pressed (the play icon) while
-       paused and once the graphic has played through; pressing it
+       with a drawn graphic. It is pressed for as long as the visitor
+       has the graphics paused. It also shows the play icon (class
+       --resting) once the graphic has played through; pressing it
        then plays the graphic again. */
     function syncControls() {
-      items.forEach(function (item) {
-        var prev = control(item, 'prev');
-        var next = control(item, 'next');
-        var pause = control(item, 'pause');
-        if (prev) prev.setAttribute('aria-disabled', active <= 0 ? 'true' : 'false');
-        if (next) next.setAttribute('aria-disabled', active >= count - 1 ? 'true' : 'false');
-        if (pause) {
-          pause.hidden = !item.querySelector('[data-strategic-themes-graphic]');
-          pause.setAttribute('aria-pressed', still || (loopDone && item === items[active]) ? 'true' : 'false');
-        }
+      var prev = control('prev');
+      var next = control('next');
+      var pause = control('pause');
+      if (prev) prev.setAttribute('aria-disabled', active <= 0 ? 'true' : 'false');
+      if (next) next.setAttribute('aria-disabled', active >= count - 1 ? 'true' : 'false');
+      if (pause) {
+        pause.hidden = !drawn(items[active]);
+        pause.setAttribute('aria-pressed', still ? 'true' : 'false');
+        pause.classList.toggle(BLOCK + '__control--resting', still || loopDone);
+      }
+    }
+
+    /* One height for every theme's text block (the tallest), then the
+       round buttons over the showing theme's gap. Positions are summed
+       from the layout offsets, which ignore the rise-in animation. */
+    function place() {
+      root.style.setProperty('--rbccm-themes-text', '0px');
+      var tallest = 0;
+      texts.forEach(function (text) { if (text) tallest = Math.max(tallest, text.offsetHeight); });
+      root.style.setProperty('--rbccm-themes-text', tallest + 'px');
+      spaces.forEach(function (space, i) {
+        if (space) space.classList.toggle(BLOCK + '__controls-space--short', !drawn(items[i]));
       });
+      var space = spaces[active];
+      if (!controlsBox || !inner || !space) return;
+      var x = 0;
+      var y = 0;
+      var node = space;
+      while (node && node !== inner) {
+        x += node.offsetLeft;
+        y += node.offsetTop;
+        node = node.offsetParent;
+        if (node && node !== inner) { x += node.clientLeft; y += node.clientTop; }
+      }
+      if (node !== inner) return;
+      controlsBox.style.left = x + 'px';
+      controlsBox.style.top = y + 'px';
+    }
+
+    /* The round buttons fade in with each theme, in step with the
+       button row they sit in (each line of the text starts 0.06s after
+       the one above). They are the same buttons and do not move; only
+       their opacity changes, so nothing is read out again. */
+    function fadeControls() {
+      if (!controlsBox) return;
+      var row = spaces[active] ? spaces[active].parentNode : null;
+      var line = row ? [].indexOf.call(row.parentNode.children, row) : 0;
+      var fade = BLOCK + '__controls--in';
+      controlsBox.classList.remove(fade);
+      void controlsBox.offsetWidth;
+      controlsBox.style.animationDelay = (Math.max(0, line) * 0.06).toFixed(2) + 's';
+      controlsBox.classList.add(fade);
+    }
+
+    /* Paused when the theme arrived: show its graphic drawn and at
+       rest. Animations that end are taken to their end; ones that
+       repeat stay held at their start by --still. */
+    function settle() {
+      if (!still) return;
+      var box = items[active] && items[active].querySelector('[data-strategic-themes-graphic]');
+      if (!box || !box.getAnimations) return;
+      box.getAnimations({ subtree: true }).forEach(function (animation) {
+        var timing = animation.effect && animation.effect.getComputedTiming ? animation.effect.getComputedTiming() : null;
+        if (timing && isFinite(timing.endTime)) animation.finish();
+      });
+      if (!looping) {
+        loopItem = active;
+        loopDone = true;
+        syncControls();
+      }
+      startRing();
     }
 
     function setActive(index) {
       if (index === active) return;
-      /* A round button that has focus is about to be hidden with its
-         theme: note which one, and hand focus to the same button on
-         the theme that is coming in. */
-      var held = document.activeElement;
-      var kind = held && items[active] && items[active].contains(held) && held.getAttribute('data-strategic-themes-control');
       active = index;
-      /* A pause lasts for the theme it was pressed on, and the theme
-         coming in plays from the start. */
-      still = false;
-      root.classList.remove(BLOCK + '--still');
       resetLoop();
       startRing();
       items.forEach(function (item, i) { item.classList.toggle(BLOCK + '__item--active', i === index); });
@@ -404,9 +482,15 @@
         else tab.removeAttribute('aria-current');
       });
       syncControls();
-      if (kind) {
-        var same = control(items[index], kind);
-        if (same) same.focus({ preventScroll: true });
+      place();
+      fadeControls();
+      /* The graphic's animations begin on the next frame, once the
+         theme is marked as shown. */
+      if (still) window.requestAnimationFrame(settle);
+      if (index === sayAt && status) {
+        var heading = items[index].querySelector('.' + BLOCK + '__title');
+        status.textContent = 'Theme ' + (index + 1) + ' of ' + count + (heading ? ': ' + heading.textContent : '');
+        sayAt = -1;
       }
     }
 
@@ -478,8 +562,10 @@
       return window.pageYOffset + rect.top - offset + lead + (index / (count - 1)) * range + 1;
     }
 
+    /* A button or tab asked for a theme. */
     function go(index) {
       index = clamp(index, 0, count - 1);
+      sayAt = index !== active ? index : -1;
       if (mode !== 'pinned') { show(index); return; }
       window.scrollTo({ top: themeTop(index), behavior: 'smooth' });
     }
@@ -525,6 +611,7 @@
       }
       if (mode === 'pinned') update();
       syncControls();
+      place();
     }
 
     /* Pause: stop or restart the movement in the showing graphic. Once
@@ -595,7 +682,6 @@
     function drawRing() {
       ringFrame = 0;
       var item = items[active];
-      var ring = item && item.querySelector('[data-strategic-themes-ring]');
       if (ring) {
         var now = Date.now();
         if (looping) {
@@ -682,7 +768,9 @@
     window.addEventListener('load', chooseMode);
     if (motionQuery.addEventListener) motionQuery.addEventListener('change', chooseMode);
     chooseMode();
-    [].forEach.call(root.querySelectorAll('[data-strategic-themes-controls]'), function (box) { box.hidden = false; });
+    if (controlsBox) controlsBox.hidden = false;
+    place();
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(place);
     startRing();
   }
 

@@ -199,17 +199,22 @@
               </header>
             </xsl:if>
 
-            <!-- Numbered tabs. Printed hidden; the script shows them, so
-                 a page without the script has no dead buttons. -->
+            <!-- Numbered tabs: a list of buttons, one per theme, so a
+                 screen reader gives the number of themes and the place
+                 of each ("2 of 5"); the showing theme's button carries
+                 aria-current. role="list" keeps the list announced
+                 with its bullets styled away. Printed hidden; the
+                 script shows them, so a page without the script has no
+                 dead buttons. -->
             <xsl:if test="$COUNT &gt; 1">
-              <div class="rbccm-strategic-themes__tabs rbccm-strategic-themes__tabs--outlook-2027" role="group" hidden="hidden" data-strategic-themes-tabs="">
+              <ol class="rbccm-strategic-themes__tabs rbccm-strategic-themes__tabs--outlook-2027" role="list" hidden="hidden" data-strategic-themes-tabs="">
                 <xsl:attribute name="aria-label"><xsl:value-of select="$TABS_LABEL"/></xsl:attribute>
                 <xsl:if test="$H1 = 1"><xsl:call-template name="TAB"><xsl:with-param name="n" select="1"/><xsl:with-param name="idx" select="$H1"/><xsl:with-param name="title" select="string($T1)"/></xsl:call-template></xsl:if>
                 <xsl:if test="$H2 = 1"><xsl:call-template name="TAB"><xsl:with-param name="n" select="2"/><xsl:with-param name="idx" select="$H1 + $H2"/><xsl:with-param name="title" select="string($T2)"/></xsl:call-template></xsl:if>
                 <xsl:if test="$H3 = 1"><xsl:call-template name="TAB"><xsl:with-param name="n" select="3"/><xsl:with-param name="idx" select="$H1 + $H2 + $H3"/><xsl:with-param name="title" select="string($T3)"/></xsl:call-template></xsl:if>
                 <xsl:if test="$H4 = 1"><xsl:call-template name="TAB"><xsl:with-param name="n" select="4"/><xsl:with-param name="idx" select="$H1 + $H2 + $H3 + $H4"/><xsl:with-param name="title" select="string($T4)"/></xsl:call-template></xsl:if>
                 <xsl:if test="$H5 = 1"><xsl:call-template name="TAB"><xsl:with-param name="n" select="5"/><xsl:with-param name="idx" select="$COUNT"/><xsl:with-param name="title" select="string($T5)"/></xsl:call-template></xsl:if>
-              </div>
+              </ol>
             </xsl:if>
 
             <ol class="rbccm-strategic-themes__list rbccm-strategic-themes__list--outlook-2027">
@@ -219,6 +224,32 @@
               <xsl:if test="$H4 = 1"><xsl:call-template name="THEME"><xsl:with-param name="n" select="4"/><xsl:with-param name="idx" select="$H1 + $H2 + $H3 + $H4"/><xsl:with-param name="total" select="$COUNT"/><xsl:with-param name="title" select="string($T4)"/></xsl:call-template></xsl:if>
               <xsl:if test="$H5 = 1"><xsl:call-template name="THEME"><xsl:with-param name="n" select="5"/><xsl:with-param name="idx" select="$COUNT"/><xsl:with-param name="total" select="$COUNT"/><xsl:with-param name="title" select="string($T5)"/></xsl:call-template></xsl:if>
             </ol>
+
+            <!-- Previous, next and pause: one set for the whole section,
+                 so the same three buttons stay in the page (and keep
+                 focus) as the themes change. Printed hidden and shown
+                 by the script, so a page without it has no dead
+                 buttons. The script places them beside the showing
+                 theme's button. Pause is a toggle: it stays pressed
+                 from theme to theme until it is pressed again. -->
+            <xsl:if test="$COUNT &gt; 1">
+              <div class="rbccm-strategic-themes__controls rbccm-strategic-themes__controls--outlook-2027" role="group" aria-label="Move between themes" hidden="hidden" data-strategic-themes-controls="">
+                <button type="button" class="rbccm-strategic-themes__control rbccm-strategic-themes__control--outlook-2027 rbccm-strategic-themes__control--prev" aria-label="Previous theme" data-strategic-themes-control="prev">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="rbccm-strategic-themes__control-icon rbccm-strategic-themes__control-icon--outlook-2027" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="15 5 8 12 15 19"/></svg>
+                </button>
+                <button type="button" class="rbccm-strategic-themes__control rbccm-strategic-themes__control--outlook-2027 rbccm-strategic-themes__control--next" aria-label="Next theme" data-strategic-themes-control="next">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="rbccm-strategic-themes__control-icon rbccm-strategic-themes__control-icon--outlook-2027" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="9 5 16 12 9 19"/></svg>
+                </button>
+                <button type="button" class="rbccm-strategic-themes__control rbccm-strategic-themes__control--outlook-2027 rbccm-strategic-themes__control--pause" aria-label="Pause the animation" aria-pressed="false" data-strategic-themes-control="pause">
+                  <!-- Ring round the button: how far through its play the graphic is. -->
+                  <svg xmlns="http://www.w3.org/2000/svg" class="rbccm-strategic-themes__control-ring rbccm-strategic-themes__control-ring--outlook-2027" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><circle class="rbccm-strategic-themes__control-ring-track rbccm-strategic-themes__control-ring-track--outlook-2027" cx="18" cy="18" r="17" fill="none"/><circle class="rbccm-strategic-themes__control-ring-fill rbccm-strategic-themes__control-ring-fill--outlook-2027" cx="18" cy="18" r="17" fill="none" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0" data-strategic-themes-ring=""/></svg>
+                  <svg xmlns="http://www.w3.org/2000/svg" class="rbccm-strategic-themes__control-icon rbccm-strategic-themes__control-icon--outlook-2027 rbccm-strategic-themes__control-icon--pause" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="9" y1="6" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="18"/></svg>
+                  <svg xmlns="http://www.w3.org/2000/svg" class="rbccm-strategic-themes__control-icon rbccm-strategic-themes__control-icon--outlook-2027 rbccm-strategic-themes__control-icon--play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+              </div>
+              <!-- Read out by screen readers when a button changes the theme. -->
+              <p class="rbccm-strategic-themes__status rbccm-strategic-themes__status--outlook-2027" role="status" aria-live="polite" data-strategic-themes-status=""></p>
+            </xsl:if>
 
           </div>
         </div>
@@ -248,12 +279,14 @@
         <xsl:otherwise><xsl:value-of select="$title"/></xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
+    <li class="rbccm-strategic-themes__tabs-item rbccm-strategic-themes__tabs-item--outlook-2027">
     <button type="button" class="rbccm-strategic-themes__tab rbccm-strategic-themes__tab--outlook-2027">
       <xsl:attribute name="data-strategic-themes-tab"><xsl:value-of select="$idx - 1"/></xsl:attribute>
       <span class="rbccm-strategic-themes__tab-bar rbccm-strategic-themes__tab-bar--outlook-2027"><span class="rbccm-strategic-themes__tab-fill rbccm-strategic-themes__tab-fill--outlook-2027"></span></span>
       <span class="rbccm-strategic-themes__tab-num rbccm-strategic-themes__tab-num--outlook-2027"><xsl:value-of select="format-number($idx, '00')"/></span>
       <span class="rbccm-strategic-themes__tab-title rbccm-strategic-themes__tab-title--outlook-2027"><xsl:value-of select="$SHORT"/></span>
     </button>
+    </li>
   </xsl:template>
 
   <!-- One theme. Typed fields win; otherwise the picked story's
@@ -366,10 +399,8 @@
         <xsl:if test="$HAS_DESC">
           <div class="rbccm-strategic-themes__desc rbccm-strategic-themes__desc--outlook-2027"><xsl:call-template name="rbccmRich"><xsl:with-param name="s" select="$DESC"/></xsl:call-template></div>
         </xsl:if>
-        <!-- Button row: the theme's button, then previous, next and
-             pause. The three small buttons are printed hidden and shown
-             by the script, so a page without it has no dead buttons.
-             Pause stops and restarts the movement in the graphic. -->
+        <!-- Button row: the theme's button, then room for the round
+             previous, next and pause buttons. -->
         <xsl:if test="normalize-space($LINK) != '' or $total &gt; 1">
           <div class="rbccm-strategic-themes__actions rbccm-strategic-themes__actions--outlook-2027">
           <xsl:if test="normalize-space($LINK) != ''">
@@ -381,21 +412,12 @@
               <svg xmlns="http://www.w3.org/2000/svg" class="rbccm-strategic-themes__button-icon rbccm-strategic-themes__button-icon--outlook-2027" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" focusable="false"><path d="M0.875 7.00006C0.875 6.88403 0.921094 6.77275 1.00314 6.69071C1.08519 6.60866 1.19647 6.56256 1.3125 6.56256H11.6314L8.87775 3.80981C8.7956 3.72766 8.74945 3.61624 8.74945 3.50006C8.74945 3.38389 8.7956 3.27247 8.87775 3.19031C8.9599 3.10816 9.07132 3.06201 9.1875 3.06201C9.30368 3.06201 9.4151 3.10816 9.49725 3.19031L12.9973 6.69031C13.038 6.73095 13.0703 6.77923 13.0924 6.83238C13.1144 6.88554 13.1258 6.94252 13.1258 7.00006C13.1258 7.05761 13.1144 7.11459 13.0924 7.16774C13.0703 7.22089 13.038 7.26917 12.9973 7.30981L9.49725 10.8098C9.4151 10.892 9.30368 10.9381 9.1875 10.9381C9.07132 10.9381 8.9599 10.892 8.87775 10.8098C8.7956 10.7277 8.74945 10.6162 8.74945 10.5001C8.74945 10.3839 8.7956 10.2725 8.87775 10.1903L11.6314 7.43756H1.3125C1.19647 7.43756 1.08519 7.39147 1.00314 7.30942C0.921094 7.22738 0.875 7.1161 0.875 7.00006Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>
             </a>
           </xsl:if>
+            <!-- Room kept in the row for the round buttons. There is one
+                 set of them for the whole section (printed after the
+                 list); the script places it over this gap on the theme
+                 that is showing. -->
             <xsl:if test="$total &gt; 1">
-              <div class="rbccm-strategic-themes__controls rbccm-strategic-themes__controls--outlook-2027" role="group" aria-label="Move between themes" hidden="hidden" data-strategic-themes-controls="">
-                <button type="button" class="rbccm-strategic-themes__control rbccm-strategic-themes__control--outlook-2027 rbccm-strategic-themes__control--prev" aria-label="Previous theme" data-strategic-themes-control="prev">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="rbccm-strategic-themes__control-icon rbccm-strategic-themes__control-icon--outlook-2027" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="15 5 8 12 15 19"/></svg>
-                </button>
-                <button type="button" class="rbccm-strategic-themes__control rbccm-strategic-themes__control--outlook-2027 rbccm-strategic-themes__control--next" aria-label="Next theme" data-strategic-themes-control="next">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="rbccm-strategic-themes__control-icon rbccm-strategic-themes__control-icon--outlook-2027" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="9 5 16 12 9 19"/></svg>
-                </button>
-                <button type="button" class="rbccm-strategic-themes__control rbccm-strategic-themes__control--outlook-2027 rbccm-strategic-themes__control--pause" aria-label="Pause the animation" aria-pressed="false" data-strategic-themes-control="pause">
-                  <!-- Ring round the button: how far through its loop the graphic is. -->
-                  <svg xmlns="http://www.w3.org/2000/svg" class="rbccm-strategic-themes__control-ring rbccm-strategic-themes__control-ring--outlook-2027" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><circle class="rbccm-strategic-themes__control-ring-track rbccm-strategic-themes__control-ring-track--outlook-2027" cx="18" cy="18" r="17" fill="none"/><circle class="rbccm-strategic-themes__control-ring-fill rbccm-strategic-themes__control-ring-fill--outlook-2027" cx="18" cy="18" r="17" fill="none" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0" data-strategic-themes-ring=""/></svg>
-                  <svg xmlns="http://www.w3.org/2000/svg" class="rbccm-strategic-themes__control-icon rbccm-strategic-themes__control-icon--outlook-2027 rbccm-strategic-themes__control-icon--pause" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="9" y1="6" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="18"/></svg>
-                  <svg xmlns="http://www.w3.org/2000/svg" class="rbccm-strategic-themes__control-icon rbccm-strategic-themes__control-icon--outlook-2027 rbccm-strategic-themes__control-icon--play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg>
-                </button>
-              </div>
+              <span class="rbccm-strategic-themes__controls-space rbccm-strategic-themes__controls-space--outlook-2027" aria-hidden="true" data-strategic-themes-controls-space=""></span>
             </xsl:if>
           </div>
         </xsl:if>

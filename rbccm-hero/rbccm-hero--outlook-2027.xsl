@@ -431,11 +431,12 @@
 
       </div>
 
-      <!-- Pause / play for the background video. The label says what
-           the button will do; the script swaps it and the icon, and
-           draws the video's progress as the ring round the button. -->
+      <!-- Pause / play for the background video. A toggle button: the
+           name stays "Pause background video" and aria-pressed says
+           whether it is paused. The script sets that, swaps the icon,
+           and draws the video's progress as the ring round the button. -->
       <xsl:if test="$OL_HAS_VIDEO">
-        <button type="button" class="rbccm-hero__video-toggle" aria-label="Pause background video" data-label-pause="Pause background video" data-label-play="Play background video">
+        <button type="button" class="rbccm-hero__video-toggle" aria-label="Pause background video" aria-pressed="false">
           <!-- Ring round the button: how far through the video is. -->
           <svg class="rbccm-hero__video-toggle-ring" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle class="rbccm-hero__video-toggle-ring-track" cx="16" cy="16" r="15.25" fill="none"/><circle class="rbccm-hero__video-toggle-ring-fill" cx="16" cy="16" r="15.25" fill="none" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg>
           <svg class="rbccm-hero__video-toggle-icon rbccm-hero__video-toggle-icon--pause" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect x="2" y="1" width="2.6" height="10" rx="0.8"/><rect x="7.4" y="1" width="2.6" height="10" rx="0.8"/></svg>
@@ -507,7 +508,7 @@
       }
     }
     hero.classList.toggle('rbccm-hero--video-paused', paused);
-    btn.setAttribute('aria-label', btn.getAttribute(paused ? 'data-label-play' : 'data-label-pause'));
+    btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
     if (!frame) draw();
   }
   btn.addEventListener('click', function () {

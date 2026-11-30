@@ -507,9 +507,25 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  isolation: isolate;          /* keeps the shade below behind the words only */
   left: 7%;
   margin: 0 !important;
   position: absolute;
+}
+/* A navy shade over the foot of the image, behind the name and role,
+   so they keep their contrast whatever the photo shows (at least 4.5:1
+   even over white). It fades in over the 56px above the name and runs
+   to the bottom and both sides of the image, which clips it. */
+.rbccm-insight-cards__card-speaker.rbccm-insight-cards__card-speaker--outlook-2027::before {
+  background: linear-gradient(180deg, rgba(0, 21, 48, 0) 0, rgba(0, 21, 48, 0.8) 56px, rgba(0, 21, 48, 0.8) 100%);
+  bottom: -400px;
+  content: "";
+  left: -100vw;
+  pointer-events: none;
+  position: absolute;
+  right: -100vw;
+  top: -56px;
+  z-index: -1;
 }
 .rbccm-insight-cards__card-speaker-name.rbccm-insight-cards__card-speaker-name--outlook-2027 {
   color: #FFC72C;

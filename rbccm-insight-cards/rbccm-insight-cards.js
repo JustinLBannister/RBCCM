@@ -10,16 +10,21 @@
       Each story's share button ([data-insight-share]) is printed
       hidden and shown here. Pressing it opens the section's one share
       popup ([data-insight-share-panel]) beside that button, with the
-      links filled in for that story:
+      links filled in for that story. The button says whether the
+      popup is open (aria-expanded) and names it (aria-controls, the
+      popup's id):
         Copy link     copies the story's address
         X (Twitter)   twitter.com/intent/tweet
         LinkedIn      linkedin.com/sharing/share-offsite
         Email         mailto: with the title as the subject
         More apps     the device's own share sheet, where it has one
       The story's address is its link; a story with no link shares the
-      page it is on. Escape, the close button or a click outside closes
-      the popup and focus returns to the share button. Tab stays inside
-      the popup while it is open.
+      page it is on. The popup is put straight after its button in the
+      page, so Tab goes from the button into the share options and on
+      to whatever follows; focus is never held inside. Escape or the
+      close button closes the popup and returns focus to the share
+      button. A click outside, or focus moving out of the popup, closes
+      it too.
 
    2. Filter pills
       Shown when the skin printed them ([data-insight-filters]). Each
@@ -50,6 +55,7 @@
   /* The popup that is open, if any: { panel, trigger, card, item }. */
   var open = null;
   var flashTimer = 0;
+  var shareCount = 0;
 
   function closest(el, selector) {
     return el && el.closest ? el.closest(selector) : null;
@@ -62,15 +68,6 @@
   }
 
   /* ---------- Share popup ---------- */
-
-  function focusable(panel) {
-    var nodes = panel.querySelectorAll('a[href], button');
-    var list = [];
-    for (var i = 0; i < nodes.length; i++) {
-      if (nodes[i].offsetParent !== null) list.push(nodes[i]);
-    }
-    return list;
-  }
 
   function flash(panel, message) {
     var el = panel.querySelector('[data-insight-share-flash]');
@@ -156,9 +153,8 @@
 
     void panel.offsetWidth;            /* start the fade from the hidden state */
     panel.classList.add(OPEN_CLASS);
-    /* Focus the first share option (Copy link), not the close button. */
-    var first = panel.querySelector('[data-insight-share-to]') || focusable(panel)[0];
-    if (first) first.focus();
+    /* Focus stays on the share button; the options are next in the
+       tab order. */
   }
 
   function copyLink(panel) {
@@ -313,9 +309,18 @@
     if (root.getAttribute('data-insight-cards-ready')) return;
     root.setAttribute('data-insight-cards-ready', 'true');
 
-    if (root.querySelector('[data-insight-share-panel]')) {
+    var panel = root.querySelector('[data-insight-share-panel]');
+    if (panel) {
+      /* The share buttons name the popup by its id. Give it one if the
+         skin did not, or if another element on the page has the same. */
+      if (!panel.id || document.querySelectorAll('[id="' + panel.id + '"]').length > 1) {
+        panel.id = BLOCK + '-share-' + (++shareCount);
+      }
       var shares = root.querySelectorAll('[data-insight-share]');
-      for (var i = 0; i < shares.length; i++) shares[i].hidden = false;
+      for (var i = 0; i < shares.length; i++) {
+        shares[i].setAttribute('aria-controls', panel.id);
+        shares[i].hidden = false;
+      }
       var native = root.querySelector('[data-insight-share-native]');
       if (native && navigator.share) native.hidden = false;
     }
@@ -380,22 +385,13 @@
     if (e.key === 'Escape' || e.key === 'Esc') {
       e.preventDefault();
       closeShare(true);
-      return;
     }
-    if (e.key !== 'Tab') return;
-    var list = focusable(open.panel);
-    if (!list.length) return;
-    var first = list[0];
-    var last = list[list.length - 1];
-    if (!open.panel.contains(document.activeElement)) {
-      e.preventDefault();
-      first.focus();
-    } else if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault();
-      first.focus();
-    }
+  });
+
+  /* Focus has moved on, out of the popup and off its button: close it. */
+  document.addEventListener('focusin', function (e) {
+    if (!open) return;
+    if (e.target === open.trigger || open.panel.contains(e.target)) return;
+    closeShare(false);
   });
 })();

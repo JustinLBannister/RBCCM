@@ -157,8 +157,8 @@ p.rbccm-platforms__card-body,  div.rbccm-platforms__card-body {
      2. bg photo           (.__photo -- real <img>, object-fit cover,
                             scales on hover)
      3. content stack      (positioned relative + z-index 2)
-   Source images carry the navy fade in the pixels, so no gradient
-   overlay layer is needed. Card height fixed at 253 min (mobile),
+   Source images carry the navy fade in the pixels; the Outlook 2027
+   preset adds a shade over the photo as well (below). Card height fixed at 253 min (mobile),
    200 min desktop. */
 .rbccm-platforms__card {
   --rbccm-platforms-body-max-width: 340px; /* per-card override via inline style */
@@ -211,6 +211,20 @@ p.rbccm-platforms__card-body,  div.rbccm-platforms__card-body {
 .rbccm-platforms__card-cta {
   position: relative;
   z-index: 2;
+}
+
+/* Outlook 2027: a navy shade between the photo and the words, so the
+   title, body and "Explore" keep at least 4.5:1 whatever the photo
+   shows under them. Even across the 400px the words can reach (the
+   whole card on a phone), then fading out to the right so the art
+   still shows on a wide card. */
+.rbccm-platforms--outlook-2027-platforms .rbccm-platforms__card::before {
+  background: linear-gradient(90deg, rgba(0, 21, 48, 0.75) 0, rgba(0, 21, 48, 0.75) 400px, rgba(0, 21, 48, 0.15) 620px);
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
 }
 
 /* Hover / focus: lift card + scale photo. */
