@@ -133,6 +133,20 @@
     <xsl:variable name="SECTION_ID"><xsl:call-template name="datum"><xsl:with-param name="id" select="'SectionID'"/></xsl:call-template></xsl:variable>
     <xsl:variable name="ARIA"><xsl:call-template name="datum"><xsl:with-param name="id" select="'SectionAriaLabel'"/></xsl:call-template></xsl:variable>
     <xsl:variable name="BG"><xsl:call-template name="datum"><xsl:with-param name="id" select="'SectionBgColor'"/></xsl:call-template></xsl:variable>
+    <!-- Content width in pixels, digits only (blank = the default 1100). -->
+    <xsl:variable name="WIDTH_RAW"><xsl:call-template name="datum"><xsl:with-param name="id" select="'ContentWidth'"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="WIDTH" select="translate($WIDTH_RAW, translate($WIDTH_RAW, '0123456789', ''), '')"/>
+    <!-- Space above and below the section, in pixels, digits only.
+         Phones and tablets (below 992px wide) and desktop are set
+         separately; blank keeps the default (60 and 80). -->
+    <xsl:variable name="PT_M_RAW"><xsl:call-template name="datum"><xsl:with-param name="id" select="'PaddingTopMobile'"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="PB_M_RAW"><xsl:call-template name="datum"><xsl:with-param name="id" select="'PaddingBottomMobile'"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="PT_D_RAW"><xsl:call-template name="datum"><xsl:with-param name="id" select="'PaddingTopDesktop'"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="PB_D_RAW"><xsl:call-template name="datum"><xsl:with-param name="id" select="'PaddingBottomDesktop'"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="PT_M" select="translate($PT_M_RAW, translate($PT_M_RAW, '0123456789', ''), '')"/>
+    <xsl:variable name="PB_M" select="translate($PB_M_RAW, translate($PB_M_RAW, '0123456789', ''), '')"/>
+    <xsl:variable name="PT_D" select="translate($PT_D_RAW, translate($PT_D_RAW, '0123456789', ''), '')"/>
+    <xsl:variable name="PB_D" select="translate($PB_D_RAW, translate($PB_D_RAW, '0123456789', ''), '')"/>
     <xsl:variable name="TAG_RAW"><xsl:call-template name="datum"><xsl:with-param name="id" select="'HeadingTag'"/></xsl:call-template></xsl:variable>
     <xsl:variable name="HEADING"><xsl:call-template name="datum"><xsl:with-param name="id" select="'HeadingText'"/></xsl:call-template></xsl:variable>
     <xsl:variable name="INTRO"><xsl:call-template name="datum"><xsl:with-param name="id" select="'IntroText'"/></xsl:call-template></xsl:variable>
@@ -170,8 +184,16 @@
         <xsl:when test="$ARIA != ''"><xsl:attribute name="aria-label"><xsl:value-of select="$ARIA"/></xsl:attribute></xsl:when>
         <xsl:when test="$HEADING != ''"><xsl:attribute name="aria-label"><xsl:value-of select="$HEADING"/></xsl:attribute></xsl:when>
       </xsl:choose>
-      <xsl:if test="$BG != ''">
-        <xsl:attribute name="style">--rbccm-nf-bg: <xsl:value-of select="$BG"/>;</xsl:attribute>
+      <xsl:variable name="STYLE">
+        <xsl:if test="$BG != ''">--rbccm-nf-bg: <xsl:value-of select="$BG"/>; </xsl:if>
+        <xsl:if test="$WIDTH != ''">--rbccm-nf-max: <xsl:value-of select="$WIDTH"/>px; </xsl:if>
+        <xsl:if test="$PT_M != ''">--rbccm-nf-pt-m: <xsl:value-of select="$PT_M"/>px; </xsl:if>
+        <xsl:if test="$PB_M != ''">--rbccm-nf-pb-m: <xsl:value-of select="$PB_M"/>px; </xsl:if>
+        <xsl:if test="$PT_D != ''">--rbccm-nf-pt-d: <xsl:value-of select="$PT_D"/>px; </xsl:if>
+        <xsl:if test="$PB_D != ''">--rbccm-nf-pb-d: <xsl:value-of select="$PB_D"/>px; </xsl:if>
+      </xsl:variable>
+      <xsl:if test="normalize-space($STYLE) != ''">
+        <xsl:attribute name="style"><xsl:value-of select="normalize-space($STYLE)"/></xsl:attribute>
       </xsl:if>
 
       <div class="rbccm-numbered-features__inner">

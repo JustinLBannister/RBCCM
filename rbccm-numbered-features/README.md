@@ -24,7 +24,7 @@ A heading and an intro line, then three numbered features (/01, /02, /03), each 
 ### Limits
 - Exactly three features: minimum three, maximum three. One skin.
 - Below 992px the features stack, with a thin rule above each and below the last. From 992px they sit in one row of three columns (367px each at most) with vertical rules between them.
-- Content width is 1100px at most.
+- Content width is 1100px at most, or the number typed in "Content width" (for example 1140).
 - Text length: No enforced character limit.
 
 ### Empty and edge cases
@@ -71,7 +71,7 @@ No JS (scroll reveal uses the shared rbccm-animate attributes).
 ## Fields
 
 - **Content:** HeadingText, IntroText, Feature1-3 Number / Title / Body / ButtonLabel / ButtonLink.
-- **Appearance:** CssPath, CacheVersion, SectionID, SectionAriaLabel (blank = heading), SectionBgColor (blank = #F1F5FB), HeadingTag (h2 default).
+- **Appearance:** CssPath, CacheVersion, SectionID, SectionAriaLabel (blank = heading), SectionBgColor (blank = #F1F5FB), ContentWidth (blank = 1100; 1140 lines the section up with a hero above), PaddingTopDesktop / PaddingBottomDesktop (blank = 80), PaddingTopMobile / PaddingBottomMobile (blank = 60), HeadingTag (h2 default).
 
 Exactly 3 features: the row only renders when all 3 titles are filled in (min and max are both 3, since the layout is built for 3 columns). A blank number is filled in as 01, 02, 03. The heading and the intro line (subheader) each render only when they have text; a field left with only the editor's empty placeholder counts as blank.
 
