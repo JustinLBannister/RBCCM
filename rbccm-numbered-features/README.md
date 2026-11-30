@@ -9,13 +9,13 @@ A heading and an intro line, then three numbered features (/01, /02, /03), each 
 
 ### What the editor can change
 - The heading and the intro line under it.
-- For each of the three features: the number, the title and the body.
+- For each of the three features: the number, the title and the body, and an optional blue button under the body (a label and a link, for example "Download the report" and a PDF).
 - Appearance: the background colour (blank = light blue-grey #F1F5FB), the heading tag (h1, h2, h3, p or div), an optional section ID for anchor links and an optional section aria-label.
 - Technical fields exist and are set at deploy: CSS path and "Last updated" (cache version).
 
 ### What it does not do
 - It does not take more or fewer than three features. There is no way to add or remove one.
-- It has no link, button, icon or image fields.
+- It has no icon or image fields, and one button per feature at most. The button is always a blue pill, styled by this component's own stylesheet.
 - It does not turn into a carousel on phones. The features stack.
 - The heading and the feature titles are plain text. HTML typed there shows as typed. The intro line and the bodies are output as entered.
 - It does not change its text colours for a dark background. The text is black and dark grey.
@@ -31,6 +31,7 @@ A heading and an intro line, then three numbered features (/01, /02, /03), each 
 - Any one of the three feature titles blank: the whole row of features is left out. The heading and intro line still show.
 - Feature number blank: 01, 02 or 03 is filled in by position. The slash is added automatically; slashes and spaces typed in the field are removed.
 - Feature body blank: that feature shows its number and title only.
+- Feature button: shows only when both its label and its link are filled in. A link ending in .pdf opens in a new tab; any other link opens in the same tab. The buttons sit at the foot of their features, so they line up across the row.
 - Heading blank: not shown. Intro line blank (or only the editor's empty placeholder): not shown. Both blank: the header block is left out.
 - Section aria-label blank: the heading is used. With no heading either, the section has no label.
 - Heading tag blank or not one of the five allowed values: h2.
@@ -41,7 +42,7 @@ A heading and an intro line, then three numbered features (/01, /02, /03), each 
 - The section heading is h2 by default and the editor can change it with "Heading tag". The feature titles are always h3 and cannot be changed, so they stay h3 even if the heading tag is changed.
 - The features are a list, so screen readers announce how many there are. The /01 numbers are decorative and hidden from screen readers.
 - The section is labelled with the section aria-label, or the heading when that is blank.
-- There are no links, buttons or images, so no keyboard, focus or alt text behaviour.
+- Each button is a link. Its screen reader name adds the feature it belongs to ("Download the report: FX outlook"), and for a PDF that it is a PDF and opens in a new tab. There are no images, so no alt text.
 - Reduced motion: the fade-in on scroll is turned off; content shows straight away.
 
 ### Open questions
@@ -69,7 +70,7 @@ No JS (scroll reveal uses the shared rbccm-animate attributes).
 
 ## Fields
 
-- **Content:** HeadingText, IntroText, Feature1-3 Number / Title / Body.
+- **Content:** HeadingText, IntroText, Feature1-3 Number / Title / Body / ButtonLabel / ButtonLink.
 - **Appearance:** CssPath, CacheVersion, SectionID, SectionAriaLabel (blank = heading), SectionBgColor (blank = #F1F5FB), HeadingTag (h2 default).
 
 Exactly 3 features: the row only renders when all 3 titles are filled in (min and max are both 3, since the layout is built for 3 columns). A blank number is filled in as 01, 02, 03. The heading and the intro line (subheader) each render only when they have text; a field left with only the editor's empty placeholder counts as blank.

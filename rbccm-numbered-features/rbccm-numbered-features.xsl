@@ -12,6 +12,12 @@
   The heading and the intro line (subheader) each render only when
   they have text.
 
+  Each feature can carry a blue button under its body (label + link,
+  both needed), for example a report to download. A link that ends in
+  .pdf opens in a new tab. The button carries the rbccm-button class
+  names and is styled by this component's own stylesheet, so no other
+  file is needed.
+
   Fields: rbccm-numbered-features-properties.xml
   ============================================================ -->
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
@@ -79,12 +85,44 @@
         <xsl:otherwise><xsl:value-of select="format-number($pos, '00')"/></xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
+    <xsl:variable name="btnLabel"><xsl:call-template name="datum"><xsl:with-param name="id" select="concat('Feature', $n, 'ButtonLabel')"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="btnLink"><xsl:call-template name="datum"><xsl:with-param name="id" select="concat('Feature', $n, 'ButtonLink')"/></xsl:call-template></xsl:variable>
+    <!-- A PDF opens in a new tab: the link's last four characters,
+         query string and anchor aside, are ".pdf" in any case. -->
+    <xsl:variable name="btnPath">
+      <xsl:choose>
+        <xsl:when test="contains($btnLink, '?')"><xsl:value-of select="substring-before($btnLink, '?')"/></xsl:when>
+        <xsl:when test="contains($btnLink, '#')"><xsl:value-of select="substring-before($btnLink, '#')"/></xsl:when>
+        <xsl:otherwise><xsl:value-of select="$btnLink"/></xsl:otherwise>
+      </xsl:choose>
+    </xsl:variable>
+    <xsl:variable name="isPdf" select="translate(substring($btnPath, string-length($btnPath) - 3), 'PDF', 'pdf') = '.pdf'"/>
     <li class="rbccm-numbered-features__item">
       <!-- The number is decorative; the list gives screen readers the count. -->
       <p class="rbccm-numbered-features__number" aria-hidden="true">/<xsl:value-of select="$digits"/></p>
       <h3 class="rbccm-numbered-features__title"><xsl:value-of select="$title"/></h3>
       <xsl:if test="normalize-space(translate($bodyText, '&#160;&amp;nbsp;', '')) != ''">
         <p class="rbccm-numbered-features__body"><xsl:call-template name="rbccmRich"><xsl:with-param name="s" select="$body"/></xsl:call-template></p>
+      </xsl:if>
+      <!-- Optional button. Screen readers hear which feature it belongs
+           to: "Download the report: {title}", and for a PDF that it is
+           one and opens in a new tab. -->
+      <xsl:if test="$btnLabel != '' and $btnLink != ''">
+        <p class="rbccm-numbered-features__action">
+          <a class="rbccm-button rbccm-button--primary">
+            <xsl:attribute name="href"><xsl:value-of select="$btnLink"/></xsl:attribute>
+            <xsl:attribute name="aria-label">
+              <xsl:value-of select="concat($btnLabel, ': ', $title)"/>
+              <xsl:if test="$isPdf"> (PDF, opens in a new tab)</xsl:if>
+            </xsl:attribute>
+            <xsl:if test="$isPdf">
+              <xsl:attribute name="target">_blank</xsl:attribute>
+              <xsl:attribute name="rel">noopener</xsl:attribute>
+            </xsl:if>
+            <span class="rbccm-button__label"><xsl:value-of select="$btnLabel"/></span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="rbccm-button__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M13.293 5.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L17.586 13H4a1 1 0 110-2h13.586l-4.293-4.293a1 1 0 010-1.414z"></path></svg>
+          </a>
+        </p>
       </xsl:if>
     </li>
   </xsl:template>
@@ -124,7 +162,6 @@
         <xsl:if test="$CACHE != ''">?v=<xsl:value-of select="$CACHE"/></xsl:if>
       </xsl:attribute>
     </link>
-
     <section class="rbccm-numbered-features">
       <xsl:if test="$SECTION_ID != ''">
         <xsl:attribute name="id"><xsl:value-of select="$SECTION_ID"/></xsl:attribute>
