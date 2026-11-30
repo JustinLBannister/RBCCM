@@ -2477,3 +2477,131 @@ h1.rbccm-hero__body,    p.rbccm-hero__body {
 .rbccm-hero--outlook-2027 .rbccm-hero__video-toggle-icon--play { display: none; }
 .rbccm-hero--outlook-2027.rbccm-hero--video-paused .rbccm-hero__video-toggle-icon--pause { display: none; }
 .rbccm-hero--outlook-2027.rbccm-hero--video-paused .rbccm-hero__video-toggle-icon--play { display: block; }
+
+/* =========================================================================
+   Variant: plain
+   Skin: rbccm-hero (double-dash) plain.xsl
+   =========================================================================
+   Text on white, with no image, video or decoration: breadcrumbs, the
+   title, an optional paragraph and an optional blue button. For simple
+   pages that only need a page title, such as a page of downloads.
+
+   Layout: content on the 1140 rail with the 23px side gutter, left
+   aligned. The top padding clears the site's fixed header (the same
+   offsets as the Outlook 2027 hero, so the breadcrumbs sit in the same
+   place on both). Little space underneath, so the section that follows
+   sits close.
+   ========================================================================= */
+.rbccm-hero--plain {
+  --rbccm-hero-crumb-color: #003168;
+
+  background: #FFFFFF;
+  padding: 85px 0 24px;
+}
+@media (min-width: 992px) {
+  .rbccm-hero--plain { padding: 137px 0 32px; }
+}
+.rbccm-hero--plain .rbccm-hero__container {
+  max-width: 1186px;           /* 1140 + the two 23px gutters */
+  padding: 0 23px;
+}
+.rbccm-hero--plain .rbccm-hero__breadcrumbs {
+  margin-bottom: 24px;
+}
+@media (min-width: 992px) {
+  .rbccm-hero--plain .rbccm-hero__breadcrumbs { margin-bottom: 32px; }
+}
+.rbccm-hero--plain .rbccm-hero__title {
+  color: #003168 !important;
+  font-size: 36px !important;
+  font-style: normal;
+  font-weight: 500 !important;
+  line-height: 120% !important;
+  margin: 0 !important;
+}
+.rbccm-hero--plain .rbccm-hero__title-line {
+  color: inherit;
+  display: block;
+}
+@media (min-width: 992px) {
+  .rbccm-hero--plain .rbccm-hero__title { font-size: 48px !important; }
+}
+.rbccm-hero--plain .rbccm-hero__subtitle {
+  color: #494949 !important;
+  font-family: var(--rbccm-hero-sans) !important;
+  font-feature-settings: 'liga' off, 'clig' off;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  line-height: 150% !important;
+  margin: 16px 0 0 !important;
+  max-width: 720px;
+}
+@media (min-width: 992px) {
+  .rbccm-hero--plain .rbccm-hero__subtitle { font-size: 18px !important; }
+}
+.rbccm-hero--plain .rbccm-hero__actions {
+  display: flex;
+  margin-top: 24px;
+}
+/* The button: a blue pill with an arrow. Everything it needs is here,
+   so no other stylesheet has to be on the page. !important where the
+   site's link rules would recolour or underline it. */
+.rbccm-hero--plain .rbccm-button {
+  align-items: center;
+  background: #0051A5 !important;
+  border: 1px solid #0051A5;
+  border-radius: 100px;
+  color: #FFFFFF !important;
+  cursor: pointer;
+  display: inline-flex;
+  font-family: var(--rbccm-hero-sans);
+  font-size: 15px;
+  font-weight: 500;
+  gap: 10px;
+  height: 40px;
+  justify-content: center;
+  line-height: 20px;
+  max-width: 100%;
+  padding: 0 22px;
+  text-decoration: none !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  white-space: nowrap;
+}
+@media (min-width: 992px) {
+  .rbccm-hero--plain .rbccm-button {
+    font-size: 16px;
+    height: 45px;
+    padding: 0 24px;
+  }
+}
+.rbccm-hero--plain .rbccm-button:hover,
+.rbccm-hero--plain .rbccm-button:focus-visible {
+  background: #003168 !important;
+  border-color: #003168;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  color: #FFFFFF !important;
+}
+.rbccm-hero--plain .rbccm-button:focus-visible {
+  outline: 2px solid #003168;
+  outline-offset: 3px;
+}
+.rbccm-hero--plain .rbccm-button__label { color: inherit; }
+.rbccm-hero--plain .rbccm-button__icon {
+  display: block;
+  fill: currentColor;
+  flex: 0 0 auto;
+  height: 18px;
+  transition: transform 0.2s ease;
+  width: 18px;
+}
+.rbccm-hero--plain .rbccm-button:hover .rbccm-button__icon,
+.rbccm-hero--plain .rbccm-button:focus-visible .rbccm-button__icon {
+  transform: translateX(3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rbccm-hero--plain .rbccm-button,
+  .rbccm-hero--plain .rbccm-button__icon { transition: none; }
+  .rbccm-hero--plain .rbccm-button:hover .rbccm-button__icon,
+  .rbccm-hero--plain .rbccm-button:focus-visible .rbccm-button__icon { transform: none; }
+}

@@ -1,6 +1,6 @@
 # RBCCM Hero
 
-Shared page hero. One CSS file, one BEM block (`.rbccm-hero`), five variants, each with its own TeamSite skin. All five skins share one Properties file.
+Shared page hero. One CSS file, one BEM block (`.rbccm-hero`), six variants, each with its own TeamSite skin. All six skins share one Properties file.
 
 ## For editors and BAs
 
@@ -13,6 +13,7 @@ The variant is chosen by picking the skin in TeamSite, not by a field:
 - US Credentials: eyebrow, two-line title (second line in yellow), subtitle, background images or a background video, breadcrumbs. No buttons.
 - ETF Innovators: left-aligned one-line title, paragraph, one yellow button, a background photo with a name tag, breadcrumbs.
 - 2027 Outlook: left-aligned two-line white title (an optional yellow year digit that rolls in), paragraph, one yellow button, a background video with a pause / play button, breadcrumbs.
+- Plain: text on a white background with no image or video. Breadcrumbs, a navy title on one or two lines, an optional paragraph and an optional blue button. For simple pages that only need a page title, such as a page of downloads. It reads only the breadcrumbs, title lines, title tag, subtitle and button 1 fields; every other field is ignored. The button 1 label field starts filled in ("Request a demo"), so clear it when no button is wanted.
 
 ### What the editor can change
 - On every variant: Title line 1, Subtitle / body copy (bold, italics and line breaks are allowed there) and the "Last updated" stamp, which is bumped on each save.
@@ -45,7 +46,7 @@ The variant is chosen by picking the skin in TeamSite, not by a field:
 - The S+E locale field (English or French) is passed to the script but does not change anything yet.
 
 ### Limits
-- Five variants, one skin each.
+- Six variants, one skin each.
 - Buttons: none to two on MAAS+MATA; none or one on ETF Innovators and 2027 Outlook; none on S+E and US Credentials.
 - Title: two lines on MAAS+MATA, US Credentials and 2027 Outlook; one line on S+E and ETF Innovators.
 - Text length: No enforced character limit on the hero copy. The S+E insight card is the exception: by default the title is cut at 70 characters and the body at 170 (the "..." counts toward the limit), cut at the last whole word. Each limit can be set to `default`, `full` (no limit) or `custom=N`.
@@ -107,6 +108,7 @@ On the site these load from `/assets/rbccm/css/components/rbccm-hero.css` and `/
 | `rbccm-hero--us-credentials.xsl` | Skin: US Credentials (centred 2-line title + subtitle on navy, optional bg video, no buttons) |
 | `rbccm-hero--etf-innovators.xsl` | Skin: ETF Innovators (left-aligned title + paragraph + yellow button over a background photo, name tag on the photo) |
 | `rbccm-hero--outlook-2027.xsl` | Skin: Outlook 2027 (left-aligned 2-line title + paragraph + yellow button over a background video, pause / play button, optional rolling year digit) |
+| `rbccm-hero--plain.xsl` | Skin: Plain (text on white: breadcrumbs, a one or two-line title, an optional paragraph and an optional blue button; no image or video) |
 | `rbccm-hero-properties.xml` | Fields for all the skins. Each field's label says which variants use it. |
 | `rbccm-hero-sample-dcr.xml` | Sample data for running a skin locally with any XSLT 1.0 tool. Not shipped. |
 | `rbccm-hero.css` | Base block + all variant modifiers. Ships to `/assets/rbccm/css/components/rbccm-hero.css`. |
