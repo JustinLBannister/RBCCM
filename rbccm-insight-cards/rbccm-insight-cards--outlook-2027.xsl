@@ -823,6 +823,11 @@
             <xsl:otherwise>Read</xsl:otherwise>
           </xsl:choose>
           <xsl:if test="string($DURATION) != ''"><xsl:text> &#183; </xsl:text><xsl:value-of select="$DURATION"/></xsl:if>
+          <!-- A podcast or video story that is also an article (its
+               read time is filled in) says so: "Listen . 25 min | Read . 6 min". -->
+          <xsl:if test="($TYPE = 'video' or $TYPE = 'podcast') and normalize-space($DCR/*/time_to_read) != ''">
+            <xsl:text> | Read &#183; </xsl:text><xsl:value-of select="normalize-space($DCR/*/time_to_read)"/>
+          </xsl:if>
         </xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
