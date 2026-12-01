@@ -478,7 +478,28 @@
   max-width: none !important;
   object-fit: cover;
   object-position: 50% 50%;
+  transition: transform 0.4s ease;
   width: 100% !important;
+}
+/* Image zoom on hover, same as the Conference Insights tiles: the
+   image grows 8% inside its rounded block over 0.4s. Keyboard focus on
+   the card's link does the same. Not on touch screens, and not for
+   people who ask for reduced motion. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .rbccm-insight-cards__card.rbccm-insight-cards__card--outlook-2027:hover .rbccm-insight-cards__card-img.rbccm-insight-cards__card-img--outlook-2027,
+  .rbccm-insight-cards__card.rbccm-insight-cards__card--outlook-2027:has(.rbccm-insight-cards__card-action:focus-visible) .rbccm-insight-cards__card-img.rbccm-insight-cards__card-img--outlook-2027 {
+    transform: scale(1.08);
+  }
+}
+/* Type icon on hover: the colours swap, a navy circle with a white
+   icon. Same trigger as the zoom, and on keyboard focus of the card's
+   link. */
+@media (hover: hover) {
+  .rbccm-insight-cards__card.rbccm-insight-cards__card--outlook-2027:hover .rbccm-insight-cards__card-media--outlook-2027 .rbccm-insight-cards__card-type.rbccm-insight-cards__card-type--outlook-2027,
+  .rbccm-insight-cards__card.rbccm-insight-cards__card--outlook-2027:has(.rbccm-insight-cards__card-action:focus-visible) .rbccm-insight-cards__card-media--outlook-2027 .rbccm-insight-cards__card-type.rbccm-insight-cards__card-type--outlook-2027 {
+    background: #003168;
+    color: #FFFFFF;
+  }
 }
 /* Label on a story with no image, under a short yellow rule, centred
    in the block. */
@@ -533,6 +554,7 @@
   justify-content: center;
   left: 14px;
   position: absolute;
+  transition: background-color 0.2s ease, color 0.2s ease;
   width: 34px;
 }
 .rbccm-insight-cards__card-type-icon.rbccm-insight-cards__card-type-icon--outlook-2027 {
