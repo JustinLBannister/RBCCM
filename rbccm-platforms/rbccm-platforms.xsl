@@ -325,13 +325,14 @@
       </xsl:when>
       <!-- Which part of the photo stays in view when the tile crops it,
            and how far the photo is zoomed at rest (blank = the usual
-           1.2). The portrait sits top right and is shown unzoomed, so
-           the head and shoulders are never cut. -->
+           1.2). The portrait sits top right and is barely zoomed, so the
+           head and shoulders are never cut; 1.06 is just enough to
+           crop the pale edge the file carries. -->
       <xsl:when test="$field = 'focal'">
         <xsl:if test="$at = 'real-time-geopolitics@outlook-2027'">85% 0%</xsl:if>
       </xsl:when>
       <xsl:when test="$field = 'scale'">
-        <xsl:if test="$at = 'real-time-geopolitics@outlook-2027'">1</xsl:if>
+        <xsl:if test="$at = 'real-time-geopolitics@outlook-2027'">1.06</xsl:if>
       </xsl:when>
       <!-- Description width on desktop, where a wording was tuned to
            break a certain way. Blank uses the default (340px). -->
