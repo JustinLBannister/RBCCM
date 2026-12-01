@@ -727,15 +727,20 @@
          so the two always belong to the same person. -->
     <xsl:variable name="SPEAKER_TYPED"      select="normalize-space($SRC[@ID=concat('Item', $n, 'SpeakerName') or @ID='SpeakerName' or starts-with(@Name, 'Name on the image')])"/>
     <xsl:variable name="SPEAKER_ROLE_TYPED" select="normalize-space($SRC[@ID=concat('Item', $n, 'SpeakerRole') or @ID='SpeakerRole' or starts-with(@Name, 'Role')])"/>
-    <xsl:variable name="SPEAKER_FROM_STORY" select="$role = 'feature' and $S_AUTHOR != '' and ($STORY_FIRST or $SPEAKER_TYPED = '')"/>
+    <!-- Typing "none" as the name leaves the name and role off the
+         image, whatever the picked story carries. -->
+    <xsl:variable name="SPEAKER_OFF" select="translate($SPEAKER_TYPED, $UPPER, $LOWER) = 'none'"/>
+    <xsl:variable name="SPEAKER_FROM_STORY" select="not($SPEAKER_OFF) and $role = 'feature' and $S_AUTHOR != '' and ($STORY_FIRST or $SPEAKER_TYPED = '')"/>
     <xsl:variable name="SPEAKER">
       <xsl:choose>
+        <xsl:when test="$SPEAKER_OFF"/>
         <xsl:when test="$SPEAKER_FROM_STORY"><xsl:value-of select="$S_AUTHOR"/></xsl:when>
         <xsl:otherwise><xsl:value-of select="$SPEAKER_TYPED"/></xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
     <xsl:variable name="SPEAKER_ROLE">
       <xsl:choose>
+        <xsl:when test="$SPEAKER_OFF"/>
         <xsl:when test="$SPEAKER_FROM_STORY"><xsl:value-of select="$S_AUTHOR_ROLE"/></xsl:when>
         <xsl:otherwise><xsl:value-of select="$SPEAKER_ROLE_TYPED"/></xsl:otherwise>
       </xsl:choose>
