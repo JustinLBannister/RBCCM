@@ -2698,11 +2698,11 @@ a.rbccm-filtered-content__featured-link.rbccm-filtered-content__featured-link--d
      - 23px side gutter at every width; content inherits the global 1140
        max-width from the base rules
      - heading 36/120 mobile, 42/125 desktop (same as the Featured heading)
-     - filter bar: same chrome and layout as In the Media (Filter by:,
-       Company + Year dropdowns, Clear filters), between two #E6E9EF
-       hairlines
-     - cards: 16:9-ish thumbnail with "Full Episode" pill and play badge,
-       category eyebrow, title, speaker line, date + watch time
+     - filter bar: "Filter by", then Company and Year as pill dropdowns
+       and a plain Clear filters link, between two #E6E9EF hairlines
+     - cards: thumbnail with a white play mark, category eyebrow, title,
+       "host ft. guest . date", then a footer with the Watch link and a
+       share button (same card as the Outlook insight cards)
      - 1 column mobile, 2 tablet, 3 desktop
    ========================================================================= */
 .rbccm-filtered-content--etf-innovators {
@@ -2730,12 +2730,7 @@ a.rbccm-filtered-content__featured-link.rbccm-filtered-content__featured-link--d
   }
 }
 
-/* ---------- Filter bar ----------
-   Same chrome as In the Media: "Filter by:" label, rectangular
-   dropdowns and the Clear filters button all come from the base rules.
-   Layout mirrors the ITM preset: stacked up to 1024px (dropdowns share a
-   row, Clear filters full width below), one row on desktop with the
-   dropdowns sharing the space and Clear filters pinned right. */
+/* ---------- Filter bar ---------- */
 .rbccm-filtered-content--etf-innovators .rbccm-filtered-content__filter {
   margin: 0 auto 40px;         /* filter bar -> cards, all widths */
 }
@@ -2750,39 +2745,89 @@ a.rbccm-filtered-content__featured-link.rbccm-filtered-content__featured-link--d
   min-height: 62px;
   padding: 12px 0;
 }
-@media (max-width: 1024px) {
-  .rbccm-filtered-content--etf-innovators .rbccm-filtered-content__filter-row {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .rbccm-filtered-content--etf-innovators .rbccm-filtered-content__group {
-    flex: 1 1 100%;
-    width: 100%;
-  }
-  .rbccm-filtered-content--etf-innovators .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper {
-    flex: 1 1 0;
-    min-width: 0;
-    width: auto;
-  }
-  .rbccm-filtered-content--etf-innovators .rbccm-filtered-content__reset {
-    margin-left: 0;
-    width: 100%;
-  }
+/* Pill dropdowns: 38px high, fully rounded, sized to their column
+   (Company wider than Year). Phones: the two share a row under the
+   label. From 768: label, dropdowns and Clear filters on one row. */
+.rbccm-filtered-content--etf-innovators .rbccm-filtered-content__filter-row {
+  align-items: center;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 12px;
 }
-@media (min-width: 1025px) {
+.rbccm-filtered-content--etf-innovators .rbccm-filtered-content__group {
+  align-items: center;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.rbccm-filtered-content--etf-innovators .rbccm-filtered-content__group-label {
+  color: #252525;
+  flex: 0 0 100%;
+  font-family: Roboto, Arial, sans-serif !important;
+  font-size: 14px;
+  line-height: 18px;
+  padding: 0;
+}
+.rbccm-filtered-content--etf-innovators .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+}
+.rbccm-filtered-content--etf-innovators .rbccm-filtered-content__select {
+  border: 1px solid #C3C9D2;
+  border-radius: 100px;
+  color: #003168;
+  font-family: Roboto, Arial, sans-serif !important;
+  font-size: 14px;
+  font-weight: 500;
+  height: 38px;
+  line-height: 18px;
+  padding: 0 34px 0 16px;
+}
+.rbccm-filtered-content--etf-innovators .rbccm-filtered-content__select-chevron {
+  right: 16px;
+}
+.rbccm-filtered-content--etf-innovators .rbccm-filtered-content__reset {
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  color: #0051A5;
+  font-family: Roboto, Arial, sans-serif !important;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  margin-left: 0;
+  padding: 8px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rbccm-filtered-content--etf-innovators .rbccm-filtered-content__reset:hover,
+.rbccm-filtered-content--etf-innovators .rbccm-filtered-content__reset:focus-visible {
+  background: transparent;
+  color: #003168;
+}
+.rbccm-filtered-content--etf-innovators .rbccm-filtered-content__reset:focus-visible {
+  outline: 2px solid #0051A5;
+  outline-offset: 2px;
+}
+@media (min-width: 768px) {
   .rbccm-filtered-content--etf-innovators .rbccm-filtered-content__group {
-    flex: 1 1 auto;
-    order: 1;
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+  }
+  .rbccm-filtered-content--etf-innovators .rbccm-filtered-content__group-label {
+    flex: 0 0 auto;
+    margin-right: 2px;
   }
   .rbccm-filtered-content--etf-innovators .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper {
-    flex: 1 1 0;
-    min-width: 0;
-    width: auto;
+    flex: 0 0 auto;
+    width: 140px;
+  }
+  .rbccm-filtered-content--etf-innovators .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper[data-filter="company"] {
+    width: 200px;
   }
   .rbccm-filtered-content--etf-innovators .rbccm-filtered-content__reset {
     margin-left: auto;
-    order: 2;
   }
 }
 
@@ -2811,93 +2856,87 @@ a.rbccm-filtered-content__featured-link.rbccm-filtered-content__featured-link--d
   display: none;
 }
 
-/* ---------- Card ---------- */
+/* ---------- Card ----------
+   Same card as the Outlook insight cards: picture with a white play
+   mark, category, title, "host ft. guest . date", then a footer with
+   the "Watch . 9 min" link on the left and a share button on the right.
+   The Watch link is stretched over the card, so the whole card is its
+   click target; the share button sits above it. */
 .rbccm-filtered-content__card.rbccm-filtered-content__card--etf-innovators {
-  align-items: flex-start;
-  align-self: stretch;
-  color: inherit;
   display: flex;
   flex-direction: column;
-  gap: 12.855px;               /* media -> card content, mobile + desktop */
-  text-decoration: none;
+  min-width: 0;
+  position: relative;
   width: 100%;
 }
-.rbccm-filtered-content__card.rbccm-filtered-content__card--etf-innovators:focus-visible {
-  border-radius: 14px;
-  outline: 2px solid var(--Blue-Bright-Blue, #0051A5);
-  outline-offset: 4px;
-}
-
 .rbccm-filtered-content__card-media.rbccm-filtered-content__card-media--etf-innovators {
   align-self: stretch;
-  aspect-ratio: 347 / 207;     /* spec frame: 347 x 207 */
-  background: lightgray;       /* shows until the thumbnail loads */
+  aspect-ratio: 350 / 206;
+  background: #E0E0E0;         /* shows until the thumbnail loads */
   border-radius: 15px;
+  flex: 0 0 auto;
   overflow: hidden;
   position: relative;
+  transition: opacity 0.2s ease;
   width: 100%;
 }
 .rbccm-filtered-content__card-image.rbccm-filtered-content__card-image--etf-innovators {
   display: block;
   height: 100%;
   inset: 0;
+  max-width: none;
   object-fit: cover;
   position: absolute;
   transition: transform 0.4s ease;
   width: 100%;
 }
-
 .rbccm-filtered-content__card-pill.rbccm-filtered-content__card-pill--etf-innovators {
-  align-items: center;
   background: #FFFFFF;
-  border-radius: 91.82px;
-  box-sizing: border-box;
+  border-radius: 100px;
   color: #003168;
-  display: flex;
   font-family: Roboto, Arial, sans-serif;
-  font-size: 11.018px;
+  font-size: 11px;
   font-style: normal;
   font-weight: 500;
-  height: 22.037px;
-  justify-content: center;
-  left: 14px;                  /* media padding: 10.561 top, 14 left */
-  line-height: 12.855px;
-  padding: 4.591px 9.797px 4.446px 10.1px;
+  left: 14px;
+  line-height: 13px;
+  padding: 4px 10px;
   position: absolute;
-  top: 10.561px;
+  top: 11px;
   white-space: nowrap;
 }
-
 .rbccm-filtered-content__card-play.rbccm-filtered-content__card-play--etf-innovators {
-  -webkit-backdrop-filter: blur(2.361px);
-  backdrop-filter: blur(2.361px);
-  background: rgba(255, 255, 255, 0.20);
-  border-radius: 34px;
-  box-shadow: inset 0 0 0 0.944px #FFFFFF;   /* the 0.944px white border, drawn inside so the 34px frame stays exact */
-  bottom: 14.688px;            /* media padding: 14.688 bottom, 14 left */
-  box-sizing: border-box;
-  color: #FFFFFF;
-  height: 34px;
+  align-items: center;
+  background: #FFFFFF;
+  border-radius: 50%;
+  bottom: 14px;
+  color: #003168;
+  display: flex;
+  height: 38px;
+  justify-content: center;
   left: 14px;
   position: absolute;
-  transition: background 0.2s ease, box-shadow 0.2s ease;
-  width: 34px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  width: 38px;
 }
-/* Triangle drawn in the full 34 x 34 frame (same coordinates as the
-   spec SVG). */
 .rbccm-filtered-content__card-play-icon.rbccm-filtered-content__card-play-icon--etf-innovators {
   display: block;
-  height: 34px;
-  left: 0;
-  position: absolute;
-  top: 0;
-  width: 34px;
+  height: 16px;
+  width: 16px;
 }
-
 .rbccm-filtered-content__card-body.rbccm-filtered-content__card-body--etf-innovators {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
+  gap: 8px;
+  padding-top: 14px;
+  transition: opacity 0.2s ease;
   width: 100%;
+}
+/* While its share popup is open, the rest of the card recedes. */
+.rbccm-filtered-content__card.rbccm-filtered-content__card--etf-innovators.rbccm-filtered-content__card--share-open > .rbccm-filtered-content__card-media--etf-innovators,
+.rbccm-filtered-content__card.rbccm-filtered-content__card--etf-innovators.rbccm-filtered-content__card--share-open .rbccm-filtered-content__card-body--etf-innovators {
+  opacity: 0.45;
 }
 .rbccm-filtered-content__card-label.rbccm-filtered-content__card-label--etf-innovators {
   color: #0051A5;
@@ -2905,39 +2944,119 @@ a.rbccm-filtered-content__featured-link.rbccm-filtered-content__featured-link--d
   font-size: 12px;
   font-style: normal;
   font-weight: 500;
-  letter-spacing: 1.212px;
-  line-height: 11.937px;
-  margin: 0 0 4px;
+  letter-spacing: 2px;
+  line-height: 14px;
+  margin: 0;
   text-transform: uppercase;
 }
 .rbccm-filtered-content__card-title.rbccm-filtered-content__card-title--etf-innovators {
-  color: #003168;
-  font-family: RBCDisplay, Georgia, Times, serif !important;
+  color: #082043;
+  font-family: RBCDisplay, 'RBC Display', Georgia, Times, serif !important;
   font-size: 20px;
   font-style: normal;
   font-weight: 500;
-  line-height: 25.25px;
-  margin: 0 0 12px;            /* title -> name */
+  letter-spacing: 0;
+  line-height: 120%;
+  margin: 0;
+  padding: 0;
   text-transform: none;
   transition: color 0.2s ease;
 }
-.rbccm-filtered-content__card-speaker.rbccm-filtered-content__card-speaker--etf-innovators {
-  color: #494949;
-  font-family: Roboto, Arial, sans-serif;
-  font-size: 15px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 14.691px;
-  margin: 0 0 8px;             /* name -> date + watch time */
+.rbccm-filtered-content__card-title-link.rbccm-filtered-content__card-title-link--etf-innovators,
+.rbccm-filtered-content__card-title-link.rbccm-filtered-content__card-title-link--etf-innovators:hover,
+.rbccm-filtered-content__card-title-link.rbccm-filtered-content__card-title-link--etf-innovators:focus {
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
 }
 .rbccm-filtered-content__card-metadata.rbccm-filtered-content__card-metadata--etf-innovators {
-  color: #6B6B6B;
+  color: #494949;
   font-family: Roboto, Arial, sans-serif;
   font-size: 13px;
   font-style: normal;
   font-weight: 400;
-  line-height: 12.855px;
-  margin: 0;
+  line-height: 16px;
+  margin: auto 0 0;            /* sits at the bottom so footers line up */
+  padding-top: 6px;
+}
+
+/* Footer: Watch link on the left, share on the right. It does not
+   position anything itself, so the stretched link and the share popup
+   both measure from the card. */
+.rbccm-filtered-content__card-footer.rbccm-filtered-content__card-footer--etf-innovators {
+  align-items: center;
+  border-top: 1px solid #E0E0E0;
+  display: flex;
+  flex: 0 0 auto;
+  gap: 12px;
+  justify-content: space-between;
+  margin-top: 12px;
+  min-height: 48px;
+  padding-top: 12px;
+}
+.rbccm-filtered-content__card-action.rbccm-filtered-content__card-action--etf-innovators,
+.rbccm-filtered-content__card-action.rbccm-filtered-content__card-action--etf-innovators:hover,
+.rbccm-filtered-content__card-action.rbccm-filtered-content__card-action--etf-innovators:focus {
+  color: #0051A5;
+  text-decoration: none;
+}
+.rbccm-filtered-content__card-action.rbccm-filtered-content__card-action--etf-innovators::after {
+  content: "";
+  inset: 0;
+  position: absolute;
+  z-index: 1;
+}
+.rbccm-filtered-content__card-action.rbccm-filtered-content__card-action--etf-innovators:focus-visible {
+  outline: none;
+}
+.rbccm-filtered-content__card-action.rbccm-filtered-content__card-action--etf-innovators:focus-visible::after {
+  border-radius: 15px;
+  outline: 2px solid #0051A5;
+  outline-offset: 4px;
+}
+.rbccm-filtered-content__card-action-label.rbccm-filtered-content__card-action-label--etf-innovators {
+  color: inherit;
+  font-family: Roboto, Arial, sans-serif;
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 18px;
+}
+.rbccm-filtered-content__card-share.rbccm-filtered-content__card-share--etf-innovators {
+  -webkit-appearance: none;
+  appearance: none;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: #0051A5;
+  cursor: pointer;
+  display: inline-flex;
+  flex: 0 0 auto;
+  height: 36px;
+  justify-content: center;
+  margin: 0 -9px 0 auto;       /* icon lines up with the card edge */
+  padding: 0;
+  position: relative;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  width: 36px;
+  z-index: 2;
+}
+.rbccm-filtered-content__card-share.rbccm-filtered-content__card-share--etf-innovators:hover,
+.rbccm-filtered-content__card-share.rbccm-filtered-content__card-share--etf-innovators:focus-visible,
+.rbccm-filtered-content__card-share.rbccm-filtered-content__card-share--etf-innovators[aria-expanded="true"] {
+  background: #E8F0FA;
+  color: #003168;
+}
+.rbccm-filtered-content__card-share.rbccm-filtered-content__card-share--etf-innovators:focus-visible {
+  outline: 2px solid #003168;
+  outline-offset: 2px;
+}
+.rbccm-filtered-content__card-share-icon.rbccm-filtered-content__card-share-icon--etf-innovators {
+  display: block;
+  height: 18px;
+  pointer-events: none;
+  width: 18px;
 }
 
 @media (hover: hover) {
@@ -2945,19 +3064,163 @@ a.rbccm-filtered-content__featured-link.rbccm-filtered-content__featured-link--d
     transform: scale(1.04);
   }
   .rbccm-filtered-content__card.rbccm-filtered-content__card--etf-innovators:hover .rbccm-filtered-content__card-play--etf-innovators {
-    background: var(--Blue-Bright-Blue, #0051A5);
-    box-shadow: inset 0 0 0 0.944px var(--Blue-Bright-Blue, #0051A5);
+    background: #0051A5;
+    color: #FFFFFF;
   }
-  .rbccm-filtered-content__card.rbccm-filtered-content__card--etf-innovators:hover .rbccm-filtered-content__card-title--etf-innovators {
-    color: var(--Blue-Bright-Blue, #0051A5);
+  .rbccm-filtered-content__card-action.rbccm-filtered-content__card-action--etf-innovators:hover .rbccm-filtered-content__card-action-label--etf-innovators {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .rbccm-filtered-content__card-image.rbccm-filtered-content__card-image--etf-innovators,
   .rbccm-filtered-content__card-play.rbccm-filtered-content__card-play--etf-innovators,
-  .rbccm-filtered-content__card-title.rbccm-filtered-content__card-title--etf-innovators {
+  .rbccm-filtered-content__card-media.rbccm-filtered-content__card-media--etf-innovators,
+  .rbccm-filtered-content__card-body.rbccm-filtered-content__card-body--etf-innovators,
+  .rbccm-filtered-content__card-title.rbccm-filtered-content__card-title--etf-innovators,
+  .rbccm-filtered-content__share.rbccm-filtered-content__share--etf-innovators {
     transition: none;
   }
+}
+
+/* ---------- Share popup ----------
+   One per section, built by the script and moved into the footer of
+   the card whose share button was pressed. Opens above the footer, at
+   the card's right edge. */
+.rbccm-filtered-content__share.rbccm-filtered-content__share--etf-innovators {
+  background: #FFFFFF;
+  border: 1px solid #E0E0E0;
+  border-radius: 10px;
+  bottom: 52px;
+  box-shadow: 0 12px 32px rgba(0, 33, 68, 0.14);
+  box-sizing: border-box;
+  color: #082043;
+  max-width: 100%;
+  opacity: 0;
+  padding: 14px 12px 12px;
+  position: absolute;
+  right: 0;
+  text-align: left;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  width: 220px;
+  z-index: 20;
+}
+.rbccm-filtered-content__share.rbccm-filtered-content__share--etf-innovators[hidden] {
+  display: none;
+}
+.rbccm-filtered-content__share.rbccm-filtered-content__share--etf-innovators.rbccm-filtered-content__share--open {
+  opacity: 1;
+  transform: translateY(0);
+}
+.rbccm-filtered-content__share-head.rbccm-filtered-content__share-head--etf-innovators {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  padding: 0 4px 0 8px;
+}
+.rbccm-filtered-content__share-title.rbccm-filtered-content__share-title--etf-innovators {
+  color: #082043;
+  font-family: Roboto, Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+  margin: 0;
+}
+.rbccm-filtered-content__share-close.rbccm-filtered-content__share-close--etf-innovators {
+  -webkit-appearance: none;
+  appearance: none;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  color: #494949;
+  cursor: pointer;
+  display: inline-flex;
+  height: 24px;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  width: 24px;
+}
+.rbccm-filtered-content__share-close.rbccm-filtered-content__share-close--etf-innovators:hover,
+.rbccm-filtered-content__share-close.rbccm-filtered-content__share-close--etf-innovators:focus-visible {
+  background: #E8F0FA;
+  color: #0051A5;
+}
+.rbccm-filtered-content__share-list.rbccm-filtered-content__share-list--etf-innovators {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rbccm-filtered-content__share-item.rbccm-filtered-content__share-item--etf-innovators {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rbccm-filtered-content__share-item.rbccm-filtered-content__share-item--etf-innovators[hidden] {
+  display: none;
+}
+.rbccm-filtered-content__share-item.rbccm-filtered-content__share-item--etf-innovators::before {
+  content: none;
+}
+.rbccm-filtered-content__share-option.rbccm-filtered-content__share-option--etf-innovators {
+  -webkit-appearance: none;
+  appearance: none;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  box-sizing: border-box;
+  color: #082043;
+  cursor: pointer;
+  display: flex;
+  font-family: Roboto, Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  gap: 10px;
+  line-height: 18px;
+  margin: 0;
+  padding: 9px 8px;
+  text-align: left;
+  text-decoration: none;
+  width: 100%;
+}
+.rbccm-filtered-content__share-option.rbccm-filtered-content__share-option--etf-innovators:hover,
+.rbccm-filtered-content__share-option.rbccm-filtered-content__share-option--etf-innovators:focus-visible {
+  background: #E8F0FA;
+  color: #0051A5;
+  text-decoration: none;
+}
+.rbccm-filtered-content__share-option.rbccm-filtered-content__share-option--etf-innovators:focus-visible,
+.rbccm-filtered-content__share-close.rbccm-filtered-content__share-close--etf-innovators:focus-visible {
+  outline: 2px solid #003168;
+  outline-offset: 1px;
+}
+.rbccm-filtered-content__share-option-icon.rbccm-filtered-content__share-option-icon--etf-innovators {
+  color: #003168;
+  display: block;
+  flex: 0 0 auto;
+  height: 18px;
+  width: 18px;
+}
+.rbccm-filtered-content__share-option-label.rbccm-filtered-content__share-option-label--etf-innovators {
+  color: inherit;
+}
+.rbccm-filtered-content__share-flash.rbccm-filtered-content__share-flash--etf-innovators {
+  color: #0051A5;
+  font-family: Roboto, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  margin: 6px 8px 0;
+}
+.rbccm-filtered-content__share-flash.rbccm-filtered-content__share-flash--etf-innovators:empty {
+  display: none;
 }
 
 /* ---------- Pagination ---------- */

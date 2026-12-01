@@ -7,7 +7,7 @@ One component, four presets: a filter bar (dropdowns, optional search, Clear fil
 | `in-the-media-and-press-releases` | In the Media / About pages | Server rendered by the skin from a MetaQueryExternal query, older years fetched on demand | Row: outlet + date, title link, Featured person, region + type tags |
 | `conference-insights` | Conference Insights | Insights feeds (2024-2026) + a whitelist JSON | Featured tile + 3-up insight tiles |
 | `deals-and-transactions` | Transactions | Deals feed | Tombstone cards, optional featured deal above the filters |
-| `etf-innovators` | ETF Innovators | Insights feeds (2023 onward) + `etf-innovators-episodes.json` | 3-up episode cards (thumbnail, pill, play badge, category, title, speaker, date + watch time) |
+| `etf-innovators` | ETF Innovators | Insights feeds (2023 onward) + `etf-innovators-episodes.json` | 3-up episode cards (thumbnail with play mark, category, title, host and guest + date, then a footer with the Watch link and a share button) |
 
 The Preset field sets the modifier class on the section (`rbccm-filtered-content--<preset>`); the JS picks the matching adapter from that class.
 
@@ -90,7 +90,7 @@ A list that visitors can filter, search and page through. One component does thi
 - The dropdown button keeps the name "Filter by Year" for screen readers after a choice is made. The choice itself is given by the selected option and by the active-filter chips.
 - Active filters appear as chips in a list named "Active filters". Each has a remove button named, for example, "Remove Year filter: 2023".
 - Search box: has a hidden label and an ARIA label; both are editable.
-- Cards: a Conference Insights tile, a deal card and an ETF episode card are each one link. The tile is named by its category, title and reading or watching time; the episode by its title, speaker, date and watch time; the deal card by "Link to" plus the role when the feed has a role, otherwise "Deal:" plus the title. On In the Media rows only the title is a link.
+- Cards: a Conference Insights tile and a deal card are each one link. An ETF episode card has one link ("Watch", stretched over the card and named with the episode title) and one share button, which opens a small group of share options (copy link, X, LinkedIn, email); Escape closes it and returns focus to the button. The tile is named by its category, title and reading or watching time; the deal card by "Link to" plus the role when the feed has a role, otherwise "Deal:" plus the title. On In the Media rows only the title is a link.
 - Images: tile and episode thumbnails are treated as decoration (empty alt text). Deal logos are background images with no text alternative. The featured deal image uses "Featured deal : image alt text"; blank makes it decoration.
 - In the Media links to outside coverage open in a new tab. Nothing tells screen reader users this in advance.
 - Pagination: a navigation region named "Pagination" with "Previous page", "Next page" and "Page 3" style names. The current page is marked, and the arrows are disabled at each end. After a page change the page scrolls to the top of the filter bar and focus stays on the matching page button.

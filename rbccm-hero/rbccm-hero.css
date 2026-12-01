@@ -2550,6 +2550,9 @@ h1.rbccm-hero__body,    p.rbccm-hero__body {
 .rbccm-hero--plain .rbccm-button {
   align-items: center;
   background: #0051A5 !important;
+  isolation: isolate;          /* the shine stacks inside the button */
+  overflow: hidden;            /* clips the shine and the arrow's flight */
+  position: relative;
   border: 1px solid #0051A5;
   border-radius: 100px;
   color: #FFFFFF !important;
@@ -2595,13 +2598,51 @@ h1.rbccm-hero__body,    p.rbccm-hero__body {
   transition: transform 0.2s ease;
   width: 18px;
 }
+.rbccm-hero--plain .rbccm-button > * {
+  position: relative;
+  z-index: 1;                  /* label and arrow above the shine */
+}
+/* Hover and keyboard focus, as on the site's other pill buttons: a soft
+   band of light sweeps across the button, and the arrow flies out to
+   the right, comes back in from the left and settles. Once per hover. */
+.rbccm-hero--plain .rbccm-button::before {
+  background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.35) 50%, transparent 100%);
+  bottom: 0;
+  content: "";
+  left: -60%;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  transform: skewX(-18deg);
+  width: 40%;
+  z-index: 0;
+}
+.rbccm-hero--plain .rbccm-button:hover::before,
+.rbccm-hero--plain .rbccm-button:focus-visible::before {
+  animation: rbccm-hero-plain-button-shine 600ms ease-out;
+}
 .rbccm-hero--plain .rbccm-button:hover .rbccm-button__icon,
 .rbccm-hero--plain .rbccm-button:focus-visible .rbccm-button__icon {
-  transform: translateX(3px);
+  animation: rbccm-hero-plain-button-arrow 550ms cubic-bezier(0.55, 0, 0.1, 1) both;
+}
+@keyframes rbccm-hero-plain-button-shine {
+  0%   { left: -60%; opacity: 0; }
+  20%  { opacity: 1; }
+  80%  { opacity: 1; }
+  100% { left: 120%; opacity: 0; }
+}
+@keyframes rbccm-hero-plain-button-arrow {
+  0%   { transform: translateX(0);     opacity: 1; }
+  45%  { transform: translateX(32px);  opacity: 0; }
+  46%  { transform: translateX(-32px); opacity: 0; }
+  100% { transform: translateX(0);     opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .rbccm-hero--plain .rbccm-button,
   .rbccm-hero--plain .rbccm-button__icon { transition: none; }
+  .rbccm-hero--plain .rbccm-button:hover::before,
+  .rbccm-hero--plain .rbccm-button:focus-visible::before,
   .rbccm-hero--plain .rbccm-button:hover .rbccm-button__icon,
-  .rbccm-hero--plain .rbccm-button:focus-visible .rbccm-button__icon { transform: none; }
+  .rbccm-hero--plain .rbccm-button:focus-visible .rbccm-button__icon { animation: none; }
 }

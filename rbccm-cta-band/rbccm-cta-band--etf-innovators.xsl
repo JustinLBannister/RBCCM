@@ -9,13 +9,14 @@
     Mobile stacks; desktop puts the text left and the button right.
 
     Every element carries the variant modifier (__inner, __intro,
-    __heading, __body, __actions, __btn, __btn-icon) so the variant CSS
+    __eyebrow, __heading, __body, __actions, __btn, __btn-icon) so the variant CSS
     never collides with the other skins.
 
-    Reads the shared rbccm-cta-band-properties.xml: HeadingLead (plus
-    HeadingHighlight if filled, shown in yellow), Body, Cta1Label,
+    Reads the shared rbccm-cta-band-properties.xml: Eyebrow (small
+    yellow caption above the heading, left out when blank), HeadingLead
+    (plus HeadingHighlight if filled, shown in yellow), Body, Cta1Label,
     Cta1Href, Cta1AriaLabel, SectionId, SectionAriaLabel, CssPath,
-    CacheVersion. Eyebrow, Cta2 and BgTransparent are not used.
+    CacheVersion. Cta2 and BgTransparent are not used.
 
     Runtime binder hooks: same data-json attributes as the other skins.
   -->
@@ -60,6 +61,7 @@
     <xsl:variable name="CSS_PATH_RAW"   select="normalize-space(//Datum[@ID='CssPath']/text()[last()])"/>
     <xsl:variable name="CACHE_VERSION"  select="normalize-space(//Datum[@ID='CacheVersion']/text()[last()])"/>
 
+    <xsl:variable name="EYEBROW"           select="normalize-space(//Datum[@ID='Eyebrow'])"/>
     <xsl:variable name="HEADING_LEAD"      select="normalize-space(//Datum[@ID='HeadingLead'])"/>
     <xsl:variable name="HEADING_HIGHLIGHT" select="normalize-space(//Datum[@ID='HeadingHighlight'])"/>
     <xsl:variable name="BODY"              select="//Datum[@ID='Body']"/>
@@ -105,6 +107,9 @@
       <div class="rbccm-cta-band__inner rbccm-cta-band__inner--etf-innovators">
 
         <div class="rbccm-cta-band__intro rbccm-cta-band__intro--etf-innovators">
+          <xsl:if test="$EYEBROW != ''">
+            <p class="rbccm-cta-band__eyebrow rbccm-cta-band__eyebrow--etf-innovators" data-json="eyebrow"><xsl:value-of select="$EYEBROW"/></p>
+          </xsl:if>
           <xsl:if test="$HEADING_LEAD != '' or $HEADING_HIGHLIGHT != ''">
             <h2 class="rbccm-cta-band__heading rbccm-cta-band__heading--etf-innovators">
               <xsl:choose>

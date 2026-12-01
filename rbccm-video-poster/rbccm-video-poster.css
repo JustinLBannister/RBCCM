@@ -295,6 +295,186 @@
   }
 }
 
+/* Episode cards under the poster (ETF Innovators). Phone: stacked, 24px
+   under the poster (the column gap gives 20, the margin adds 4) and 12px
+   between cards; card 9px padding, 13px gap, 11px radius; picture 138px
+   wide at 95:59 with a 7px radius; play mark 17px. From 768 the cards
+   take their full size (13px padding, 20px gap, 16px radius, 208px
+   picture at 16:9, 25px play mark). From 992 they sit side by side,
+   24px apart, 40px under the poster. The whole card is one link. */
+.rbccm-video-poster-section__episodes--etf-innovators {
+  align-self: stretch;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+.rbccm-video-poster-section__episode--etf-innovators {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rbccm-video-poster-section__episode--etf-innovators::before { content: none; }
+.rbccm-video-poster-section__episode-link--etf-innovators,
+.rbccm-video-poster-section__episode-link--etf-innovators:hover,
+.rbccm-video-poster-section__episode-link--etf-innovators:focus {
+  color: #fff;
+  text-decoration: none;
+}
+.rbccm-video-poster-section__episode-link--etf-innovators {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 11px;
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  gap: 13px;
+  min-width: 0;
+  padding: 9px;
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+.rbccm-video-poster-section__episode-link--etf-innovators:hover,
+.rbccm-video-poster-section__episode-link--etf-innovators:focus-visible {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.rbccm-video-poster-section__episode-link--etf-innovators:focus-visible {
+  outline: 2px solid #FFC72C;
+  outline-offset: 2px;
+}
+.rbccm-video-poster-section__episode-media--etf-innovators {
+  aspect-ratio: 95 / 59;
+  background: #0B2F5E;
+  border-radius: 7px;
+  display: block;
+  flex: 0 0 138px;
+  overflow: hidden;
+  position: relative;
+  width: 138px;
+}
+.rbccm-video-poster-section__episode-image--etf-innovators {
+  display: block;
+  height: 100%;
+  left: 0;
+  max-width: none;
+  object-fit: cover;
+  position: absolute;
+  top: 0;
+  width: 100%;
+}
+.rbccm-video-poster-section__episode-pill--etf-innovators {
+  background: #fff;
+  border-radius: 100px;
+  color: #002144;
+  font-family: Roboto, Arial, sans-serif;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 500;
+  left: 8px;
+  line-height: 12px;
+  padding: 3px 8px;
+  position: absolute;
+  top: 8px;
+  white-space: nowrap;
+}
+.rbccm-video-poster-section__episode-play--etf-innovators {
+  -webkit-backdrop-filter: blur(1.15px);
+  backdrop-filter: blur(1.15px);
+  background: rgba(255, 255, 255, 0.2);
+  border: 0.5px solid #fff;
+  border-radius: 50%;
+  bottom: 8px;
+  box-sizing: border-box;
+  color: #fff;
+  display: block;
+  height: 17px;
+  left: 8px;
+  position: absolute;
+  width: 17px;
+}
+.rbccm-video-poster-section__episode-play--etf-innovators svg {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+.rbccm-video-poster-section__episode-body--etf-innovators {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.rbccm-video-poster-section__episode-title--etf-innovators {
+  color: #fff;
+  font-family: RBCDisplay, Georgia, Times, serif !important;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0 !important;
+  line-height: 130%;
+  margin: 0;
+  padding: 0;
+  text-transform: none;
+}
+.rbccm-video-poster-section__episode-meta--etf-innovators {
+  color: #C3C3C3;
+  font-family: Roboto, Arial, sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 14px;
+}
+@media (min-width: 768px) {
+  .rbccm-video-poster-section__episodes--etf-innovators { gap: 16px; }
+  .rbccm-video-poster-section__episode-link--etf-innovators {
+    border-radius: 16px;
+    gap: 20px;
+    padding: 13px;
+  }
+  .rbccm-video-poster-section__episode-media--etf-innovators {
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+    flex-basis: 208px;
+    width: 208px;
+  }
+  .rbccm-video-poster-section__episode-pill--etf-innovators {
+    font-size: 11px;
+    left: 10px;
+    line-height: 13px;
+    padding: 4px 10px;
+    top: 10px;
+  }
+  .rbccm-video-poster-section__episode-play--etf-innovators {
+    -webkit-backdrop-filter: blur(1.75px);
+    backdrop-filter: blur(1.75px);
+    border-width: 0.7px;
+    bottom: 12px;
+    height: 25px;
+    left: 12px;
+    width: 25px;
+  }
+  .rbccm-video-poster-section__episode-body--etf-innovators { gap: 7px; }
+  .rbccm-video-poster-section__episode-title--etf-innovators { font-size: 19px; }
+  .rbccm-video-poster-section__episode-meta--etf-innovators {
+    font-size: 13px;
+    line-height: 15px;
+  }
+}
+@media (min-width: 992px) {
+  .rbccm-video-poster-section__episodes--etf-innovators {
+    gap: 24px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rbccm-video-poster-section__episode-link--etf-innovators { transition: none; }
+}
+
 /* ---- Hero entrance: visible from the first paint ---
    The hero holds the largest text on the page, which is what Largest
    Contentful Paint (LCP) measures. It used to start at opacity 0 and

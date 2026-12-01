@@ -31,7 +31,7 @@ The variant is chosen by picking the skin in TeamSite, not by a field:
 - It shows two buttons at most, and one at most on the ETF Innovators skin.
 - It does not open a form or a modal by itself. The buttons are plain links, and the component has no script.
 - It has no colour choices apart from the transparent background.
-- The ETF Innovators skin ignores the Eyebrow, the secondary button and the Transparent background field.
+- The ETF Innovators skin ignores the secondary button and the Transparent background field.
 - It does not pull content from anywhere. Everything is typed.
 
 ### Limits
@@ -90,7 +90,7 @@ On the site this loads from `/assets/rbccm/css/components/rbccm-cta-band.css`.
 
 **`us-credentials`** — US Credentials "Ready to turn insights into results?" pattern. Same big serif ramp as maas-mata, but the heading uses `display: flex; flex-direction: column;` at desktop so the yellow highlight span always drops beneath the white lead line regardless of copy length. No eyebrow slot (leave the Datum blank). Same navy gradient as maas-mata.
 
-**`etf-innovators`** — ETF Innovators "Powering the performance of global ETFs." White section holding a rounded bright blue card (`#0051A5`, 20px radius). Heading + body sit in `.__intro` (left aligned), one yellow pill button with a line arrow. Mobile stacks with 10px gaps and a full-width button; desktop puts the text left and the button right. Every element carries the `--etf-innovators` modifier. Uses HeadingLead, Body and the primary button fields; Eyebrow, the secondary button and BgTransparent are ignored.
+**`etf-innovators`** — ETF Innovators "Powering the performance of global ETFs." White section holding a rounded bright blue card (`#0051A5`, 20px radius). Heading + body sit in `.__intro` (left aligned), one yellow pill button with a line arrow. Mobile stacks with 10px gaps and a full-width button; desktop puts the text left and the button right. Every element carries the `--etf-innovators` modifier. Uses Eyebrow (optional yellow caption above the heading), HeadingLead, Body and the primary button fields; the secondary button and BgTransparent are ignored.
 
 The skin also owns the heading DOM shape:
 - `maas-mata` / `us-credentials`: heading emits two spans (lead + highlight). The us-credentials preset skips the nbsp between spans since flex-column owns the split.

@@ -2767,8 +2767,10 @@
      matching settings.linkMatch (etf-innovators / etf_innovators). A small
      JSON file (data-episodes-url on the root) adds what the feed does not
      carry and overrides it where needed:
-       settings       first year, link match, title prefix, pill label,
-                      date source ("url" = the URL month, "feed" = <date>)
+       settings       first year, link match, title prefix, title source
+                      ("feed" = as published, "short" = prefix stripped),
+                      pill label, date source ("feed" = <date> with its
+                      day, "url" = the URL month)
        companies      names for the Company filter, found in the title,
                       then tags, then description
        categoryRules  ordered keyword rules for the eyebrow label
@@ -2791,8 +2793,9 @@
     firstYear: 2023,
     linkMatch: 'etf[-_]innovators',
     titlePrefix: '^ETF Innovators\\s*:?\\s*',
-    pillLabel: 'Full Episode',
-    dateFrom: 'url'
+    titleFrom: 'feed',          /* 'feed' = the title as published; 'short' = series prefix stripped */
+    pillLabel: '',              /* pill on the picture; blank = none */
+    dateFrom: 'feed'            /* 'feed' = <date>, shown with its day; 'url' = the URL month */
   };
 
   function etfRegex(pattern) {
@@ -2831,13 +2834,26 @@
     };
   }
   var MONTH_ABBR_LIST = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  /* "June 16, 2026" -> { label: "Jun 2026", ts, year } */
-  function etfFeedMonth(dateStr) {
+  /* "June 16, 2026" -> { label: "Jun 2026", ts, year }. withDay keeps
+     the day when the feed date has one: "Jun 16, 2026". */
+  function etfFeedMonth(dateStr, withDay) {
     var ts = Date.parse(dateStr || '');
+    var hasDay = !isNaN(ts) && /\d{1,2}\s*,?\s*\d{4}/.test(String(dateStr || ''));
     if (isNaN(ts)) ts = parseMonthYearToTs(dateStr);
     if (!ts) return null;
     var d = new Date(ts);
-    return { label: MONTH_ABBR_LIST[d.getMonth()] + ' ' + d.getFullYear(), ts: ts, year: String(d.getFullYear()) };
+    var label = MONTH_ABBR_LIST[d.getMonth()] + ' ' + (withDay && hasDay ? d.getDate() + ', ' : '') + d.getFullYear();
+    return { label: label, ts: ts, year: String(d.getFullYear()) };
+  }
+  /* Feed author line -> "Valerie Grimba ft. Luke Gould". The feed reads
+     "By <host>, Featuring <guest>"; anything else is returned as is. */
+  function etfByline(author) {
+    var a = String(author || '').replace(/\s+/g, ' ').replace(/\s+,/g, ',').trim();
+    if (!a) return '';
+    a = a.replace(/^by\s+/i, '');
+    var m = a.match(/^(.*?)[\s,]+featuring\s+(.+)$/i);
+    if (m) return m[1].replace(/[\s,]+$/, '') + ' ft. ' + m[2].replace(/[\s,]+$/, '');
+    return a;
   }
 
   function etfFindCompany(companies, fields) {
@@ -2887,7 +2903,7 @@
       stripped = 'In conversation with ' + speakerFromTitle.split(',')[0].trim();
     }
     if (stripped) stripped = stripped.charAt(0).toUpperCase() + stripped.slice(1);
-    var title = ov.title || stripped || rawTitle;
+    var title = ov.title || (settings.titleFrom === 'short' ? (stripped || rawTitle) : (rawTitle || stripped));
 
     var tagsTitle = (src.tags || '') + ' ' + rawTitle;
     var company = ov.company || etfFindCompany(cfg.companies, [rawTitle, src.tags, src.description]);
@@ -2910,13 +2926,20 @@
       when = { label: formatMonthYear(ov.date) || ov.date, ts: ovTs, year: parseYear(ov.date) };
     }
     if (!when && settings.dateFrom !== 'feed') when = etfUrlMonth(src.link);
-    if (!when) when = etfFeedMonth(src.date);
+    if (!when) when = etfFeedMonth(src.date, settings.dateFrom === 'feed');
+    if (!when) when = etfUrlMonth(src.link);
     if (!when) when = { label: '', ts: 0, year: '' };
 
     /* Watch time: <watchtime>, else <readtime> on video items (four of
        the 2023 episodes put the running time there). */
     var watch = ov.watch || src.watchtime || (String(src.type || '').toLowerCase() === 'video' ? src.readtime : '');
     var meta = [when.label, etfWatch(watch)].filter(Boolean).join(' \u00b7 ');
+    /* Line under the title: "<host> ft. <guest> . <date>". Footer link:
+       "Watch . 9 min". */
+    var byline = ov.byline || etfByline(src.author) || speaker;
+    var metaLine = [byline, when.label].filter(Boolean).join(' \u00b7 ');
+    var length = String(watch || '').replace(/\s*watch$/i, '').trim();
+    var action = length ? 'Watch \u00b7 ' + length : 'Watch';
 
     var feedTs = Date.parse(src.date || '');
     return {
@@ -2930,11 +2953,205 @@
       companySlug: slugify(company),
       year: when.year,
       meta: meta,
+      metaLine: metaLine,
+      action: action,
       dateTs: when.ts || 0,
       feedTs: isNaN(feedTs) ? 0 : feedTs,
       video: ov.video || src.video || '',       /* Brightcove player URL (<video>), for #latest-episode */
-      searchText: (title + ' ' + speaker + ' ' + company + ' ' + category).toLowerCase()
+      searchText: (title + ' ' + speaker + ' ' + byline + ' ' + company + ' ' + category).toLowerCase()
     };
+  }
+
+  /* ---------- ETF Innovators: share popup ----------
+     Each episode card has a share button. Pressing it opens the
+     section's one share popup beside that button: Copy link, X,
+     LinkedIn, Email and, where the device has one, its own share
+     sheet. The popup is a plain group the button shows and hides
+     (aria-expanded + aria-controls), not a dialog: Tab goes from the
+     button into the options and on down the page. Escape or the close
+     button closes it and returns focus to the share button; it also
+     closes when focus or a click lands anywhere else. */
+  var ETF_BLOCK = 'rbccm-filtered-content';
+  function etfCls(el) {
+    return ETF_BLOCK + '__' + el + ' ' + ETF_BLOCK + '__' + el + '--etf-innovators';
+  }
+  var ETF_ICON_SHARE = '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>';
+  function etfIcon(cls, inner, filled) {
+    return '<svg xmlns="http://www.w3.org/2000/svg" class="' + etfCls(cls) + '" width="18" height="18" viewBox="0 0 24 24" ' +
+      (filled ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"') +
+      ' aria-hidden="true" focusable="false">' + inner + '</svg>';
+  }
+  var etfShareOpen = null;   /* { panel, trigger, card } */
+  var etfShareFlashTimer = 0;
+  var etfShareCount = 0;
+
+  function etfSharePanel(root) {
+    var panel = root.querySelector('[data-fc-share-panel]');
+    if (panel) return panel;
+    function option(kind, label, icon, isLink) {
+      var body = icon + '<span class="' + etfCls('share-option-label') + '">' + label + '</span>';
+      return '<li class="' + etfCls('share-item') + '"' + (kind === 'native' ? ' hidden data-fc-share-native' : '') + '>' +
+        (isLink
+          ? '<a class="' + etfCls('share-option') + '" href="#"' + (kind === 'email' ? '' : ' target="_blank" rel="noopener noreferrer"') + ' data-fc-share-to="' + kind + '">' + body + '</a>'
+          : '<button type="button" class="' + etfCls('share-option') + '" data-fc-share-to="' + kind + '">' + body + '</button>') +
+        '</li>';
+    }
+    panel = document.createElement('div');
+    panel.className = etfCls('share');
+    panel.id = (root.id || ETF_BLOCK) + '-share-' + (++etfShareCount);
+    panel.setAttribute('role', 'group');
+    panel.setAttribute('aria-label', 'Share');
+    panel.setAttribute('data-fc-share-panel', '');
+    panel.hidden = true;
+    panel.innerHTML =
+      '<div class="' + etfCls('share-head') + '">' +
+        '<p class="' + etfCls('share-title') + '">Share</p>' +
+        '<button type="button" class="' + etfCls('share-close') + '" aria-label="Close share options" data-fc-share-close>' +
+          '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>' +
+        '</button>' +
+      '</div>' +
+      '<ul class="' + etfCls('share-list') + '">' +
+        option('copy', 'Copy link', etfIcon('share-option-icon', '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'), false) +
+        option('x', 'X (Twitter)', etfIcon('share-option-icon', '<path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>', true), true) +
+        option('linkedin', 'LinkedIn', etfIcon('share-option-icon', '<path d="M20.5 2h-17A1.5 1.5 0 0 0 2 3.5v17A1.5 1.5 0 0 0 3.5 22h17a1.5 1.5 0 0 0 1.5-1.5v-17A1.5 1.5 0 0 0 20.5 2zM8 19H5v-9h3zM6.5 8.25A1.75 1.75 0 1 1 8.3 6.5a1.78 1.78 0 0 1-1.8 1.75zM19 19h-3v-4.74c0-1.42-.6-1.93-1.38-1.93A1.74 1.74 0 0 0 13 14.19a.66.66 0 0 0 0 .14V19h-3v-9h2.9v1.3a3.11 3.11 0 0 1 2.7-1.4c1.55 0 3.36.86 3.36 3.66z"/>', true), true) +
+        option('email', 'Email', etfIcon('share-option-icon', '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>'), true) +
+        option('native', 'More apps\u2026', etfIcon('share-option-icon', ETF_ICON_SHARE), false) +
+      '</ul>' +
+      '<p class="' + etfCls('share-flash') + '" role="status" aria-live="polite" data-fc-share-flash></p>';
+    var native = panel.querySelector('[data-fc-share-native]');
+    if (native && navigator.share) native.hidden = false;
+    root.appendChild(panel);
+    return panel;
+  }
+
+  function etfShareClose(returnFocus) {
+    if (!etfShareOpen) return;
+    var state = etfShareOpen;
+    etfShareOpen = null;
+    state.panel.classList.remove(ETF_BLOCK + '__share--open');
+    state.panel.hidden = true;
+    state.panel.style.top = state.panel.style.bottom = state.panel.style.left = state.panel.style.right = '';
+    state.trigger.setAttribute('aria-expanded', 'false');
+    if (state.card) state.card.classList.remove(ETF_BLOCK + '__card--share-open');
+    var flash = state.panel.querySelector('[data-fc-share-flash]');
+    if (flash) flash.textContent = '';
+    /* Park the popup back on the section so a redrawn list cannot
+       take it away with the card. */
+    if (state.root && state.panel.parentNode !== state.root) state.root.appendChild(state.panel);
+    if (returnFocus && document.body.contains(state.trigger)) state.trigger.focus();
+  }
+
+  function etfShareOpenFor(trigger) {
+    var root = trigger.closest('.' + ETF_BLOCK);
+    if (!root) return;
+    var panel = etfSharePanel(root);
+    etfShareClose(false);
+
+    var title = trigger.getAttribute('data-fc-share-title') || document.title;
+    var url = trigger.getAttribute('data-fc-share-url') || '';
+    try { url = (!url || url === '#') ? window.location.href.split('#')[0] : new URL(url, window.location.href).href; }
+    catch (e) { url = window.location.href.split('#')[0]; }
+    var u = encodeURIComponent(url);
+    var t = encodeURIComponent(title);
+    var links = {
+      x: 'https://twitter.com/intent/tweet?url=' + u + '&text=' + t,
+      linkedin: 'https://www.linkedin.com/sharing/share-offsite/?url=' + u,
+      email: 'mailto:?subject=' + t + '&body=' + u
+    };
+    var options = panel.querySelectorAll('a[data-fc-share-to]');
+    for (var i = 0; i < options.length; i++) {
+      var kind = options[i].getAttribute('data-fc-share-to');
+      if (links[kind]) options[i].setAttribute('href', links[kind]);
+    }
+    panel.setAttribute('aria-label', 'Share: ' + title);
+    panel.setAttribute('data-fc-share-url', url);
+    panel.setAttribute('data-fc-share-title', title);
+
+    var card = trigger.closest('.' + ETF_BLOCK + '__card');
+    trigger.parentNode.appendChild(panel);
+    trigger.setAttribute('aria-controls', panel.id);
+    trigger.setAttribute('aria-expanded', 'true');
+    panel.hidden = false;
+    if (card) card.classList.add(ETF_BLOCK + '__card--share-open');
+    etfShareOpen = { panel: panel, trigger: trigger, card: card, root: root };
+
+    /* Keep the popup on screen: drop below the footer when there is
+       no room above, and switch sides when it would leave the window. */
+    var rect = panel.getBoundingClientRect();
+    if (rect.top < 8) { panel.style.bottom = 'auto'; panel.style.top = '100%'; }
+    if (rect.left < 8) { panel.style.right = 'auto'; panel.style.left = '0'; }
+
+    void panel.offsetWidth;            /* start the fade from the hidden state */
+    panel.classList.add(ETF_BLOCK + '__share--open');
+  }
+
+  function etfShareFlash(panel, message) {
+    var el = panel.querySelector('[data-fc-share-flash]');
+    if (!el) return;
+    el.textContent = message;
+    window.clearTimeout(etfShareFlashTimer);
+    etfShareFlashTimer = window.setTimeout(function () { el.textContent = ''; }, 2000);
+  }
+
+  function etfShareCopy(panel) {
+    var url = panel.getAttribute('data-fc-share-url') || window.location.href;
+    var done = function (ok) { etfShareFlash(panel, ok ? 'Link copied' : 'Copy failed'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); });
+      return;
+    }
+    var field = document.createElement('textarea');
+    field.value = url;
+    field.setAttribute('readonly', '');
+    field.style.position = 'fixed';
+    field.style.opacity = '0';
+    document.body.appendChild(field);
+    field.select();
+    try { done(document.execCommand('copy')); } catch (e) { done(false); }
+    document.body.removeChild(field);
+  }
+
+  if (!window.__rbccmFilteredShareBound) {
+    window.__rbccmFilteredShareBound = true;
+    document.addEventListener('click', function (e) {
+      var target = e.target && e.target.closest ? e.target : null;
+      if (!target) return;
+      var trigger = target.closest('[data-fc-share]');
+      if (trigger) {
+        e.preventDefault();
+        if (etfShareOpen && etfShareOpen.trigger === trigger) etfShareClose(true);
+        else etfShareOpenFor(trigger);
+        return;
+      }
+      if (!etfShareOpen) return;
+      if (target.closest('[data-fc-share-close]')) { e.preventDefault(); etfShareClose(true); return; }
+      var option = target.closest('[data-fc-share-to]');
+      if (option) {
+        var kind = option.getAttribute('data-fc-share-to');
+        var panel = etfShareOpen.panel;
+        if (kind === 'copy') { e.preventDefault(); etfShareCopy(panel); }
+        else if (kind === 'native') {
+          e.preventDefault();
+          if (navigator.share) {
+            navigator.share({ title: panel.getAttribute('data-fc-share-title') || document.title, url: panel.getAttribute('data-fc-share-url') || window.location.href })
+              .then(function () { etfShareClose(true); }, function () {});
+          }
+        }
+        else { window.setTimeout(function () { etfShareClose(false); }, 0); }
+        return;
+      }
+      if (!target.closest('[data-fc-share-panel]')) etfShareClose(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!etfShareOpen) return;
+      if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); etfShareClose(true); }
+    });
+    /* Focus has moved on, out of the popup and off its button: close it. */
+    document.addEventListener('focusin', function (e) {
+      if (!etfShareOpen) return;
+      if (e.target === etfShareOpen.trigger || etfShareOpen.panel.contains(e.target)) return;
+      etfShareClose(false);
+    });
   }
 
   var ETF_CONFIG = {
@@ -3035,23 +3252,39 @@
       }
       li.setAttribute('data-search-text', entry.searchText || '');
 
-      var ariaLabel = (entry.title || '') + (entry.speaker ? '. ' + entry.speaker : '') + (entry.meta ? '. ' + entry.meta : '');
-      var playSvg = '<svg class="rbccm-filtered-content__card-play-icon rbccm-filtered-content__card-play-icon--etf-innovators" xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true" focusable="false"><path d="M22.2756 17.2931L13.9222 22.116L13.9222 12.4702L22.2756 17.2931Z" fill="currentColor"/></svg>';
+      /* The card is not one big link: the "Watch" link in the footer is
+         stretched over the card, and the share button sits above it.
+         The title links to the same place but stays out of the tab
+         order, so keyboard users meet one link and one button per
+         card. Entries from before the footer existed (speaker + meta)
+         still draw. */
+      var href = entry.href || '#';
+      var title = entry.title || '';
+      var metaLine = entry.metaLine != null ? entry.metaLine : [entry.speaker, entry.meta].filter(Boolean).join(' \u00b7 ');
+      var action = entry.action || 'Watch';
+      var playSvg = '<svg class="' + etfCls('card-play-icon') + '" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
 
       li.innerHTML =
-        '<a class="rbccm-filtered-content__card rbccm-filtered-content__card--etf-innovators" href="' + esc(entry.href || '#') + '" aria-label="' + esc(ariaLabel) + '">' +
-          '<div class="rbccm-filtered-content__card-media rbccm-filtered-content__card-media--etf-innovators">' +
-            '<img class="rbccm-filtered-content__card-image rbccm-filtered-content__card-image--etf-innovators" loading="lazy" alt="" src="' + esc(entry.thumbnail || '') + '">' +
-            (entry.pillLabel ? '<span class="rbccm-filtered-content__card-pill rbccm-filtered-content__card-pill--etf-innovators">' + esc(entry.pillLabel) + '</span>' : '') +
-            '<span class="rbccm-filtered-content__card-play rbccm-filtered-content__card-play--etf-innovators" aria-hidden="true">' + playSvg + '</span>' +
+        '<article class="' + etfCls('card') + '">' +
+          '<div class="' + etfCls('card-media') + '">' +
+            '<img class="' + etfCls('card-image') + '" loading="lazy" alt="" src="' + esc(entry.thumbnail || '') + '">' +
+            (entry.pillLabel ? '<span class="' + etfCls('card-pill') + '">' + esc(entry.pillLabel) + '</span>' : '') +
+            '<span class="' + etfCls('card-play') + '" aria-hidden="true">' + playSvg + '</span>' +
           '</div>' +
-          '<div class="rbccm-filtered-content__card-body rbccm-filtered-content__card-body--etf-innovators">' +
-            (entry.category ? '<p class="rbccm-filtered-content__card-label rbccm-filtered-content__card-label--etf-innovators">' + esc(entry.category) + '</p>' : '') +
-            '<h3 class="rbccm-filtered-content__card-title rbccm-filtered-content__card-title--etf-innovators">' + esc(entry.title || '') + '</h3>' +
-            (entry.speaker ? '<p class="rbccm-filtered-content__card-speaker rbccm-filtered-content__card-speaker--etf-innovators">' + esc(entry.speaker) + '</p>' : '') +
-            (entry.meta ? '<p class="rbccm-filtered-content__card-metadata rbccm-filtered-content__card-metadata--etf-innovators">' + esc(entry.meta) + '</p>' : '') +
+          '<div class="' + etfCls('card-body') + '">' +
+            (entry.category ? '<p class="' + etfCls('card-label') + '">' + esc(entry.category) + '</p>' : '') +
+            '<h3 class="' + etfCls('card-title') + '"><a class="' + etfCls('card-title-link') + '" tabindex="-1" href="' + esc(href) + '">' + esc(title) + '</a></h3>' +
+            (metaLine ? '<p class="' + etfCls('card-metadata') + '">' + esc(metaLine) + '</p>' : '') +
           '</div>' +
-        '</a>';
+          '<div class="' + etfCls('card-footer') + '">' +
+            '<a class="' + etfCls('card-action') + '" href="' + esc(href) + '" aria-label="' + esc(action + ': ' + title) + '">' +
+              '<span class="' + etfCls('card-action-label') + '">' + esc(action) + '</span>' +
+            '</a>' +
+            '<button type="button" class="' + etfCls('card-share') + '" aria-expanded="false" aria-label="' + esc('Share: ' + title) + '" data-fc-share data-fc-share-title="' + esc(title) + '" data-fc-share-url="' + esc(href) + '">' +
+              etfIcon('card-share-icon', ETF_ICON_SHARE) +
+            '</button>' +
+          '</div>' +
+        '</article>';
       return li;
     }
   };

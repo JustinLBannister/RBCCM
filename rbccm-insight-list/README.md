@@ -20,8 +20,8 @@ A short, hand-picked list of related stories under a heading and intro, each wit
 - Up to four stories ("Story 1" to "Story 4"). For each one:
   - Pick the story in the article picker ("pick the story"). The picker offers articles and episodes. The title, summary, image and link then come from the story.
   - Or type the title, summary, image and link by hand. Anything typed wins over the picked story.
-  - Type the category label and the meta line (for example the author, date and listening time). These are never filled from the picked story.
-  - Change the button label. Blank shows "Read the story".
+  - Type the category label and the meta line (for example the host, guest and date). These are never filled from the picked story.
+  - Type the button label with the format and length, for example "Listen &#183; 17 min" or "Watch &#183; 8 min". Blank shows "Read the story".
 - The summary length ("Summary character limit", `SummaryLimit`): one setting for all stories, default 90 characters. Type 0 or "full" for no limit.
 - The alt text of each image (the image Description).
 - Technical fields (section ID, CSS path, the "Last updated" cache version) exist and are set at deploy.
@@ -140,10 +140,10 @@ The stories are a list (`ul` / `li`). The button's screen reader label names the
 | `Item{N}Category` | Category label, e.g. Strategic Alternatives. Always typed. |
 | `Item{N}Title` | Blank uses the picked story's title. A story with no title (typed or picked) is hidden. |
 | `Item{N}Summary` | Blank uses the picked story's summary. |
-| `Item{N}Meta` | Meta line, e.g. Valerie Grimba &#183; May 2026 &#183; 17 min listen. Always typed. |
+| `Item{N}Meta` | Meta line, e.g. Bryan Johanson ft. Valerie Grimba &#183; May 5, 2026. Always typed. |
 | `Item{N}Image` | DAM image. Blank uses the picked story's thumbnail. The image Description is the alt text; blank makes it decorative. |
 | `Item{N}Link` | Blank uses the picked story's link. No link hides the button. |
-| `Item{N}ButtonLabel` | Blank shows "Read the story". |
+| `Item{N}ButtonLabel` | e.g. Listen &#183; 17 min or Watch &#183; 8 min. Blank shows "Read the story". |
 
 ---
 

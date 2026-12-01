@@ -93,6 +93,7 @@ On the site these load from `/assets/rbccm/css/components/rbccm-video-poster.css
 - **Appearance:** CssPath, JsPath, CacheVersion, SectionID (also names the modal: `SectionID-modal`, so keep it unique per page), SpaceAbove (desktop px, default 75), OverlapBelow (px the next section slides up under the image, default 200, 0 = none), BrightcoveAccount and BrightcovePlayer (RBC-wide constants).
 - **Content:** PosterImage, PosterAlt, BrightcoveVideoId (blank = image only, no play button or modal), PlayButtonLabel, VideoTitle.
 - **ETF Innovators skin only (Content):** SectionHeading, SectionDescription (HTML allowed), BadgeText (the pill). Blank hides each one. SpaceAbove and OverlapBelow are ignored by this skin.
+- **ETF Innovators episode cards (Content):** two optional cards under the poster, fields `Episode1...` and `Episode2...`: Title, Link, VideoId, Image, Pill, Date, Length. A card with no title is left out. Each card is one link to the episode page; with a Brightcove video ID it plays in the poster's pop-up instead. Cards stack on phones and sit side by side from 992px.
 
 ## Behaviour
 

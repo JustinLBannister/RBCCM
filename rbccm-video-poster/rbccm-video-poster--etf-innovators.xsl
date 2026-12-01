@@ -13,6 +13,11 @@
       next section (SpaceAbove / OverlapBelow are ignored)
     - optional pill in the top right corner (BadgeText, e.g.
       "Season Promo")
+    - up to two episode cards under the poster (Episode1... and
+      Episode2... fields): picture on the left with a pill and a
+      play mark, title and date on the right. Each card is one
+      link to the episode. With a Brightcove video ID it plays in
+      the poster's pop-up instead. A card with no title is left out.
 
   Companion skin: rbccm-video-poster.xsl (default, MAAS+MATA)
   Fields: rbccm-video-poster-properties.xml
@@ -25,6 +30,66 @@
   <xsl:template name="datum">
     <xsl:param name="id"/>
     <xsl:value-of select="normalize-space(//Datum[@ID=$id]/text()[last()])"/>
+  </xsl:template>
+
+  <!-- One episode card under the poster. Left out when the title is
+       blank. The whole card is one link. With a video ID the link
+       also carries data-video-src, which the script plays in the
+       poster's pop-up; the href still works on its own. -->
+  <xsl:template name="episode">
+    <xsl:param name="n"/>
+    <xsl:param name="account"/>
+    <xsl:param name="player"/>
+    <xsl:param name="modal"/>
+    <xsl:variable name="TITLE"><xsl:call-template name="datum"><xsl:with-param name="id" select="concat('Episode', $n, 'Title')"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="LINK"><xsl:call-template name="datum"><xsl:with-param name="id" select="concat('Episode', $n, 'Link')"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="IMAGE"><xsl:call-template name="datum"><xsl:with-param name="id" select="concat('Episode', $n, 'Image')"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="PILL"><xsl:call-template name="datum"><xsl:with-param name="id" select="concat('Episode', $n, 'Pill')"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="DATE"><xsl:call-template name="datum"><xsl:with-param name="id" select="concat('Episode', $n, 'Date')"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="LENGTH"><xsl:call-template name="datum"><xsl:with-param name="id" select="concat('Episode', $n, 'Length')"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="VIDEO"><xsl:call-template name="datum"><xsl:with-param name="id" select="concat('Episode', $n, 'VideoId')"/></xsl:call-template></xsl:variable>
+    <xsl:if test="$TITLE != ''">
+      <li class="rbccm-video-poster-section__episode rbccm-video-poster-section__episode--etf-innovators">
+        <a class="rbccm-video-poster-section__episode-link rbccm-video-poster-section__episode-link--etf-innovators">
+          <xsl:attribute name="href">
+            <xsl:choose>
+              <xsl:when test="$LINK != ''"><xsl:value-of select="$LINK"/></xsl:when>
+              <xsl:otherwise>#</xsl:otherwise>
+            </xsl:choose>
+          </xsl:attribute>
+          <xsl:if test="$VIDEO != ''">
+            <xsl:attribute name="data-video-src"><xsl:value-of select="concat('https://players.brightcove.net/', $account, '/', $player, '_default/index.html?videoId=', $VIDEO)"/></xsl:attribute>
+            <xsl:attribute name="data-video-modal"><xsl:value-of select="$modal"/></xsl:attribute>
+            <xsl:attribute name="data-video-label"><xsl:value-of select="$TITLE"/></xsl:attribute>
+          </xsl:if>
+          <span class="rbccm-video-poster-section__episode-media rbccm-video-poster-section__episode-media--etf-innovators">
+            <xsl:if test="$IMAGE != ''">
+              <!-- The title beside it says what the picture is, so
+                   the picture itself is left unannounced. -->
+              <img class="rbccm-video-poster-section__episode-image rbccm-video-poster-section__episode-image--etf-innovators" alt="" width="208" height="117" loading="lazy" decoding="async">
+                <xsl:attribute name="src"><xsl:value-of select="$IMAGE"/></xsl:attribute>
+              </img>
+            </xsl:if>
+            <xsl:if test="$PILL != ''">
+              <span class="rbccm-video-poster-section__episode-pill rbccm-video-poster-section__episode-pill--etf-innovators"><xsl:value-of select="$PILL"/></span>
+            </xsl:if>
+            <span class="rbccm-video-poster-section__episode-play rbccm-video-poster-section__episode-play--etf-innovators" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 17 17" fill="currentColor" focusable="false"><path d="M10.8635 8.4337L6.78964 10.7858L6.78964 6.08164L10.8635 8.4337Z"/></svg>
+            </span>
+          </span>
+          <span class="rbccm-video-poster-section__episode-body rbccm-video-poster-section__episode-body--etf-innovators">
+            <h3 class="rbccm-video-poster-section__episode-title rbccm-video-poster-section__episode-title--etf-innovators"><xsl:value-of select="$TITLE"/></h3>
+            <xsl:if test="$DATE != '' or $LENGTH != ''">
+              <span class="rbccm-video-poster-section__episode-meta rbccm-video-poster-section__episode-meta--etf-innovators">
+                <xsl:value-of select="$DATE"/>
+                <xsl:if test="$DATE != '' and $LENGTH != ''"><xsl:text> &#183; </xsl:text></xsl:if>
+                <xsl:value-of select="$LENGTH"/>
+              </span>
+            </xsl:if>
+          </span>
+        </a>
+      </li>
+    </xsl:if>
   </xsl:template>
 
   <xsl:template match="/">
@@ -48,6 +113,10 @@
     <xsl:variable name="HEADING"><xsl:call-template name="datum"><xsl:with-param name="id" select="'SectionHeading'"/></xsl:call-template></xsl:variable>
     <xsl:variable name="DESCRIPTION" select="//Datum[@ID='SectionDescription']"/>
     <xsl:variable name="BADGE"><xsl:call-template name="datum"><xsl:with-param name="id" select="'BadgeText'"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="EP1_TITLE"><xsl:call-template name="datum"><xsl:with-param name="id" select="'Episode1Title'"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="EP2_TITLE"><xsl:call-template name="datum"><xsl:with-param name="id" select="'Episode2Title'"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="EP1_VIDEO"><xsl:call-template name="datum"><xsl:with-param name="id" select="'Episode1VideoId'"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="EP2_VIDEO"><xsl:call-template name="datum"><xsl:with-param name="id" select="'Episode2VideoId'"/></xsl:call-template></xsl:variable>
 
     <!-- Defaults -->
     <xsl:variable name="CSS_PATH">
@@ -171,6 +240,25 @@
             </button>
           </xsl:if>
         </div>
+
+        <!-- Episode cards under the poster. role="list" keeps the
+             list announced where the bullets are styled away. -->
+        <xsl:if test="$EP1_TITLE != '' or $EP2_TITLE != ''">
+          <ul class="rbccm-video-poster-section__episodes rbccm-video-poster-section__episodes--etf-innovators" role="list" data-animate="fadeInUp" data-animate-delay="300">
+            <xsl:call-template name="episode">
+              <xsl:with-param name="n" select="'1'"/>
+              <xsl:with-param name="account" select="$BC_ACCOUNT"/>
+              <xsl:with-param name="player" select="$BC_PLAYER"/>
+              <xsl:with-param name="modal" select="$MODAL_ID"/>
+            </xsl:call-template>
+            <xsl:call-template name="episode">
+              <xsl:with-param name="n" select="'2'"/>
+              <xsl:with-param name="account" select="$BC_ACCOUNT"/>
+              <xsl:with-param name="player" select="$BC_PLAYER"/>
+              <xsl:with-param name="modal" select="$MODAL_ID"/>
+            </xsl:call-template>
+          </ul>
+        </xsl:if>
 
       </div>
     </section>
