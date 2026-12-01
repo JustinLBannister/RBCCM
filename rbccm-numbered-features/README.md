@@ -1,20 +1,20 @@
 # RBCCM Numbered Features
 
-Heading + intro line, then exactly 3 numbered features (/01 /02 /03) separated by thin grey rules. Extracted 1:1 from the MAAS+MATA "Innovation for the next execution era" section (`.rbccm-maas-mata__innovation-era`), including the page's font overrides.
+Heading + intro line, then 3 or 4 numbered features (/01 /02 /03, and /04 when filled in) separated by thin grey rules. Extracted 1:1 from the MAAS+MATA "Innovation for the next execution era" section (`.rbccm-maas-mata__innovation-era`), including the page's font overrides.
 
 ## For editors and BAs
 
 ### Purpose
-A heading and an intro line, then three numbered features (/01, /02, /03), each with a number, a title and a short body. Used on MAAS+MATA (live) for the "Innovation for the next execution era" section. It has one skin.
+A heading and an intro line, then three or four numbered features (/01, /02, /03 and an optional /04), each with a number, a title and a short body. Used on MAAS+MATA (live) for the "Innovation for the next execution era" section. It has one skin.
 
 ### What the editor can change
 - The heading and the intro line under it.
-- For each of the three features: the number, the title and the body, and an optional blue button under the body (a label and a link, for example "Download the report" and a PDF).
+- For each feature (three, plus an optional fourth): the number, the title and the body, and an optional blue button under the body (a label and a link, for example "Download the report" and a PDF).
 - Appearance: the background colour (blank = light blue-grey #F1F5FB), the heading tag (h1, h2, h3, p or div), an optional section ID for anchor links and an optional section aria-label.
 - Technical fields exist and are set at deploy: CSS path and "Last updated" (cache version).
 
 ### What it does not do
-- It does not take more or fewer than three features. There is no way to add or remove one.
+- It takes three or four features. Fewer than three, or more than four, is not possible.
 - It has no icon or image fields, and one button per feature at most. The button is always a blue pill, styled by this component's own stylesheet.
 - It does not turn into a carousel on phones. The features stack.
 - The heading and the feature titles are plain text. HTML typed there shows as typed. The intro line and the bodies are output as entered.
@@ -22,13 +22,13 @@ A heading and an intro line, then three numbered features (/01, /02, /03), each 
 - It has no script of its own. The fade-in on scroll comes from the shared rbccm-animate script.
 
 ### Limits
-- Exactly three features: minimum three, maximum three. One skin.
-- Below 992px the features stack, with a thin rule above each and below the last. From 992px they sit in one row of three columns (367px each at most) with vertical rules between them.
+- Three features, or four when the Feature 4 title is filled in. One skin.
+- Below 992px the features stack, with a thin rule above each and below the last. From 992px they sit in one row of three columns (367px each at most) with vertical rules between them. With four features: two rows of two from 992px, one row of four from 1200px.
 - Content width is 1100px at most, or the number typed in "Content width" (for example 1140).
 - Text length: No enforced character limit.
 
 ### Empty and edge cases
-- Any one of the three feature titles blank: the whole row of features is left out. The heading and intro line still show.
+- Any one of the first three feature titles blank: the whole row of features is left out. The heading and intro line still show.
 - Feature number blank: 01, 02 or 03 is filled in by position. The slash is added automatically; slashes and spaces typed in the field are removed.
 - Feature body blank: that feature shows its number and title only.
 - Feature button: shows only when both its label and its link are filled in. A link ending in .pdf opens in a new tab; any other link opens in the same tab. The buttons sit at the foot of their features, so they line up across the row.
@@ -73,7 +73,7 @@ No JS (scroll reveal uses the shared rbccm-animate attributes).
 - **Content:** HeadingText, IntroText, Feature1-3 Number / Title / Body / ButtonLabel / ButtonLink.
 - **Appearance:** CssPath, CacheVersion, SectionID, SectionAriaLabel (blank = heading), SectionBgColor (blank = #F1F5FB), ContentWidth (blank = 1100; 1140 lines the section up with a hero above), PaddingTopDesktop / PaddingBottomDesktop (blank = 80), PaddingTopMobile / PaddingBottomMobile (blank = 60), HeadingTag (h2 default).
 
-Exactly 3 features: the row only renders when all 3 titles are filled in (min and max are both 3, since the layout is built for 3 columns). A blank number is filled in as 01, 02, 03. The heading and the intro line (subheader) each render only when they have text; a field left with only the editor's empty placeholder counts as blank.
+3 or 4 features: the row only renders when the first 3 titles are filled in; filling in the Feature 4 title adds a fourth (one row of four from 1200px, two rows of two from 992px, stacked below that). A blank number is filled in as 01, 02, 03, 04. The heading and the intro line (subheader) each render only when they have text; a field left with only the editor's empty placeholder counts as blank.
 
 ## Layout
 

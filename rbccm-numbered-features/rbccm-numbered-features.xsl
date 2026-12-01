@@ -156,6 +156,7 @@
     <xsl:variable name="T1"><xsl:call-template name="datum"><xsl:with-param name="id" select="'Feature1Title'"/></xsl:call-template></xsl:variable>
     <xsl:variable name="T2"><xsl:call-template name="datum"><xsl:with-param name="id" select="'Feature2Title'"/></xsl:call-template></xsl:variable>
     <xsl:variable name="T3"><xsl:call-template name="datum"><xsl:with-param name="id" select="'Feature3Title'"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="T4"><xsl:call-template name="datum"><xsl:with-param name="id" select="'Feature4Title'"/></xsl:call-template></xsl:variable>
 
     <xsl:variable name="CSS">
       <xsl:choose>
@@ -212,12 +213,20 @@
           </div>
         </xsl:if>
 
-        <!-- Exactly 3: the row only renders when all three have a title. -->
+        <!-- 3 or 4: the row renders when the first three have a title;
+             a fourth joins it when its title is filled in. -->
         <xsl:if test="$T1 != '' and $T2 != '' and $T3 != ''">
-          <ul class="rbccm-numbered-features__grid" data-stagger-parent="fadeInUp" data-stagger-step="120">
+          <ul data-stagger-parent="fadeInUp" data-stagger-step="120">
+            <xsl:attribute name="class">
+              <xsl:text>rbccm-numbered-features__grid</xsl:text>
+              <xsl:if test="normalize-space($T4) != ''"> rbccm-numbered-features__grid--4</xsl:if>
+            </xsl:attribute>
             <xsl:call-template name="feature"><xsl:with-param name="n" select="1"/><xsl:with-param name="pos" select="1"/></xsl:call-template>
             <xsl:call-template name="feature"><xsl:with-param name="n" select="2"/><xsl:with-param name="pos" select="2"/></xsl:call-template>
             <xsl:call-template name="feature"><xsl:with-param name="n" select="3"/><xsl:with-param name="pos" select="3"/></xsl:call-template>
+            <xsl:if test="normalize-space($T4) != ''">
+              <xsl:call-template name="feature"><xsl:with-param name="n" select="4"/><xsl:with-param name="pos" select="4"/></xsl:call-template>
+            </xsl:if>
           </ul>
         </xsl:if>
 
