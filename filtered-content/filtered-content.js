@@ -370,6 +370,12 @@
        year-select from whatever items are already in the DOM. */
     var availableYears   = (filterRoot.getAttribute('data-available-years') || '').split(/[\s,]+/).filter(Boolean);
     var yearFeedTemplate = filterRoot.getAttribute('data-year-feed-template') || '';
+    /* ETF Innovators loads its own feeds: the year archive settings
+       (meant for In the Media) are ignored there even when filled in. */
+    if (filterRoot.closest && filterRoot.closest('.rbccm-filtered-content--etf-innovators')) {
+      availableYears = [];
+      yearFeedTemplate = '';
+    }
     var yearLoadedCache  = null;
 
     /* Track link URLs already present in the DOM so lazy-fetched

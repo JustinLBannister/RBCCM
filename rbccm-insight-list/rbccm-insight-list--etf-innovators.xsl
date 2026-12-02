@@ -52,6 +52,25 @@
     </xsl:choose>
   </xsl:template>
 
+  <!-- A typed "&amp;#183;" or "&amp;middot;" (TeamSite stores what the editor
+       types, so the code arrives as text) is printed as the dot. -->
+  <xsl:template name="rbccmDot">
+    <xsl:param name="s"/>
+    <xsl:choose>
+      <xsl:when test="contains($s, '&amp;#183;')">
+        <xsl:value-of select="substring-before($s, '&amp;#183;')"/>
+        <xsl:text>&#183;</xsl:text>
+        <xsl:call-template name="rbccmDot"><xsl:with-param name="s" select="substring-after($s, '&amp;#183;')"/></xsl:call-template>
+      </xsl:when>
+      <xsl:when test="contains($s, '&amp;middot;')">
+        <xsl:value-of select="substring-before($s, '&amp;middot;')"/>
+        <xsl:text>&#183;</xsl:text>
+        <xsl:call-template name="rbccmDot"><xsl:with-param name="s" select="substring-after($s, '&amp;middot;')"/></xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise><xsl:value-of select="$s"/></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
   <!-- Visible text of a rich-text field: tags stripped. Used to treat
        fields the editor left with only placeholder markup
        (<br data-mce-bogus="1">, <p>&nbsp;</p>) as blank. -->
@@ -275,7 +294,7 @@
 
         <div class="rbccm-insight-list__content rbccm-insight-list__content--etf-innovators">
           <xsl:if test="$CATEGORY != ''">
-            <p class="rbccm-insight-list__category rbccm-insight-list__category--etf-innovators"><xsl:value-of select="$CATEGORY"/></p>
+            <p class="rbccm-insight-list__category rbccm-insight-list__category--etf-innovators"><xsl:call-template name="rbccmDot"><xsl:with-param name="s" select="$CATEGORY"/></xsl:call-template></p>
           </xsl:if>
 
           <h3 class="rbccm-insight-list__title rbccm-insight-list__title--etf-innovators"><xsl:value-of select="$TITLE"/></h3>
@@ -299,15 +318,15 @@
           </xsl:if>
 
           <xsl:if test="$META != ''">
-            <p class="rbccm-insight-list__meta rbccm-insight-list__meta--etf-innovators"><xsl:value-of select="$META"/></p>
+            <p class="rbccm-insight-list__meta rbccm-insight-list__meta--etf-innovators"><xsl:call-template name="rbccmDot"><xsl:with-param name="s" select="$META"/></xsl:call-template></p>
           </xsl:if>
 
           <xsl:if test="normalize-space($LINK) != ''">
             <a class="rbccm-insight-list__button rbccm-insight-list__button--etf-innovators">
               <xsl:attribute name="href"><xsl:value-of select="$LINK"/></xsl:attribute>
               <!-- Screen readers hear which story: "Read the story: {title}". -->
-              <xsl:attribute name="aria-label"><xsl:value-of select="concat($BTN, ': ', $TITLE)"/></xsl:attribute>
-              <span class="rbccm-insight-list__button-label rbccm-insight-list__button-label--etf-innovators"><xsl:value-of select="$BTN"/></span>
+              <xsl:attribute name="aria-label"><xsl:call-template name="rbccmDot"><xsl:with-param name="s" select="$BTN"/></xsl:call-template>: <xsl:value-of select="$TITLE"/></xsl:attribute>
+              <span class="rbccm-insight-list__button-label rbccm-insight-list__button-label--etf-innovators"><xsl:call-template name="rbccmDot"><xsl:with-param name="s" select="$BTN"/></xsl:call-template></span>
               <svg xmlns="http://www.w3.org/2000/svg" class="rbccm-insight-list__button-icon rbccm-insight-list__button-icon--etf-innovators" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" focusable="false"><path d="M0.875 7.00006C0.875 6.88403 0.921094 6.77275 1.00314 6.69071C1.08519 6.60866 1.19647 6.56256 1.3125 6.56256H11.6314L8.87775 3.80981C8.7956 3.72766 8.74945 3.61624 8.74945 3.50006C8.74945 3.38389 8.7956 3.27247 8.87775 3.19031C8.9599 3.10816 9.07132 3.06201 9.1875 3.06201C9.30368 3.06201 9.4151 3.10816 9.49725 3.19031L12.9973 6.69031C13.038 6.73095 13.0703 6.77923 13.0924 6.83238C13.1144 6.88554 13.1258 6.94252 13.1258 7.00006C13.1258 7.05761 13.1144 7.11459 13.0924 7.16774C13.0703 7.22089 13.038 7.26917 12.9973 7.30981L9.49725 10.8098C9.4151 10.892 9.30368 10.9381 9.1875 10.9381C9.07132 10.9381 8.9599 10.892 8.87775 10.8098C8.7956 10.7277 8.74945 10.6162 8.74945 10.5001C8.74945 10.3839 8.7956 10.2725 8.87775 10.1903L11.6314 7.43756H1.3125C1.19647 7.43756 1.08519 7.39147 1.00314 7.30942C0.921094 7.22738 0.875 7.1161 0.875 7.00006Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>
             </a>
           </xsl:if>

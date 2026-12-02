@@ -174,10 +174,13 @@
       <xsl:if test="$ARIA_LABEL != ''">
         <xsl:attribute name="aria-label"><xsl:value-of select="$ARIA_LABEL"/></xsl:attribute>
       </xsl:if>
-      <xsl:if test="$AVAILABLE_YEARS != ''">
+      <!-- Older years on demand: not for ETF Innovators, which loads
+           its own feeds. Left filled in there, these two fields made
+           the Year filter pull In the Media items. -->
+      <xsl:if test="$AVAILABLE_YEARS != '' and $PRESET != 'etf-innovators'">
         <xsl:attribute name="data-available-years"><xsl:value-of select="$AVAILABLE_YEARS"/></xsl:attribute>
       </xsl:if>
-      <xsl:if test="$YEAR_FEED_TEMPLATE != ''">
+      <xsl:if test="$YEAR_FEED_TEMPLATE != '' and $PRESET != 'etf-innovators'">
         <xsl:attribute name="data-year-feed-template"><xsl:value-of select="$YEAR_FEED_TEMPLATE"/></xsl:attribute>
       </xsl:if>
       <!-- Deals: per-option counts are built (hidden by CSS), matching
