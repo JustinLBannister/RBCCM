@@ -376,6 +376,8 @@
                 <xsl:variable name="ARTICLE_FEATURED" select="./attr[ @key = 'TeamSite/Metadata/featured' ]"/>
                 <xsl:variable name="ARTICLE_LINK_META" select="./attr[ @key = 'TeamSite/Metadata/link' ]"/>
                 <xsl:variable name="ARTICLE_ID" select="./@path"/>
+                <!-- News release link: the path after the fourth slash, under /en/about-us/. -->
+                <xsl:variable name="ARTICLE_ID_SHORT" select="substring-after(substring-after(substring-after(substring-after($ARTICLE_ID, '/'), '/'), '/'), '/')"/>
 
                 <xsl:variable name="TYPE_TOKEN">
                   <xsl:choose>
@@ -407,7 +409,7 @@
                       <xsl:value-of select="$ARTICLE_LINK_META"/>
                     </xsl:when>
                     <xsl:otherwise>
-                      <xsl:value-of select="concat($VIEW_PAGE, '?dcr=', $ARTICLE_ID)"/>
+                      <xsl:value-of select="concat('/en/about-us/', $ARTICLE_ID_SHORT)"/>
                     </xsl:otherwise>
                   </xsl:choose>
                 </xsl:variable>
