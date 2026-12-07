@@ -44,6 +44,10 @@
                              skin rbccm-hero--outlook-2027.xsl
                              (background video + pause button; yellow
                              button styled in this file)
+     Plain                   .rbccm-hero.rbccm-hero--plain
+                             skin rbccm-hero--plain.xsl
+     RBC Clear               .rbccm-hero.rbccm-hero--rbc-clear
+                             skin rbccm-hero--rbc-clear.xsl
      Option on any variant:  .rbccm-hero--header-center (HeaderAlignment)
      (candidate) Insights hub, About Us, others as they migrate.
 
@@ -2645,4 +2649,156 @@ h1.rbccm-hero__body,    p.rbccm-hero__body {
   .rbccm-hero--plain .rbccm-button:focus-visible::before,
   .rbccm-hero--plain .rbccm-button:hover .rbccm-button__icon,
   .rbccm-hero--plain .rbccm-button:focus-visible .rbccm-button__icon { animation: none; }
+}
+
+
+/* =========================================================================
+   Variant: RBC Clear
+   Skin: rbccm-hero (double-dash) rbc-clear.xsl
+   =========================================================================
+   A product logo, a one or two-line title (line 2 in yellow) and a
+   paragraph over a wide photo, on navy. Left aligned at every width.
+
+   Layout: content on the 1140 rail with the 23px side gutter. The hero
+   has no fixed height: it is as tall as its copy, with the same space
+   above and below it (78px, 104px from 992). The top padding adds the
+   height of the site's fixed header, which sits over the top of the
+   page: 65px on phones, 99px from 768, 98px from 992. The photo starts
+   under the header, not behind it.
+
+   Photo: one wide image with its subject toward the right. A navy
+   shade sits over it so the copy reads: even across the whole photo on
+   phones and tablets, fading out left to right from 992. With no photo
+   the hero is solid navy.
+   ========================================================================= */
+.rbccm-hero--rbc-clear {
+  --rbccm-hero-nav-offset: 65px;
+
+  background: #001E3C;
+  color: #FFFFFF;
+  padding: calc(var(--rbccm-hero-nav-offset) + 78px) 0 78px;
+}
+@media (min-width: 768px) {
+  .rbccm-hero--rbc-clear { --rbccm-hero-nav-offset: 99px; }
+}
+@media (min-width: 992px) {
+  .rbccm-hero--rbc-clear {
+    --rbccm-hero-nav-offset: 98px;
+    padding: calc(var(--rbccm-hero-nav-offset) + 104px) 0 104px;
+  }
+}
+
+.rbccm-hero--rbc-clear .rbccm-hero__bg-image {
+  background-image: var(--rbccm-hero-bg-mobile);
+  background-position: 22% bottom;
+  background-repeat: no-repeat;
+  background-size: cover;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+  top: var(--rbccm-hero-nav-offset);
+  z-index: 0;
+}
+.rbccm-hero--rbc-clear .rbccm-hero__bg-image::before {
+  background: rgba(0, 30, 60, 0.68);
+  bottom: 0;
+  content: "";
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+@media (min-width: 992px) {
+  .rbccm-hero--rbc-clear .rbccm-hero__bg-image {
+    background-image: var(--rbccm-hero-bg-desktop);
+    background-position: 30% bottom;
+  }
+  .rbccm-hero--rbc-clear .rbccm-hero__bg-image::before {
+    background: linear-gradient(90deg, rgba(0, 30, 60, 0.86) 0%, rgba(0, 30, 60, 0.6) 38%, rgba(0, 30, 60, 0) 72%);
+  }
+}
+
+.rbccm-hero--rbc-clear .rbccm-hero__container {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  max-width: 1186px;           /* 1140 + the two 23px gutters */
+  padding: 0 23px;
+  text-align: left;
+  width: 100%;
+}
+
+/* Logo: 197px wide whatever the file's size, never wider than the
+   screen. */
+.rbccm-hero--rbc-clear .rbccm-hero__logo {
+  display: block;
+  height: auto;
+  margin: 0 0 44px;
+  max-width: 100%;
+  width: 197px;
+}
+@media (min-width: 992px) {
+  .rbccm-hero--rbc-clear .rbccm-hero__logo { margin-bottom: 52px; }
+}
+
+/* Title: RBC Display, white, with line 2 in yellow. Each line is its
+   own block. From 992 the title is capped at 870px and sized so a
+   sentence of about 55 characters holds one line. !important where the
+   site's heading rules would otherwise restyle an h1. */
+.rbccm-hero--rbc-clear .rbccm-hero__title {
+  color: #FFFFFF !important;
+  font-size: 28px !important;
+  font-style: normal;
+  font-weight: 500 !important;
+  line-height: 120% !important;
+  margin: 0 0 16px !important;
+  max-width: 100%;
+  padding: 0;
+  text-align: left;
+  text-transform: none;
+}
+.rbccm-hero--rbc-clear .rbccm-hero__title-line {
+  color: inherit;
+  display: block;
+}
+.rbccm-hero--rbc-clear .rbccm-hero__title-line--accent {
+  color: var(--rbccm-hero-yellow);
+}
+@media (min-width: 992px) {
+  .rbccm-hero--rbc-clear .rbccm-hero__title {
+    font-size: 34px !important;
+    margin-bottom: 46px !important;
+    max-width: 870px;
+  }
+}
+
+.rbccm-hero--rbc-clear .rbccm-hero__subtitle {
+  color: #FFFFFF !important;
+  font-family: var(--rbccm-hero-sans) !important;
+  font-feature-settings: 'liga' off, 'clig' off;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  line-height: 150% !important;
+  margin: 0 !important;
+  max-width: 100%;
+  text-align: left;
+}
+.rbccm-hero--rbc-clear .rbccm-hero__subtitle strong { font-weight: 700; }
+.rbccm-hero--rbc-clear .rbccm-hero__subtitle a {
+  color: #FFFFFF;
+  text-decoration: underline;
+}
+.rbccm-hero--rbc-clear .rbccm-hero__subtitle a:focus-visible {
+  outline: 2px solid var(--rbccm-hero-yellow);
+  outline-offset: 2px;
+}
+@media (min-width: 992px) {
+  .rbccm-hero--rbc-clear .rbccm-hero__subtitle {
+    font-size: 18px !important;
+    line-height: 140% !important;
+    max-width: 870px;
+  }
 }

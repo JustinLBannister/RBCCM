@@ -62,7 +62,7 @@
 
   <!-- Bump on every content save. Doubles as the ?v= cache buster
        on the sidecar CSS / JS URLs. Format YYYY-MM-DD-HHMM. -->
-  <Datum ID="CacheVersion" Type="String" Name="Last updated (bump each time you save content - format: YYYY-MM-DD-HHMM, e.g. 2026-09-12-1934)">2026-11-23-1200</Datum>
+  <Datum ID="CacheVersion" Type="String" Name="Last updated (bump each time you save content - format: YYYY-MM-DD-HHMM, e.g. 2026-09-12-1934)">2026-12-07-1200</Datum>
 
   <Datum ID="SectionID" Type="String" Name="Section ID (technical - set once at deploy)">rbccm-hero-1</Datum>
 
@@ -99,7 +99,7 @@
     auto
   </Datum>
 
-  <Datum ID="TitleTag" Type="SelectSingle" Name="Title tag (optional - Auto = p, or h1 on S+E, ETF, Outlook and on US Creds without an eyebrow)">
+  <Datum ID="TitleTag" Type="SelectSingle" Name="Title tag (optional - Auto = p, or h1 on S+E, ETF, Outlook, RBC Clear and on US Creds without an eyebrow)">
     <Option Selected="true"><Display>Auto (variant default)</Display><Value>auto</Value></Option>
     <Option><Display>h1</Display><Value>h1</Value></Option>
     <Option><Display>h2</Display><Value>h2</Value></Option>
@@ -205,7 +205,7 @@
 
   <Datum ID="TitleLine1Text" Type="String" Name="Title line 1 : all variants (required - Outlook: a 4-digit year, e.g. 2027, gets a yellow last digit)"></Datum>
 
-  <Datum ID="TitleLine2Text" Type="String" Name="Title line 2 : MAAS+MATA, US Creds (accent colour), Outlook (second line, e.g. Outlook) (optional)"></Datum>
+  <Datum ID="TitleLine2Text" Type="String" Name="Title line 2 : MAAS+MATA, US Creds and RBC Clear (accent colour), Outlook (second line, e.g. Outlook) (optional)"></Datum>
 
   <!-- HTML allowed (strong, em, br); rendered unescaped. -->
   <Datum ID="SubtitleText" Type="Textarea" Name="Subtitle / body copy : all variants (optional - blank hides it; HTML allowed)"></Datum>
@@ -244,6 +244,25 @@
        always shows the Global Investment Banking set. Blank uses
        hero=global-markets. -->
   <Datum ID="UcBgUrlParamGm" Type="String" Name="US Creds : URL parameter that shows the Global Markets background (name=value; default hero=global-markets)">hero=global-markets</Datum>
+
+  <!-- RBC Clear skin. Logo above the title: the file's path, its
+       alternative text and its size in pixels (the size reserves the
+       space so the copy does not jump as the logo loads; the logo is
+       shown 197px wide whatever the file's size). Blank path = no logo.
+       Background photo: one wide photo with its subject toward the
+       right; the copy sits over the left side under a navy shade. A
+       blank mobile photo uses the desktop one; both blank = solid navy. -->
+  <Datum ID="RcLogoImage" Type="String" Name="RBC Clear : logo image above the title (path e.g. /assets/rbccm/images/... - white version for the dark hero; blank hides it)"></Datum>
+
+  <Datum ID="RcLogoAlt" Type="String" Name="RBC Clear : logo alternative text (read out by screen readers)">RBC Clear</Datum>
+
+  <Datum ID="RcLogoWidth" Type="String" Name="RBC Clear : logo file width in pixels (numbers only, e.g. 197)">197</Datum>
+
+  <Datum ID="RcLogoHeight" Type="String" Name="RBC Clear : logo file height in pixels (numbers only, e.g. 119)">119</Datum>
+
+  <Datum ID="RcBgImageDesktop" Type="String" Name="RBC Clear : background photo - desktop 992px+ (path e.g. /assets/rbccm/images/...; blank = solid navy)"></Datum>
+
+  <Datum ID="RcBgImageMobile" Type="String" Name="RBC Clear : background photo - mobile under 992px (blank uses the desktop photo)"></Datum>
 
   <!-- ETF background image: desktop = 992px and up (photo on the
        right, the left side dark enough for the copy), mobile = under

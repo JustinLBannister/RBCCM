@@ -14,6 +14,7 @@ The variant is chosen by picking the skin in TeamSite, not by a field:
 - ETF Innovators: left-aligned one-line title, paragraph, one yellow button, a background photo with a name tag, breadcrumbs.
 - 2027 Outlook: left-aligned two-line white title (an optional yellow year digit that rolls in), paragraph, one yellow button, a background video with a pause / play button, breadcrumbs.
 - Plain: text on a white background with no image or video. Breadcrumbs, a navy title on one or two lines, an optional paragraph and an optional blue button. For simple pages that only need a page title, such as a page of downloads. It reads only the breadcrumbs, title lines, title tag, subtitle and button 1 fields; every other field is ignored. The button 1 label field starts filled in ("Request a demo"), so clear it when no button is wanted.
+- RBC Clear: a product logo, a two-line title (second line in yellow) and a paragraph, left aligned at every width, over one wide background photo with a navy shade behind the copy. No buttons, breadcrumbs or eyebrow. The hero is as tall as its copy, with equal space above and below. It reads only the title lines, title tag, subtitle, subtitle tag and the six RBC Clear fields (logo path, logo alternative text, logo width and height, desktop photo, mobile photo); every other field is ignored.
 
 ### What the editor can change
 - On every variant: Title line 1, Subtitle / body copy (bold, italics and line breaks are allowed there) and the "Last updated" stamp, which is bumped on each save.
@@ -28,6 +29,7 @@ The variant is chosen by picking the skin in TeamSite, not by a field:
 - Background:
   - S+E, US Credentials and 2027 Outlook: a Background MP4 URL or a Brightcove video ID. On S+E and 2027 Outlook the Brightcove field also takes two or three IDs separated by commas, one cut per screen size (mobile, tablet, desktop).
   - US Credentials: four background image paths (Global Investment Banking desktop and mobile, Global Markets desktop and mobile) and the URL parameter that shows the Global Markets set (default `hero=global-markets`).
+  - RBC Clear: a desktop photo path and an optional mobile photo path (blank uses the desktop photo; both blank gives solid navy), plus the logo path, its alternative text and its width and height in pixels. Blank logo path hides the logo. Use one wide photo with its subject toward the right: the copy sits over the left side.
   - ETF Innovators: a desktop and a mobile background image, plus the name tag (name and job title) shown over the photo.
 - 2027 Outlook: the year roll is off by default, so the year is plain white. Typing `yes` in the Outlook year roll field (`OlYearRoll`) turns on the yellow last digit that rolls up from the year before.
 - S+E insight card: where the card comes from (DCR picker, Auto latest from the feed, or Manual), the pill label, title, body, date, link label, link URL and link screen-reader name, and the length limits for the title and body. For the Auto source there are also the feed URLs, tag keywords, a pinned article URL and a link override. The S+E body width at desktop can be set too.
@@ -109,6 +111,7 @@ On the site these load from `/assets/rbccm/css/components/rbccm-hero.css` and `/
 | `rbccm-hero--etf-innovators.xsl` | Skin: ETF Innovators (left-aligned title + paragraph + yellow button over a background photo, name tag on the photo) |
 | `rbccm-hero--outlook-2027.xsl` | Skin: Outlook 2027 (left-aligned 2-line title + paragraph + yellow button over a background video, pause / play button, optional rolling year digit) |
 | `rbccm-hero--plain.xsl` | Skin: Plain (text on white: breadcrumbs, a one or two-line title, an optional paragraph and an optional blue button; no image or video) |
+| `rbccm-hero--rbc-clear.xsl` | Skin: RBC Clear (logo, 2-line title with line 2 in yellow, paragraph, left aligned over a wide background photo; no buttons or breadcrumbs) |
 | `rbccm-hero-properties.xml` | Fields for all the skins. Each field's label says which variants use it. |
 | `rbccm-hero-sample-dcr.xml` | Sample data for running a skin locally with any XSLT 1.0 tool. Not shipped. |
 | `rbccm-hero.css` | Base block + all variant modifiers. Ships to `/assets/rbccm/css/components/rbccm-hero.css`. |
