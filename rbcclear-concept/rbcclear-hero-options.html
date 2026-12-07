@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>RBC Clear - hero options (concept)</title>
+<!-- CONCEPT ONLY. The RBC Clear design's content placed into existing
+     rbccm-* components. Not a design and not for upload. -->
+<!-- Stand-ins for what the live site loads on every page. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@3.4.1/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.9.0/slick.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.9.0/slick-theme.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.9.0/slick.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@3.4.1/dist/js/bootstrap.min.js"></script>
+<script src="../rbccm-animate/rbccm-animate.js"></script>
+<style>
+  body { margin: 0; background: #fff; }
+  .demo-bar { background: #FFF8DC; color: #333; font: 13px/1.5 Roboto, Arial, sans-serif; padding: 8px 23px; border-bottom: 1px solid #e5d9a8; }
+  .demo-bar strong { font-weight: 600; }
+  .opt-label { background: #061730; color: #fff; font: 14px/1.5 Roboto, Arial, sans-serif; padding: 10px 23px; }
+  .opt-label strong { color: #FFC72C; font-weight: 500; margin-right: 8px; }
+
+  /* ---- Concept-only overrides. None of this is in the component. ---- */
+
+  /* The RBC Clear logo above the eyebrow: the reverse (white) lockup on
+     the dark hero, the positive lockup on the light ones. */
+  /* The headline is two full sentences, so it is set smaller than the
+     skins' display size to hold one sentence per line on desktop. */
+  #hero-a .rbccm-hero__title, #hero-b .rbccm-hero__title, #hero-c .rbccm-hero__title {
+    font-size: clamp(28px, 3.1vw, 44px); line-height: 1.2; max-width: none;
+  }
+  .clear-logo { display: block; height: auto; max-width: 100%; }
+  .clear-logo--reverse { margin: 0 0 28px; width: 197px; }
+  .clear-logo--positive { margin: 0 auto 20px; width: 240px; }
+
+  /* A: the skyline as the dark hero's art. The photo is one wide image,
+     so phones use the same file, anchored to the dark side, and the
+     hero's height follows its copy instead of the portrait art. */
+  #hero-a.rbccm-hero--us-credentials[data-hero-bg] { min-height: 0; }
+  /* The copy block is centred top to bottom in the hero: equal space
+     above and below (the skin sits it toward the bottom, 128 / 80). */
+  #hero-a.rbccm-hero--us-credentials { justify-content: center; }
+  @media (min-width: 992px) {
+    #hero-a.rbccm-hero--us-credentials { padding-bottom: 104px; padding-top: 104px; }
+  }
+  /* Phones and tablets: the copy stays left-aligned, as on desktop, and
+     runs the full width inside the gutters. */
+  @media (max-width: 991px) {
+    #hero-a.rbccm-hero--us-credentials { padding-bottom: 78px; padding-top: 78px; }
+    #hero-a .rbccm-hero__container { align-items: flex-start; text-align: left; }
+    #hero-a .rbccm-hero__eyebrow,
+    #hero-a .rbccm-hero__title,
+    #hero-a .rbccm-hero__subtitle { margin-left: 0; margin-right: 0; max-width: 100%; text-align: left; }
+    #hero-a .rbccm-hero__eyebrow::after { margin-left: 0; margin-right: 0; }
+  }
+  #hero-a .rbccm-hero__bg-image { top: 0; background-position: 22% bottom; }
+  @media (min-width: 992px) { #hero-a .rbccm-hero__bg-image { background-position: 30% bottom; } }
+  /* Navy wash on the copy side so the text reads over the sky. */
+  #hero-a .rbccm-hero__bg-image::before {
+    background: linear-gradient(90deg, rgba(0, 30, 60, 0.82) 0%, rgba(0, 30, 60, 0.55) 38%, rgba(0, 30, 60, 0) 72%);
+    content: ""; inset: 0; position: absolute;
+  }
+  @media (max-width: 991px) { #hero-a .rbccm-hero__bg-image::before { background: rgba(0, 30, 60, 0.6); } }
+
+  /* A, desktop: the headline block is capped at 870px and sized so each
+     sentence holds one line inside it. */
+  @media (min-width: 992px) {
+    #hero-a .rbccm-hero__title { font-size: 34px; max-width: 870px; }
+    #hero-a .rbccm-hero__title { margin-bottom: 22px; }
+    #hero-a .rbccm-hero__subtitle { font-size: 18px; line-height: 140%; max-width: 870px; }
+  }
+
+  /* C: the centred hero with the skyline as its whole background,
+     anchored to the top and covering down. No graph paper; the copy
+     sits higher and turns white to read over the photo. */
+  #hero-c {
+    background: #001e3c url('skyline-placeholder.webp') center top / cover no-repeat;
+    padding-top: 36px;
+  }
+  @media (min-width: 992px) { #hero-c { padding-top: 44px; } }
+  #hero-c::before {
+    background: linear-gradient(180deg, rgba(0, 30, 60, 0.62) 0%, rgba(0, 30, 60, 0.5) 60%, rgba(0, 30, 60, 0.3) 100%);
+    border-radius: 0; filter: none; height: auto; inset: 0; margin: 0; width: auto;
+  }
+  #hero-c .clear-logo--reverse { margin: 0 auto 20px; }
+  #hero-c .rbccm-hero__eyebrow { color: #fff !important; margin-bottom: 36px !important; }
+  #hero-c .rbccm-hero__title { color: #fff; }
+  #hero-c .rbccm-hero__title-line:last-child { color: var(--rbccm-hero-yellow); }
+  #hero-c .rbccm-hero__subtitle { color: #fff !important; }
+  #hero-c .rbccm-hero__container { position: relative; z-index: 1; }
+</style>
+</head>
+<body>
+<div class="demo-bar"><strong>CONCEPT ONLY.</strong> Three ways to give the RBC Clear page a hero from the existing skins. The skyline is a low-quality placeholder taken from the design PDF; the final photo is to be supplied. The logos are the ones on the live site and carry the current "Working Capital Solutions" line.</div>
+
+<div class="opt-label"><strong>Option A</strong> Dark hero (US Credentials skin) with the skyline as its background</div>
+<link rel="stylesheet" type="text/css" href="../rbccm-hero/rbccm-hero.css?v=2026-09-12-1934">
+<link rel="stylesheet" type="text/css" href="../rbccm-hero/rbccm-hero.css?v=2026-09-12-1934"><section class="rbccm-hero rbccm-hero--us-credentials" id="hero-a" aria-label="RBC Clear hero" data-hero-bg="gib" data-hero-bg-gm-param="hero=global-markets" style="--rbccm-hero-bg-gib-desktop: url('../rbcclear-concept/skyline-placeholder.webp'); --rbccm-hero-bg-gib-mobile: url('../rbcclear-concept/skyline-placeholder.webp'); --rbccm-hero-bg-gm-desktop: url('../rbcclear-concept/skyline-placeholder.webp'); --rbccm-hero-bg-gm-mobile: url('../rbcclear-concept/skyline-placeholder.webp');"><div class="rbccm-hero__bg-image" aria-hidden="true"></div><script>
+(function () {
+  var s = document.currentScript;
+  var section = s ? s.parentNode : null;
+  if (!section) return;
+  /* Content tab field, e.g. "hero=global-markets". */
+  var want = (section.getAttribute('data-hero-bg-gm-param') || 'hero=global-markets').toLowerCase().split('=');
+  var pairs = window.location.search.replace(/^\?/, '').split('&');
+  for (var i = 0; i < pairs.length; i++) {
+    var kv = pairs[i].split('=');
+    var key = '';
+    var value = '';
+    try {
+      key = decodeURIComponent(kv[0]).toLowerCase();
+      value = decodeURIComponent((kv[1] || '').replace(/\+/g, ' ')).toLowerCase();
+    } catch (e) {}
+    if (key === want[0]) {
+      if (value === (want[1] || '')) section.setAttribute('data-hero-bg', 'gm');
+      break;
+    }
+  }
+})();
+        </script><div class="rbccm-hero__container"><img class="clear-logo clear-logo--reverse" src="rbc-clear-logo-reverse.png" width="197" height="119" alt="RBC Clear Working Capital Solutions" data-hero-rise="rise" data-animate-delay="0"><h1 class="rbccm-hero__title" data-hero-rise="rise" data-animate-delay="150"><span class="rbccm-hero__title-line">Greater control. Enhanced confidence. Simplified access.</span><span class="rbccm-hero__title-line">One platform across your treasury needs.</span></h1><p class="rbccm-hero__subtitle" data-hero-rise="rise" data-animate-delay="300">RBC Clear is a unified, digitally native treasury platform built for large organizations and their treasury teams. Whether you come for payments, foreign exchange, account management, money movement, or deposits, RBC Clear meets you where you are - and connects you to everything else.</p></div></section>
+
+<div class="opt-label"><strong>Option B</strong> Light hero (MAAS+MATA skin), no photo</div>
+<section class="rbccm-hero rbccm-hero--maas-mata" id="hero-b" aria-label="RBC Clear hero"><div class="rbccm-hero__container"><img class="clear-logo clear-logo--positive" src="rbc-clear-logo-positive.webp" width="280" height="169" alt="RBC Clear Working Capital Solutions" data-hero-rise="rise" data-animate-delay="0"><p class="rbccm-hero__title" data-hero-rise="rise" data-animate-delay="150"><span class="rbccm-hero__title-line">Greater control. Enhanced confidence. Simplified access.</span><span class="rbccm-hero__title-line">One platform across your treasury needs.</span></p><p class="rbccm-hero__subtitle" data-hero-rise="rise" data-animate-delay="300">RBC Clear is a unified, digitally native treasury platform built for large organizations and their treasury teams. Whether you come for payments, foreign exchange, account management, money movement, or deposits, RBC Clear meets you where you are - and connects you to everything else.</p><div class="rbccm-hero__actions" data-hero-rise="rise" data-animate-delay="450"><a class="rbccm-button rbccm-button--primary" href="#"><span class="rbccm-button__label">Portal Log In</span><svg xmlns="http://www.w3.org/2000/svg" class="rbccm-button__icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M13.293 5.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L17.586 13H4a1 1 0 110-2h13.586l-4.293-4.293a1 1 0 010-1.414z"></path></svg></a></div></div></section>
+
+<div class="opt-label"><strong>Option C</strong> Centred hero (MAAS+MATA skin) with the skyline as its background</div>
+<section class="rbccm-hero rbccm-hero--maas-mata" id="hero-c" aria-label="RBC Clear hero"><div class="rbccm-hero__container"><img class="clear-logo clear-logo--reverse" src="rbc-clear-logo-reverse.png" width="197" height="119" alt="RBC Clear Working Capital Solutions" data-hero-rise="rise" data-animate-delay="0"><p class="rbccm-hero__title" data-hero-rise="rise" data-animate-delay="150"><span class="rbccm-hero__title-line">Greater control. Enhanced confidence. Simplified access.</span><span class="rbccm-hero__title-line">One platform across your treasury needs.</span></p><p class="rbccm-hero__subtitle" data-hero-rise="rise" data-animate-delay="300">RBC Clear is a unified, digitally native treasury platform built for large organizations and their treasury teams. Whether you come for payments, foreign exchange, account management, money movement, or deposits, RBC Clear meets you where you are - and connects you to everything else.</p><div class="rbccm-hero__actions" data-hero-rise="rise" data-animate-delay="450"><a class="rbccm-button rbccm-button--primary" href="#"><span class="rbccm-button__label">Portal Log In</span><svg xmlns="http://www.w3.org/2000/svg" class="rbccm-button__icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M13.293 5.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L17.586 13H4a1 1 0 110-2h13.586l-4.293-4.293a1 1 0 010-1.414z"></path></svg></a></div></div></section>
+</body>
+</html>

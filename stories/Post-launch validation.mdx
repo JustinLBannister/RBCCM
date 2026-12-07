@@ -1,0 +1,42 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Post-launch validation" />
+
+# Post-launch validation
+
+After a page goes live, one command runs the launch checklist against it
+and prints every meta tag on the live page.
+
+| Checklist item | What is checked |
+|---|---|
+| Page loads | Status, one h1, every image and site file, script errors |
+| Redirects working | `http://` and each short or old address listed for the page |
+| Analytics events firing | Tag Manager loaded, page view sent to GA4, and the listed clicks |
+| Links working | Every link on the page, including the site header and footer |
+| Indexing/canonical correct | Robots, canonical, share tags, share image, `robots.txt` |
+| Page is on Google | Not automated: the report gives the search to open by hand |
+
+## Run it
+
+```bash
+npm run validate
+```
+
+Then open the results page through the local server:
+[validation/index.html](http://localhost:8743/validation/index.html)
+
+## Run it from the page
+
+```bash
+npm run validate -- --serve
+```
+
+Then open [http://localhost:8750/](http://localhost:8750/). The page has a
+Run button for each listed page and a box to check any other address on
+the site.
+
+## Add a page
+
+Add an entry to `build/validate.config.mjs` with the page address, any
+short or old addresses that should land on it, and what to click for the
+analytics check. The README has the full notes.

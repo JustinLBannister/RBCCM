@@ -172,6 +172,43 @@ To change how it looks, edit `build/dashboard.template.html`, not
 `index.html`. Sections and page names are set at the top of
 `build/dashboard.mjs`.
 
+## Post-launch validation
+
+After a page goes live, this runs the launch checklist against it: page
+loads, redirects, analytics, links, and indexing and canonical tags. It
+also prints every meta tag on the live page so it can be read against the
+brief. It needs the one-time `npm install`, then the browser it drives:
+
+```bash
+npx playwright install chromium
+```
+
+```bash
+npm run validate                    # every page in the config
+npm run validate -- outlook-2027    # one page by id
+npm run validate -- https://www.rbccm.com/en/some/page
+```
+
+Each run prints the result and a short report to paste into the ticket,
+and saves the detail to `validation/results/`. To read it as a page, open
+`validation/index.html` through the local server (it is also linked from
+the dashboard as "Validation").
+
+To run checks from that page with a button, start the viewer and open
+http://localhost:8750/:
+
+```bash
+npm run validate -- --serve
+```
+
+The pages to check are listed in `build/validate.config.mjs`: the page
+address, any short or old addresses that should land on it, and what to
+click for the analytics check. Add an entry there for each new launch.
+
+What it cannot do: confirm the page is listed on Google (the report gives
+the search to open by hand), or say how an event is named inside GA4
+reports. Each run opens the live page once, so it counts as one visit.
+
 ## Storybook
 
 The components are also set up in Storybook: a sidebar of every component

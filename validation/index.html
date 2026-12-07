@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Post-launch validation</title>
+<!-- Reads the results written by `npm run validate` (validation/results/).
+     With `npm run validate -- --serve` running, the Run buttons work too. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap">
+<style>
+:root {
+  --navy-800: #061730;
+  --navy: #003168;
+  --blue: #0051A5;
+  --yellow: #FFC72C;
+  --yellow-dark: #E5B520;
+  --bg: #F4F7FB;
+  --surface: #FFFFFF;
+  --surface-2: #F1F5FB;
+  --text: #252525;
+  --text-2: #494949;
+  --heading: #003168;
+  --link: #0051A5;
+  --border: #D7D7D7;
+  --border-soft: #E0E0E0;
+  --focus: #006AC3;
+  --pass: #1A7F37; --pass-bg: #E6F4EA;
+  --fail: #B42318; --fail-bg: #FDECEA;
+  --warn: #8A5A00; --warn-bg: #FFF4D6;
+  --note: #44546A; --note-bg: #E9EEF5;
+  --serif: RBCDisplay, "RBC Display", Georgia, "Times New Roman", serif;
+  --sans: Roboto, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #05152A; --surface: #082043; --surface-2: #0C2A56; --text: #FFFFFF; --text-2: #C9D3E2;
+    --heading: #FFFFFF; --link: #8FBDF0; --border: #2A4470; --border-soft: #1D3559; --focus: #FFC72C;
+    --pass: #7EE2A0; --pass-bg: #0F3B24; --fail: #FFB4AB; --fail-bg: #4A1712;
+    --warn: #FFD98A; --warn-bg: #45340A; --note: #C9D3E2; --note-bg: #123469;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #05152A; --surface: #082043; --surface-2: #0C2A56; --text: #FFFFFF; --text-2: #C9D3E2;
+  --heading: #FFFFFF; --link: #8FBDF0; --border: #2A4470; --border-soft: #1D3559; --focus: #FFC72C;
+  --pass: #7EE2A0; --pass-bg: #0F3B24; --fail: #FFB4AB; --fail-bg: #4A1712;
+  --warn: #FFD98A; --warn-bg: #45340A; --note: #C9D3E2; --note-bg: #123469;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 16px; line-height: 1.5; }
+a { color: var(--link); }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.val-wrap { max-width: 1140px; margin: 0 auto; padding: 0 23px; }
+
+.val-top { background: var(--navy-800); color: #FFFFFF; padding: 28px 0 24px; }
+.val-top a { color: #FFFFFF; }
+.val-top__back { font-size: 14px; }
+.val-top h1 { font-family: var(--serif); font-weight: 400; font-size: 34px; line-height: 1.15; margin: 10px 0 6px; }
+.val-top p { margin: 0; color: rgba(255, 255, 255, 0.8); max-width: 70ch; }
+
+.val-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 20px 0 4px; }
+.val-tabs { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 auto; }
+.val-tab {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+}
+.val-tab[aria-selected="true"] { background: var(--navy); border-color: var(--navy); color: #FFFFFF; }
+.val-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--note); flex: none; }
+.val-dot--pass { background: #2DA44E; } .val-dot--fail { background: #D92D20; } .val-dot--warn { background: #F5B301; }
+.val-btn {
+  padding: 9px 18px; border-radius: 999px; border: 1px solid var(--yellow); background: var(--yellow);
+  color: var(--navy-800); font-weight: 500; cursor: pointer;
+}
+.val-btn:hover { background: var(--yellow-dark); }
+.val-btn--quiet { background: transparent; border-color: var(--border); color: var(--text); }
+.val-btn--quiet:hover { background: var(--surface-2); }
+.val-btn[disabled] { opacity: 0.55; cursor: default; }
+.val-run { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0 0; }
+.val-run input { flex: 1 1 320px; min-width: 0; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); }
+.val-progress { display: flex; align-items: center; gap: 12px; padding: 14px 0 0; }
+.val-progress[hidden] { display: none; }
+.val-progress__track { flex: 1 1 auto; height: 10px; border-radius: 999px; background: var(--border-soft); overflow: hidden; }
+.val-progress__fill { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--yellow); transition: width 0.5s ease; }
+.val-progress__pct { flex: none; min-width: 48px; text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--heading); }
+@media (prefers-reduced-motion: reduce) { .val-progress__fill { transition: none; } }
+.val-status { font-size: 14px; color: var(--text-2); min-height: 21px; padding: 6px 0 0; }
+
+.val-head { padding: 22px 0 6px; }
+.val-head h2 { font-family: var(--serif); font-weight: 400; font-size: 28px; color: var(--heading); margin: 0 0 2px; }
+.val-head p { margin: 0; color: var(--text-2); font-size: 14px; overflow-wrap: anywhere; }
+
+.val-card { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 14px; padding: 20px; margin: 16px 0; }
+.val-card h3 { font-size: 18px; font-weight: 500; color: var(--heading); margin: 0 0 12px; }
+.val-pill {
+  display: inline-block; min-width: 86px; text-align: center; padding: 2px 10px; border-radius: 999px;
+  font-size: 13px; font-weight: 500; background: var(--note-bg); color: var(--note); white-space: nowrap;
+}
+.val-pill--pass { background: var(--pass-bg); color: var(--pass); }
+.val-pill--fail { background: var(--fail-bg); color: var(--fail); }
+.val-pill--warn { background: var(--warn-bg); color: var(--warn); }
+
+.val-list { list-style: none; margin: 0; padding: 0; }
+.val-list > li { border-top: 1px solid var(--border-soft); }
+.val-list > li:first-child { border-top: 0; }
+.val-check > summary { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px 0; cursor: pointer; list-style: none; }
+.val-check > summary::-webkit-details-marker { display: none; }
+.val-check__label { font-weight: 500; }
+.val-check__sum { display: block; color: var(--text-2); font-size: 15px; overflow-wrap: anywhere; }
+.val-detail { list-style: none; margin: 0 0 14px 108px; padding: 0; font-size: 14px; }
+.val-detail li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 6px; padding: 3px 0; overflow-wrap: anywhere; }
+.val-detail .val-dot { margin-top: 6px; }
+
+.val-scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-top: 1px solid var(--border-soft); }
+th { font-weight: 500; color: var(--text-2); border-top: 0; white-space: nowrap; }
+td.val-key { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+td.val-val { overflow-wrap: anywhere; min-width: 240px; }
+tr.val-group td { background: var(--surface-2); font-weight: 500; color: var(--heading); }
+.val-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+.val-tools label { font-size: 14px; color: var(--text-2); display: inline-flex; gap: 6px; align-items: center; }
+pre { margin: 0; padding: 14px; background: var(--surface-2); border-radius: 10px; font-family: var(--mono); font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.val-empty { padding: 40px 0; color: var(--text-2); }
+@media (max-width: 640px) {
+  .val-top h1 { font-size: 28px; }
+  .val-check > summary { grid-template-columns: 1fr; gap: 4px; }
+  .val-check > summary .val-pill { justify-self: start; }
+  .val-detail { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<header class="val-top">
+  <div class="val-wrap">
+    <a class="val-top__back" id="back" href="../index.html">&larr; Component dashboard</a>
+    <h1>Post-launch validation</h1>
+    <p>The launch checklist run against the live page, with every meta tag printed so it can be read against the brief.</p>
+  </div>
+</header>
+
+<main class="val-wrap">
+  <div class="val-bar">
+    <div class="val-tabs" id="tabs" role="tablist" aria-label="Pages"></div>
+    <button class="val-btn" id="run-one" type="button" hidden>Run this page again</button>
+  </div>
+  <form class="val-run" id="run-form" hidden>
+    <input id="run-url" type="url" placeholder="https://www.rbccm.com/en/..." aria-label="Address of another page to check">
+    <button class="val-btn val-btn--quiet" type="submit">Check this address</button>
+  </form>
+  <div class="val-progress" id="progress" hidden>
+    <div class="val-progress__track" id="bar" role="progressbar" aria-label="Check progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="val-progress__fill" id="fill"></span></div>
+    <span class="val-progress__pct" id="pct">0%</span>
+  </div>
+  <p class="val-status" id="status" role="status"></p>
+  <div id="out"></div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var LABEL = { pass: 'Pass', fail: 'Fail', warn: 'Check', manual: 'By hand', na: 'Not applicable', info: 'Note' };
+  var API = location.port === '8750' ? '' : 'http://localhost:8750';
+  var tabs = document.getElementById('tabs');
+  var out = document.getElementById('out');
+  var status = document.getElementById('status');
+  var runOne = document.getElementById('run-one');
+  var runForm = document.getElementById('run-form');
+  var index = [];
+  var current = null;
+  var canRun = false;
+  var busy = false;
+  /* The viewer server only serves this folder: the dashboard is not there. */
+  if (location.port === '8750') document.getElementById('back').hidden = true;
+
+  var progress = document.getElementById('progress');
+  function setProgress(n) {
+    var v = Math.max(0, Math.min(100, Math.round(n)));
+    document.getElementById('fill').style.width = v + '%';
+    document.getElementById('pct').textContent = v + '%';
+    document.getElementById('bar').setAttribute('aria-valuenow', String(v));
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+  function pill(s) { return el('span', 'val-pill val-pill--' + s, LABEL[s] || s); }
+  function dot(s) { return el('span', 'val-dot val-dot--' + s); }
+  function getJson(url) {
+    return fetch(url, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    });
+  }
+  function when(iso) {
+    var d = new Date(iso);
+    return isNaN(d) ? '' : d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  }
+  function linkTo(href, text) {
+    var a = el('a', '', text || href);
+    a.href = href; a.target = '_blank'; a.rel = 'noopener';
+    return a;
+  }
+  function copyButton(label, getText) {
+    var b = el('button', 'val-btn val-btn--quiet', label);
+    b.type = 'button';
+    b.addEventListener('click', function () {
+      navigator.clipboard.writeText(getText()).then(function () {
+        b.textContent = 'Copied';
+        setTimeout(function () { b.textContent = label; }, 1600);
+      });
+    });
+    return b;
+  }
+
+  function renderTabs() {
+    tabs.textContent = '';
+    index.forEach(function (p) {
+      var b = el('button', 'val-tab');
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(current === p.id));
+      b.appendChild(dot(p.overall || 'info'));
+      b.appendChild(document.createTextNode(p.name));
+      b.addEventListener('click', function () { show(p.id); });
+      tabs.appendChild(b);
+    });
+  }
+
+  function card(title) {
+    var c = el('section', 'val-card');
+    c.appendChild(el('h3', '', title));
+    return c;
+  }
+
+  function render(r) {
+    out.textContent = '';
+    var head = el('div', 'val-head');
+    head.appendChild(el('h2', '', r.name));
+    var sub = el('p');
+    sub.appendChild(linkTo(r.url));
+    sub.appendChild(document.createTextNode('  \u00b7  checked ' + when(r.ranAt)));
+    head.appendChild(sub);
+    out.appendChild(head);
+
+    /* Checklist */
+    var c1 = card('Checklist');
+    var list = el('ul', 'val-list');
+    r.checks.forEach(function (c) {
+      var li = el('li');
+      var d = el('details', 'val-check');
+      if (c.status === 'fail' || c.status === 'warn') d.open = true;
+      var s = el('summary');
+      s.appendChild(pill(c.status));
+      var t = el('span');
+      t.appendChild(el('span', 'val-check__label', c.label));
+      t.appendChild(el('span', 'val-check__sum', c.summary));
+      s.appendChild(t);
+      d.appendChild(s);
+      var ul = el('ul', 'val-detail');
+      c.details.forEach(function (x) {
+        var row = el('li');
+        row.appendChild(dot(x.status));
+        row.appendChild(el('span', '', x.text));
+        ul.appendChild(row);
+      });
+      if (c.link) {
+        var l = el('li');
+        l.appendChild(dot('info'));
+        var sp = el('span');
+        sp.appendChild(linkTo(c.link, 'Open the Google search'));
+        l.appendChild(sp);
+        ul.appendChild(l);
+      }
+      d.appendChild(ul);
+      li.appendChild(d);
+      list.appendChild(li);
+    });
+    (r.notes || []).forEach(function (n) {
+      var li = el('li');
+      var d = el('div', 'val-check');
+      var s = el('summary');
+      s.style.cursor = 'default';
+      s.appendChild(pill('na'));
+      var t = el('span');
+      t.appendChild(el('span', 'val-check__label', n.label));
+      t.appendChild(el('span', 'val-check__sum', n.text));
+      s.appendChild(t);
+      d.appendChild(s);
+      li.appendChild(d);
+      list.appendChild(li);
+    });
+    c1.appendChild(list);
+    out.appendChild(c1);
+
+    /* Report */
+    var c2 = card('Report to send');
+    var tools = el('div', 'val-tools');
+    tools.appendChild(copyButton('Copy report', function () { return r.report; }));
+    c2.appendChild(tools);
+    c2.appendChild(el('pre', '', r.report));
+    out.appendChild(c2);
+
+    /* Meta */
+    var c3 = card('Meta information on the live page');
+    var t3 = el('div', 'val-tools');
+    t3.appendChild(copyButton('Copy as text', function () {
+      return r.meta.map(function (m) { return m.key + ': ' + m.value; }).join('\n');
+    }));
+    c3.appendChild(t3);
+    var wrap = el('div', 'val-scroll');
+    var table = el('table');
+    var group = '';
+    r.meta.forEach(function (m) {
+      if (m.group !== group) {
+        group = m.group;
+        var g = el('tr', 'val-group');
+        var gd = el('td', '', group);
+        gd.colSpan = 3;
+        g.appendChild(gd);
+        table.appendChild(g);
+      }
+      var tr = el('tr');
+      tr.appendChild(el('td', 'val-key', m.key));
+      var v = el('td', 'val-val');
+      if (/^https?:\/\//.test(m.value)) v.appendChild(linkTo(m.value)); else v.textContent = m.value || '(empty)';
+      tr.appendChild(v);
+      tr.appendChild(el('td', '', m.value ? m.value.length + ' chars' : ''));
+      table.appendChild(tr);
+    });
+    wrap.appendChild(table);
+    c3.appendChild(wrap);
+    out.appendChild(c3);
+
+    /* Redirects */
+    var red = r.checks.filter(function (c) { return c.id === 'redirects'; })[0];
+    if (red && red.rows) {
+      var c4 = card('Redirects');
+      var w4 = el('div', 'val-scroll');
+      var tb = el('table');
+      var hr = el('tr');
+      ['Result', 'Address', 'Ends at', 'How'].forEach(function (h) { hr.appendChild(el('th', '', h)); });
+      tb.appendChild(hr);
+      red.rows.forEach(function (x) {
+        var tr = el('tr');
+        var a = el('td'); a.appendChild(pill(x.ok ? 'pass' : 'fail')); tr.appendChild(a);
+        tr.appendChild(el('td', 'val-val', x.from));
+        tr.appendChild(el('td', 'val-val', x.final + ' (' + (x.status || 'no response') + ')'));
+        tr.appendChild(el('td', '', x.hops.filter(function (h) { return h.how !== 'final'; })
+          .map(function (h) { return h.how === 'redirect' ? String(h.status) : h.how; }).join(', ') || 'direct'));
+        tb.appendChild(tr);
+      });
+      w4.appendChild(tb);
+      c4.appendChild(w4);
+      out.appendChild(c4);
+    }
+
+    /* Analytics */
+    var an = r.checks.filter(function (c) { return c.id === 'analytics'; })[0];
+    if (an) {
+      var c5 = card('Analytics');
+      var w5 = el('div', 'val-scroll');
+      var ta = el('table');
+      var rows = [
+        ['Containers loaded', (an.containers || []).join(', ') || 'none'],
+        ['Sent to GA4 on load', (an.loadHits || []).map(function (h) { return h.name + ' (' + h.tid + ')'; }).join(', ') || 'nothing'],
+        ['Tag Manager events on load', (an.events || []).join(', ') || 'none']
+      ];
+      (an.clicked || []).forEach(function (k) {
+        rows.push(['Click: ' + k.label, !k.found ? 'Nothing matched ' + k.selector
+          : 'Tag Manager: ' + (k.events.join(', ') || 'none') + '. GA4: ' +
+            (k.hits.map(function (h) { return h.name; }).join(', ') || 'nothing sent')]);
+      });
+      rows.forEach(function (x) {
+        var tr = el('tr');
+        tr.appendChild(el('th', '', x[0]));
+        tr.appendChild(el('td', 'val-val', x[1]));
+        ta.appendChild(tr);
+      });
+      w5.appendChild(ta);
+      c5.appendChild(w5);
+      out.appendChild(c5);
+    }
+
+    /* Links */
+    var lk = r.checks.filter(function (c) { return c.id === 'links'; })[0];
+    if (lk && lk.rows) {
+      var c6 = card('Links (' + lk.rows.length + ')');
+      var t6 = el('div', 'val-tools');
+      var lab = el('label');
+      var box = el('input');
+      box.type = 'checkbox';
+      lab.appendChild(box);
+      lab.appendChild(document.createTextNode('Only show links that need a look'));
+      t6.appendChild(lab);
+      c6.appendChild(t6);
+      var w6 = el('div', 'val-scroll');
+      var tl = el('table');
+      var draw = function () {
+        tl.textContent = '';
+        var h = el('tr');
+        ['Result', 'Where', 'Link text', 'Address', 'Detail'].forEach(function (x) { h.appendChild(el('th', '', x)); });
+        tl.appendChild(h);
+        var shown = lk.rows.filter(function (x) { return !box.checked || x.status === 'fail' || x.status === 'warn'; });
+        var order = { fail: 0, warn: 1, pass: 2, info: 3 };
+        shown.slice().sort(function (a, b) { return order[a.status] - order[b.status]; }).forEach(function (x) {
+          var tr = el('tr');
+          var a = el('td'); a.appendChild(pill(x.status)); tr.appendChild(a);
+          tr.appendChild(el('td', '', x.area));
+          tr.appendChild(el('td', 'val-val', x.text || '(no text)'));
+          tr.appendChild(el('td', 'val-val', x.href));
+          tr.appendChild(el('td', 'val-val', x.result));
+          tl.appendChild(tr);
+        });
+        if (!shown.length) {
+          var e = el('tr');
+          var ed = el('td', '', 'Nothing needs a look.');
+          ed.colSpan = 5;
+          e.appendChild(ed);
+          tl.appendChild(e);
+        }
+      };
+      box.addEventListener('change', draw);
+      draw();
+      w6.appendChild(tl);
+      c6.appendChild(w6);
+      out.appendChild(c6);
+    }
+  }
+
+  function show(id) {
+    current = id;
+    renderTabs();
+    runOne.hidden = !canRun;
+    return getJson('results/' + encodeURIComponent(id) + '.json').then(render).catch(function () {
+      out.textContent = '';
+      out.appendChild(el('p', 'val-empty', 'No result for this page yet.'));
+    });
+  }
+
+  function load(keep) {
+    return getJson('results/index.json').then(function (list) {
+      index = list;
+      if (!index.length) throw new Error('empty');
+      var id = keep && index.some(function (p) { return p.id === keep; }) ? keep : index[0].id;
+      return show(id);
+    }).catch(function () {
+      index = [];
+      renderTabs();
+      out.textContent = '';
+      out.appendChild(el('p', 'val-empty', 'No results yet. Run `npm run validate` in the repo, then reload this page.'));
+    });
+  }
+
+  function run(page) {
+    if (busy) return;
+    busy = true;
+    runOne.disabled = true;
+    status.textContent = 'Starting the check. This takes about a minute.';
+    setProgress(0);
+    progress.hidden = false;
+    var poll = setInterval(function () {
+      getJson(API + '/api/pages').then(function (s) {
+        if (!busy || !s.running) return;
+        if (s.step) status.textContent = s.step.charAt(0).toUpperCase() + s.step.slice(1) + '.';
+        if (typeof s.percent === 'number') setProgress(s.percent);
+      }).catch(function () {});
+    }, 600);
+    fetch(API + '/api/run', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ page: page }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); return j; }); })
+      .then(function (j) {
+        setProgress(100);
+        status.textContent = 'Done.';
+        setTimeout(function () { if (!busy) progress.hidden = true; }, 1500);
+        return load(j.id);
+      })
+      .catch(function (e) { progress.hidden = true; status.textContent = 'Could not run the check: ' + e.message; })
+      .then(function () { clearInterval(poll); busy = false; runOne.disabled = false; });
+  }
+
+  runOne.addEventListener('click', function () { if (current) run(current); });
+  runForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = document.getElementById('run-url').value.trim();
+    if (v) run(v);
+  });
+
+  getJson(API + '/api/pages').then(function () {
+    canRun = true;
+    runForm.hidden = false;
+    runOne.hidden = !current;
+  }).catch(function () {
+    status.textContent = 'Showing the last saved results. To run checks from this page, start `npm run validate -- --serve`.';
+  });
+  load();
+})();
+</script>
+</body>
+</html>

@@ -86,14 +86,16 @@ On the site these load from `/assets/rbccm/css/components/rbccm-video-poster.css
 | `rbccm-video-poster-properties.xml` | Fields |
 | `rbccm-video-poster.css` | Ships to `/assets/rbccm/css/components/rbccm-video-poster.css` |
 | `rbccm-video-poster.js` | Ships to `/assets/rbccm/js/components/rbccm-video-poster.js` |
-| `local-test.html` | Local preview (with video, image only, ETF Innovators) |
+| `local-test.html` | Local preview (with video, image only, ETF Innovators, ETF Innovators with a centred heading and no episode cards) |
 
 ## Fields
 
 - **Appearance:** CssPath, JsPath, CacheVersion, SectionID (also names the modal: `SectionID-modal`, so keep it unique per page), SpaceAbove (desktop px, default 75), OverlapBelow (px the next section slides up under the image, default 200, 0 = none), BrightcoveAccount and BrightcovePlayer (RBC-wide constants).
 - **Content:** PosterImage, PosterAlt, BrightcoveVideoId (blank = image only, no play button or modal), PlayButtonLabel, VideoTitle.
 - **ETF Innovators skin only (Content):** SectionHeading, SectionDescription (HTML allowed), BadgeText (the pill). Blank hides each one. SpaceAbove and OverlapBelow are ignored by this skin.
-- **ETF Innovators episode cards (Content):** two optional cards under the poster, fields `Episode1...` and `Episode2...`: Title, Link, VideoId, Image, Pill, Date, Length. A card with no title is left out. Each card is one link to the episode page; with a Brightcove video ID it plays in the poster's pop-up instead. Cards stack on phones and sit side by side from 992px.
+- **ETF Innovators skin only (Appearance):** SectionBackground, a dropdown: Dark (navy, default), White or Light blue (#F1F5FB), so the section can alternate with its neighbours. On White and Light blue the heading, description and episode cards switch to dark text; the poster, pill and play button do not change.
+- **ETF Innovators skin only (Appearance):** HeadingAlign, a dropdown: Left (default) or Center. Center puts the heading and description in the middle above the poster and holds the description to 832px wide.
+- **ETF Innovators episode cards (Content):** two optional cards under the poster, fields `Episode1...` and `Episode2...`: Title, Link, VideoId, Image, Pill, Date, Length. A card with no title is left out; with both titles blank the row is left out and the section is just the heading, description and poster. Each card is one link to the episode page; with a Brightcove video ID it plays in the poster's pop-up instead. Cards stack on phones and sit side by side from 992px.
 
 ## Behaviour
 

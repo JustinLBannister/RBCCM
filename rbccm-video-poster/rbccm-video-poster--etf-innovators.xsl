@@ -6,11 +6,15 @@
   button, Brightcove modal and JS as the default skin, laid out as
   the ETF Innovators "Featured" section:
 
-    - navy section (#092549) with a heading and a description
-      above the poster (SectionHeading / SectionDescription)
+    - a section with a heading and a description above the poster
+      (SectionHeading / SectionDescription). Navy (#092549) by
+      default; SectionBackground switches it to white or light blue
+      with dark text
     - the poster is a 16:9 box at the full content width (max
       1100px) instead of the 1100 x 366 strip, no overlap into the
       next section (SpaceAbove / OverlapBelow are ignored)
+    - the heading and description sit left or centred above the
+      poster (HeadingAlign)
     - optional pill in the top right corner (BadgeText, e.g.
       "Season Promo")
     - up to two episode cards under the poster (Episode1... and
@@ -112,6 +116,11 @@
     <xsl:variable name="BC_VIDEO"><xsl:call-template name="datum"><xsl:with-param name="id" select="'BrightcoveVideoId'"/></xsl:call-template></xsl:variable>
     <xsl:variable name="HEADING"><xsl:call-template name="datum"><xsl:with-param name="id" select="'SectionHeading'"/></xsl:call-template></xsl:variable>
     <xsl:variable name="DESCRIPTION" select="//Datum[@ID='SectionDescription']"/>
+    <!-- Left (default) or center. Reads the picked option; a typed
+         value is the fallback. -->
+    <xsl:variable name="ALIGN_CENTER" select="translate(normalize-space((//Datum[@ID='HeadingAlign']/Option[@Selected='true']/Value | //Datum[@ID='HeadingAlign']/text()[last()][not(../Option[@Selected='true'])])[1]), 'CENTR', 'centr') = 'center'"/>
+    <!-- dark (default), white or tint. Same read as HeadingAlign. -->
+    <xsl:variable name="BG" select="translate(normalize-space((//Datum[@ID='SectionBackground']/Option[@Selected='true']/Value | //Datum[@ID='SectionBackground']/text()[last()][not(../Option[@Selected='true'])])[1]), 'WHITEN', 'whiten')"/>
     <xsl:variable name="BADGE"><xsl:call-template name="datum"><xsl:with-param name="id" select="'BadgeText'"/></xsl:call-template></xsl:variable>
     <xsl:variable name="EP1_TITLE"><xsl:call-template name="datum"><xsl:with-param name="id" select="'Episode1Title'"/></xsl:call-template></xsl:variable>
     <xsl:variable name="EP2_TITLE"><xsl:call-template name="datum"><xsl:with-param name="id" select="'Episode2Title'"/></xsl:call-template></xsl:variable>
@@ -174,7 +183,8 @@
       </xsl:attribute>
     </link>
 
-    <section class="rbccm-video-poster-section rbccm-video-poster-section--etf-innovators">
+    <section>
+      <xsl:attribute name="class">rbccm-video-poster-section rbccm-video-poster-section--etf-innovators<xsl:choose><xsl:when test="$BG = 'white'"> rbccm-video-poster-section--bg-white</xsl:when><xsl:when test="$BG = 'tint'"> rbccm-video-poster-section--bg-tint</xsl:when></xsl:choose></xsl:attribute>
       <xsl:attribute name="id"><xsl:value-of select="$SECTION_ID"/>-section</xsl:attribute>
       <xsl:if test="$HEADING != ''">
         <xsl:attribute name="aria-labelledby"><xsl:value-of select="$SECTION_ID"/>-heading</xsl:attribute>
@@ -182,7 +192,8 @@
       <div class="rbccm-video-poster-section__inner rbccm-video-poster-section__inner--etf-innovators">
 
         <xsl:if test="$HEADING != '' or normalize-space($DESCRIPTION) != ''">
-          <div class="rbccm-video-poster-section__header rbccm-video-poster-section__header--etf-innovators" data-animate="fadeInUp">
+          <div data-animate="fadeInUp">
+            <xsl:attribute name="class">rbccm-video-poster-section__header rbccm-video-poster-section__header--etf-innovators<xsl:if test="$ALIGN_CENTER"> rbccm-video-poster-section__header--center</xsl:if></xsl:attribute>
             <xsl:if test="$HEADING != ''">
               <h2 class="rbccm-video-poster-section__heading rbccm-video-poster-section__heading--etf-innovators">
                 <xsl:attribute name="id"><xsl:value-of select="$SECTION_ID"/>-heading</xsl:attribute>

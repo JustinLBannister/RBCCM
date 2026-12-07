@@ -30,7 +30,7 @@
 
   <Datum ID="JsPath" Type="String" Name="JS path (technical - blank uses the default)">/assets/rbccm/js/components/rbccm-video-poster.js</Datum>
 
-  <Datum ID="CacheVersion" Type="String" Name="Last updated (bump each time you save - format YYYY-MM-DD-HHMM)">2026-09-28-1200</Datum>
+  <Datum ID="CacheVersion" Type="String" Name="Last updated (bump each time you save - format YYYY-MM-DD-HHMM)">2026-12-03-1200</Datum>
 
   <!-- Also used for the modal id (SectionID + "-modal"), so give
        each poster on a page its own value. -->
@@ -41,6 +41,26 @@
   <!-- How far the next section slides up underneath the image. 200
        on MAAS+MATA; 0 for no overlap. -->
   <Datum ID="OverlapBelow" Type="String" Name="Overlap into the next section, in px (blank = 200; 0 = none; not used by the ETF Innovators skin)">200</Datum>
+
+  <!-- ETF Innovators skin only: where the section heading and
+       description sit above the poster. The default skin has no
+       heading. -->
+  <Datum ID="HeadingAlign" Type="SelectSingle" Name="ETF Innovators : heading and description alignment">
+    <Option Selected="true"><Display>Left</Display><Value>left</Value></Option>
+    <Option><Display>Center</Display><Value>center</Value></Option>
+    left
+  </Datum>
+
+  <!-- ETF Innovators skin only: the section's background colour, so
+       it can alternate with the sections above and below it. On
+       White and Light blue the heading, description and episode
+       cards switch to dark text. -->
+  <Datum ID="SectionBackground" Type="SelectSingle" Name="ETF Innovators : section background">
+    <Option Selected="true"><Display>Dark (navy)</Display><Value>dark</Value></Option>
+    <Option><Display>White</Display><Value>white</Value></Option>
+    <Option><Display>Light blue</Display><Value>tint</Value></Option>
+    dark
+  </Datum>
 
   <Datum ID="BrightcoveAccount" Type="String" Name="Brightcove account ID (RBC-wide constant - leave as is)">6021289101001</Datum>
 
@@ -79,7 +99,8 @@
 
   <!-- ETF Innovators skin only: up to two episode cards under the
        poster. A card with no title is left out; with both titles
-       blank the row is left out. The default skin ignores these. -->
+       blank the row is left out, so the section is just the heading,
+       description and poster. The default skin ignores these. -->
   <Datum ID="Episode1Title" Type="String" Name="ETF Innovators : episode card 1 : title (blank hides the card)"></Datum>
 
   <Datum ID="Episode1Link" Type="String" Name="ETF Innovators : episode card 1 : link to the episode page"></Datum>
