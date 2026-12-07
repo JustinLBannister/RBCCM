@@ -488,6 +488,7 @@
     <xsl:variable name="SUBTITLE_TAG_RAW"    select="normalize-space((//Datum[@ID='SectionSubtitleTag']/Option[@Selected='true']/Value | //Datum[@ID='SectionSubtitleTag']/text()[last()][not(../Option[@Selected='true'])])[1])"/>
     <xsl:variable name="SECTION_BG_COLOR"    select="normalize-space((//Datum[@ID='SectionBgColor']/Option[@Selected='true']/Value | //Datum[@ID='SectionBgColor']/text()[last()][not(../Option[@Selected='true'])])[1])"/>
     <xsl:variable name="HEADER_ALIGN_RAW" select="normalize-space((//Datum[@ID='HeaderAlignment']/Option[@Selected='true']/Value | //Datum[@ID='HeaderAlignment']/text()[last()][not(../Option[@Selected='true'])])[1])"/>
+    <xsl:variable name="CARDS_PER_ROW" select="normalize-space((//Datum[@ID='CardsPerRow']/Option[@Selected='true']/Value | //Datum[@ID='CardsPerRow']/text()[last()][not(../Option[@Selected='true'])])[1])"/>
     <xsl:variable name="HEADER_ALIGN">
       <xsl:choose>
         <xsl:when test="$HEADER_ALIGN_RAW = 'center'">center</xsl:when>
@@ -539,7 +540,7 @@
       </xsl:variable>
 
       <section>
-        <xsl:attribute name="class">rbccm-platforms <xsl:value-of select="$VARIANT_CLASS"/><xsl:if test="$HEADER_ALIGN = 'center'"> rbccm-platforms--header-center</xsl:if></xsl:attribute>
+        <xsl:attribute name="class">rbccm-platforms <xsl:value-of select="$VARIANT_CLASS"/><xsl:if test="$HEADER_ALIGN = 'center'"> rbccm-platforms--header-center</xsl:if><xsl:if test="$CARDS_PER_ROW = 'one'"> rbccm-platforms--one-per-row</xsl:if></xsl:attribute>
         <xsl:if test="$SECTION_ID != ''">
           <xsl:attribute name="id"><xsl:value-of select="$SECTION_ID"/></xsl:attribute>
         </xsl:if>

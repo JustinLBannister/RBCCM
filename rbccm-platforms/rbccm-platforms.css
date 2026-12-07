@@ -473,6 +473,32 @@ p.rbccm-platforms__card-body,  div.rbccm-platforms__card-body {
 
 
 /* =========================================================================
+   Cards per row modifier -- editor-toggleable via CardsPerRow Datum.
+   Base is two per row from 768; --one-per-row gives each card the
+   full content width, for cards with long body copy. The copy column
+   widens to 600px to suit (this replaces the per-card body max-width)
+   and, on the Outlook 2027 preset, the navy shade over the photo runs
+   further across to sit behind it.
+   ========================================================================= */
+.rbccm-platforms--one-per-row .rbccm-platforms__card {
+  gap: 18px; /* room between long copy and the CTA */
+}
+@media (min-width: 768px) {
+  .rbccm-platforms--one-per-row .rbccm-platforms__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (min-width: 992px) {
+  .rbccm-platforms--one-per-row .rbccm-platforms__card-body {
+    max-width: 600px;
+  }
+  .rbccm-platforms--one-per-row.rbccm-platforms--outlook-2027-platforms .rbccm-platforms__card::before {
+    background: linear-gradient(90deg, rgba(0, 21, 48, 0.8) 0, rgba(0, 21, 48, 0.8) 620px, rgba(0, 21, 48, 0.15) 900px);
+  }
+}
+
+
+/* =========================================================================
    Reduced motion -- kill card lift + photo scale + arrow fly-by.
    ========================================================================= */
 @media (prefers-reduced-motion: reduce) {

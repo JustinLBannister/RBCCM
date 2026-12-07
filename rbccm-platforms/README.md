@@ -9,6 +9,7 @@ A section title and subtitle above up to six photo tiles, each one linking to a 
 
 ### What the editor can change
 - The section title and subtitle, their HTML tags, and the header alignment (Left or Center).
+- Cards per row (Two or One). Two is the standard grid. One gives each card the full content width from tablet up, with a 600px copy column on desktop, for cards with long body copy.
 - The section background colour. Blank uses the preset default: light blue (`#E7EEF1`) for Strategy and Economics, white for Outlook 2027.
 - **Platforms list.** A repeatable list: each entry is one dropdown that picks a platform, and the tile's title, description, link, button label and photo fill in by themselves. Add an entry for each tile; the tiles show in the order of the list, so reordering the list reorders the tiles. The title, link and photo of a platform are the same everywhere. Its description was written differently for three pages, so the dropdown lists each wording by page: for example "Markets in Motion - Outlook 2027", "Markets in Motion - US Credentials" and "Markets in Motion - Strategy and Economics". Strategic Alternatives reads the same everywhere and has one entry.
 - When the list has at least one platform chosen it is the whole section, and the Card 1 to Card 6 fields are ignored.

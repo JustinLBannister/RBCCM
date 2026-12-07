@@ -798,8 +798,12 @@ a.rbccm-capability-cards__card:focus-visible .rbccm-capability-cards__cta {
 .rbccm-capability-cards--slider.rbccm-capability-cards--three-up .rbccm-capability-cards__grid.slick-initialized .slick-track {
   gap: 0;
 }
+/* margin: 0 undoes the site's own slick.min.css / slick-theme.min.css
+   (.slick-slide { margin: 0 15px }), loaded on some page templates,
+   which otherwise widens the 16px gap to 46px. */
 .rbccm-capability-cards--slider.rbccm-capability-cards--three-up .rbccm-capability-cards__grid.slick-initialized .rbccm-capability-cards__slide {
   box-sizing: border-box;
+  margin: 0;
   padding: 0 calc(var(--rbccm-cc-gap) / 2);
 }
 
