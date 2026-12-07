@@ -646,3 +646,28 @@ p.rbccm-expertise__pillar-body,   div.rbccm-expertise__pillar-body {
     transition: none !important;
   }
 }
+
+
+/* =========================================================================
+   Options on any variant
+   =========================================================================
+   Section background (the Section background field). Declared after the
+   variants so it wins over a variant's own colour.
+   ========================================================================= */
+.rbccm-expertise.rbccm-expertise--bg-white      { --rbccm-expertise-bg-color: #FFFFFF; }
+.rbccm-expertise.rbccm-expertise--bg-light-blue { --rbccm-expertise-bg-color: #E7EEF1; }
+
+/* Three pillars (Pillar 4 left blank). From 992px all three are in
+   view, so the arrows and dots are hidden. From 1245px, where the row
+   holds four, the script shows three across the full width; the third
+   pillar is the last in the row, so it has no divider on its right and
+   sits flush with the section's right edge. */
+@media (min-width: 992px) {
+  .rbccm-expertise--count-3 .rbccm-expertise__controls { display: none; }
+}
+@media (min-width: 1245px) {
+  .rbccm-expertise.rbccm-expertise--count-3 .slick-slide.slick-current + .slick-active + .slick-active .rbccm-expertise__pillar {
+    border-right: 0;
+    padding-right: 0 !important;
+  }
+}

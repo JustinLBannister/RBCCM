@@ -238,6 +238,14 @@
       </xsl:call-template>
     </xsl:variable>
 
+    <!-- Section background: default leaves the variant's own colour;
+         white and light-blue override it. -->
+    <xsl:variable name="SECTION_BG" select="translate(normalize-space((//Datum[@ID='SectionBackground']/Option[@Selected='true']/Value | //Datum[@ID='SectionBackground']/text()[last()][not(../Option[@Selected='true'])])[1]), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')"/>
+    <!-- How many pillars have a title (a pillar with a blank title is
+         left out). The count goes on the section so the stylesheet and
+         script can lay out three pillars across the full row. -->
+    <xsl:variable name="PILLAR_COUNT" select="count(//Datum[@ID='Pillar1TitleText' or @ID='Pillar2TitleText' or @ID='Pillar3TitleText' or @ID='Pillar4TitleText'][normalize-space(text()[last()]) != ''])"/>
+
     <!-- Stylesheet hoist -->
     <xsl:if test="$CSS_PATH != ''">
       <link rel="stylesheet" type="text/css">
@@ -261,7 +269,7 @@
     <xsl:if test="$VARIANT_CLASS != ''">
 
       <section>
-        <xsl:attribute name="class">rbccm-expertise <xsl:value-of select="$VARIANT_CLASS"/><xsl:if test="$HEADER_ALIGN = 'center'"> rbccm-expertise--header-center</xsl:if></xsl:attribute>
+        <xsl:attribute name="class">rbccm-expertise <xsl:value-of select="$VARIANT_CLASS"/><xsl:if test="$HEADER_ALIGN = 'center'"> rbccm-expertise--header-center</xsl:if><xsl:if test="$SECTION_BG = 'white'"> rbccm-expertise--bg-white</xsl:if><xsl:if test="$SECTION_BG = 'light-blue'"> rbccm-expertise--bg-light-blue</xsl:if> rbccm-expertise--count-<xsl:value-of select="$PILLAR_COUNT"/></xsl:attribute>
         <xsl:if test="$SECTION_ID != ''">
           <xsl:attribute name="id"><xsl:value-of select="$SECTION_ID"/></xsl:attribute>
         </xsl:if>

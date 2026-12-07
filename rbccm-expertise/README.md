@@ -12,6 +12,7 @@ Variants:
 - Why RBC Capital Markets: white section, bright-blue pillar titles, no icons. Not on a page in the build config yet.
 
 ### What the editor can change
+- Section background: Default (the variant's own colour), White or Light blue.
 - The variant ("Preset - component variant"), or the matching single-variant skin from the Skin dropdown.
 - The section header: "Section title", "Section description" (HTML allowed) and "Header alignment" (Left or Center).
 - Four pillars ("Pillar 1" to "Pillar 4"). For each: an icon picked from the library (Globe, Bank, Chart, Search or None), a title and a body (HTML allowed).
@@ -19,7 +20,7 @@ Variants:
 - "Last updated": bump it each time content is saved (format YYYY-MM-DD-HHMM). The Section ID, Section ARIA label and the CSS and JS paths are technical fields set once at deploy.
 
 ### What it does not do
-- It does not take a fifth pillar. Four is the maximum and the intended number.
+- It does not take a fifth pillar. Four is the maximum; three or four is the intended number.
 - It does not take custom icons. The editor picks from four built-in icons or None; a new icon needs a developer.
 - It shows no icons in the Why RBC Capital Markets variant, whatever is picked in the icon fields.
 - Pillars are not links and have no button or link field. (A link can only be typed into the body as HTML.)
@@ -27,13 +28,14 @@ Variants:
 - It does not pull content from anywhere. All copy is typed.
 
 ### Limits
-- Pillars: built for exactly 4. The field notes say to keep all four filled.
+- Pillars: 3 or 4. Leave the Pillar 4 title blank for three; the three then run across the full row.
 - Variants: 2 (three skins: one with the Preset picker, plus one fixed skin per variant).
 - Layout by screen width (set in the script):
   - Under 640px: 1 pillar per view, with arrows and dots.
   - 640 to 991px: 2 per view, with arrows and dots.
   - 992 to 1244px: 3 per view, with arrows and dots.
   - 1245px and up: all 4 in one row with dividers; arrows and dots are hidden.
+  - With three pillars: all three show in one row from 992px, a third of the row each from 1245px, and the arrows and dots are hidden from 992px.
 - Text length: No enforced character limit. The field notes describe the body as one line of copy; pillars in a row are made equal in height to the tallest one.
 - Icons: 4 plus None.
 

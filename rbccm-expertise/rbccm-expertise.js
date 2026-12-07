@@ -141,6 +141,10 @@ jQuery(document).ready(function ($) {
         $dots.empty();
         $announce.empty();
       });
+      /* Widest layout: four across, or three across the full row when
+         the section has three pillars (a fourth slot would otherwise
+         leave the three narrow and centred). */
+      var perRowWide = $pillars.length === 3 ? 3 : 4;
       $track.slick({
         slidesToShow: 1,
         slidesToScroll: 1,
@@ -164,11 +168,11 @@ jQuery(document).ready(function ($) {
             settings: { slidesToShow: 3, slidesToScroll: 3 }
           },
           {
-            /* 1245+: 4-per-view. Slick STAYS initialized (not
+            /* 1245+: 4-per-view (3 with three pillars). Slick STAYS initialized (not
                unslicked) but the CSS below hides the controls
                since all pillars are visible at once. */
             breakpoint: 1245,
-            settings: { slidesToShow: 4, slidesToScroll: 4 }
+            settings: { slidesToShow: perRowWide, slidesToScroll: perRowWide }
           }
         ]
       });

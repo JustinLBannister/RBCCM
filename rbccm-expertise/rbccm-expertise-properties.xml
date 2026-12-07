@@ -55,7 +55,7 @@
          so browsers refetch the latest assets after a deploy.
        Example: 2026-09-12-1934  =  Sep 12 2026 at 7:34 PM
        ============================================================ -->
-  <Datum ID="CacheVersion" Type="String" Name="Last updated (bump each time you save content - format: YYYY-MM-DD-HHMM, e.g. 2026-09-12-1934)">2026-09-12-1934</Datum>
+  <Datum ID="CacheVersion" Type="String" Name="Last updated (bump each time you save content - format: YYYY-MM-DD-HHMM, e.g. 2026-09-12-1934)">2026-12-07-1500</Datum>
 
   <!-- ============================================================
        Section identity + shared meta
@@ -71,7 +71,7 @@
   <!-- Once a preset is picked, only that variant's Datums render -
        unused Datums for other presets are ignored. -->
   <Datum ID="Preset" Type="SelectSingle" Name="Preset - component variant (required - pick one)">
-    <Option>
+    <Option Selected="true">
       <Display>Strategy and Economics - Areas of expertise</Display>
       <Value>strategy-and-economics-expertise</Value>
     </Option>
@@ -100,6 +100,16 @@
     <Option Selected="true"><Display>Left</Display><Value>left</Value></Option>
     <Option><Display>Center</Display><Value>center</Value></Option>
     left
+  </Datum>
+
+  <!-- Section background. Default keeps the variant's own colour
+       (light blue-grey on Strategy and Economics, white on Why RBC
+       Capital Markets). -->
+  <Datum ID="SectionBackground" Type="SelectSingle" Name="Section background (optional - Default keeps the variant's own colour)">
+    <Option Selected="true"><Display>Default (variant colour)</Display><Value>default</Value></Option>
+    <Option><Display>White</Display><Value>white</Value></Option>
+    <Option><Display>Light blue</Display><Value>light-blue</Value></Option>
+    default
   </Datum>
 
   <Datum ID="SectionTitleText" Type="String" Name="Section title (required - do not blank)">Areas of expertise</Datum>
@@ -132,7 +142,7 @@
 
 
   <!-- ============================================================
-       Pillar slots (exactly 4 - REQUIRED)
+       Pillar slots (3 or 4; leave Pillar 4 title blank for three)
        ============================================================
        This section renders 4 pillars. Fill in every pillar's Title
        and Body. Blank titles hide the pillar but degrade the
@@ -211,10 +221,10 @@
     <Option><Display>None (skip icon slot)</Display><Value>none</Value></Option>
     search
   </Datum>
-  <Datum ID="Pillar4TitleText" Type="String" Name="Pillar 4 : title (required - do not blank)">Cross-Asset Strategy</Datum>
+  <Datum ID="Pillar4TitleText" Type="String" Name="Pillar 4 : title (optional - leave blank to show three pillars across the full row)">Cross-Asset Strategy</Datum>
   <Datum ID="Pillar4TitleTag" Type="SelectSingle" Name="Pillar 4 : title tag (optional - controls the HTML tag for SEO / a11y)">
     <Option><Display>h1</Display><Value>h1</Value></Option><Option><Display>h2</Display><Value>h2</Value></Option><Option><Display>h3</Display><Value>h3</Value></Option><Option><Display>h4</Display><Value>h4</Value></Option><Option><Display>h5</Display><Value>h5</Value></Option><Option><Display>h6</Display><Value>h6</Value></Option><Option><Display>p</Display><Value>p</Value></Option><Option><Display>div</Display><Value>div</Value></Option><Option><Display>span</Display><Value>span</Value></Option>h3</Datum>
-  <Datum ID="Pillar4BodyText" Type="Textarea" Name="Pillar 4 : body (required - do not blank; HTML allowed)">Dynamics across equities, fixed income, currencies, and commodities.</Datum>
+  <Datum ID="Pillar4BodyText" Type="Textarea" Name="Pillar 4 : body (optional - not shown when the Pillar 4 title is blank; HTML allowed)">Dynamics across equities, fixed income, currencies, and commodities.</Datum>
   <Datum ID="Pillar4BodyTag" Type="SelectSingle" Name="Pillar 4 : body tag (optional - controls the HTML tag for SEO / a11y)">
     <Option><Display>h1</Display><Value>h1</Value></Option><Option><Display>h2</Display><Value>h2</Value></Option><Option><Display>h3</Display><Value>h3</Value></Option><Option><Display>h4</Display><Value>h4</Value></Option><Option><Display>h5</Display><Value>h5</Value></Option><Option><Display>h6</Display><Value>h6</Value></Option><Option><Display>p</Display><Value>p</Value></Option><Option><Display>div</Display><Value>div</Value></Option><Option><Display>span</Display><Value>span</Value></Option>p</Datum>
 
