@@ -1629,10 +1629,10 @@ h1.rbccm-hero__body,    p.rbccm-hero__body {
   color: #fff;
   min-height: 93vh;          /* mobile / tablet; desktop is 470px below */
   overflow: hidden;
-  padding: 85px 0 120px;     /* 65 nav + 20; bottom clears the name tag */
+  padding: 85px 0 290px;     /* 65 nav + 20; bottom keeps the copy clear of the subject on phones */
 }
 @media (min-width: 768px) {
-  .rbccm-hero--etf-innovators { padding-top: 118px; }   /* 98 nav (from 768) + 20 */
+  .rbccm-hero--etf-innovators { padding: 118px 0 120px; }   /* 98 nav (from 768) + 20; bottom clears the name tag */
 }
 @media (min-width: 992px) {
   .rbccm-hero--etf-innovators {
@@ -1647,10 +1647,10 @@ h1.rbccm-hero__body,    p.rbccm-hero__body {
    so the copy sits over the dark left side. */
 .rbccm-hero--etf-innovators .rbccm-hero__bg-image {
   background-image: var(--rbccm-hero-bg-mobile);
-  /* 83% across: the mobile art is close to square, so phones crop its
-     sides; this keeps the subject (right of centre in the art) in view
-     where the mobile comp has her. */
-  background-position: 83% bottom;
+  /* 95% across: the mobile art is close to square, so phones crop its
+     sides; this keeps the subject (right of centre in the art) in
+     view. */
+  background-position: 95% bottom;
   background-repeat: no-repeat;
   background-size: cover;
   bottom: 0;
@@ -1675,12 +1675,16 @@ h1.rbccm-hero__body,    p.rbccm-hero__body {
      picks the slice (she sits centre-right in the art). */
   .rbccm-hero--etf-innovators .rbccm-hero__bg-image {
     background-image: var(--rbccm-hero-bg-desktop);
-    background-position: center 31%;
+    background-position: center 20%;
   }
   /* Desktop: navy behind the copy, fading out before the photo. */
   .rbccm-hero--etf-innovators .rbccm-hero__bg-image::after {
     background: linear-gradient(90deg, rgba(0, 33, 66, 0.85) 0%, rgba(0, 33, 66, 0.55) 40%, rgba(0, 33, 66, 0) 65%);
   }
+}
+/* Very wide screens: a lower slice of the art. */
+@media (min-width: 1600px) {
+  .rbccm-hero--etf-innovators .rbccm-hero__bg-image { background-position: center 31%; }
 }
 
 /* Copy column: left-aligned at every width. */
@@ -1709,7 +1713,7 @@ h1.rbccm-hero__body,    p.rbccm-hero__body {
 .rbccm-hero--etf-innovators .rbccm-hero__title {
   color: #fff;
   font-family: var(--rbccm-hero-serif);
-  font-size: 50px;           /* mobile spec: 50 / 100%, weight 500 */
+  font-size: 28px;           /* mobile: 28 / 100%, weight 500 */
   font-style: normal;
   font-weight: 500;
   letter-spacing: 0;
@@ -1720,17 +1724,17 @@ h1.rbccm-hero__body,    p.rbccm-hero__body {
 }
 @media (min-width: 992px) {
   .rbccm-hero--etf-innovators .rbccm-hero__title {
-    font-size: 75px;           /* desktop spec: 75 / 100%, weight 500 */
+    font-size: 60px;           /* desktop: 60 / 100%, weight 500 */
     line-height: 100%;
   }
 }
 
-/* Mobile spec: Roboto 16 / 150%, -0.16px tracking, ligatures off. */
+/* Mobile: Roboto 14 / 150%, -0.16px tracking, ligatures off. */
 .rbccm-hero--etf-innovators .rbccm-hero__subtitle {
   color: #fff;
   font-family: var(--rbccm-hero-sans);
   font-feature-settings: 'liga' off, 'clig' off;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 400;
   letter-spacing: -0.16px;
   line-height: 150%;
@@ -1738,17 +1742,17 @@ h1.rbccm-hero__body,    p.rbccm-hero__body {
   max-width: 510px;
 }
 .rbccm-hero--etf-innovators .rbccm-hero__subtitle strong { font-weight: 700; }
-/* Tablet (768-991): a wider paragraph, 600px, and the art anchored
+/* Tablet (768-991): a 450px paragraph, and the art anchored
    83% / 80% so the subject stays in frame on the wider crop. */
 @media (min-width: 768px) and (max-width: 991px) {
-  .rbccm-hero--etf-innovators .rbccm-hero__subtitle { max-width: 600px; }
+  .rbccm-hero--etf-innovators .rbccm-hero__subtitle { max-width: 450px; }
   .rbccm-hero--etf-innovators .rbccm-hero__bg-image { background-position: 83% 80%; }
 }
 @media (min-width: 992px) {
   .rbccm-hero--etf-innovators .rbccm-hero__subtitle {
-    font-size: 20px;           /* desktop spec: Roboto 20 / 130% */
+    font-size: 15px;           /* desktop: Roboto 15 / 150% */
     letter-spacing: 0;
-    line-height: 130%;
+    line-height: 150%;
     max-width: 554px;
   }
 }
