@@ -48,6 +48,16 @@
 .rbccm-anim-ready .rbccm-insight-cards [data-animate].animate__animated {
   opacity: 1;
 }
+/* Safety net: on a page without the rbccm-animate script nothing ever
+   reveals these, so show them after a short wait. The script puts
+   rbccm-anim-ready on the body as soon as it runs, which switches
+   this off. */
+@keyframes rbccm-insight-cards-reveal {
+  to { opacity: 1; }
+}
+body:not(.rbccm-anim-ready) .rbccm-insight-cards [data-animate] {
+  animation: rbccm-insight-cards-reveal 0.3s ease 1.5s forwards;
+}
 @media (prefers-reduced-motion: reduce) {
   .rbccm-insight-cards [data-animate] {
     animation: none !important;

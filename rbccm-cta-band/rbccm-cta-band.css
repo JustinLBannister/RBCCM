@@ -91,6 +91,18 @@
 .rbccm-anim-ready .rbccm-cta-band [data-stagger-parent] > .animate__animated {
   opacity: 1;
 }
+/* Safety net: on a page without the rbccm-animate script nothing ever
+   reveals these, so show them after a short wait. The script puts
+   rbccm-anim-ready on the body as soon as it runs, which switches
+   this off. */
+@keyframes rbccm-cta-band-reveal {
+  to { opacity: 1; }
+}
+body:not(.rbccm-anim-ready) .rbccm-cta-band [data-animate],
+body:not(.rbccm-anim-ready) .rbccm-cta-band [data-animate-hero],
+body:not(.rbccm-anim-ready) .rbccm-cta-band [data-stagger-parent] > * {
+  animation: rbccm-cta-band-reveal 0.3s ease 1.5s forwards;
+}
 @media (prefers-reduced-motion: reduce) {
   .rbccm-cta-band [data-animate],
   .rbccm-cta-band [data-animate-hero],
