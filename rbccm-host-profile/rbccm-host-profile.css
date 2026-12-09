@@ -64,9 +64,12 @@
 .rbccm-host-profile__inner.rbccm-host-profile__inner--etf-innovators {
   display: flex;
   flex-direction: column;
-  gap: 40px;                   /* spec: heading -> photo row */
+  gap: 32px;
   margin: 0 auto;
   max-width: 1140px;
+}
+@media (min-width: 992px) {
+  .rbccm-host-profile__inner.rbccm-host-profile__inner--etf-innovators { gap: 40px; }   /* spec: heading -> photo row */
 }
 
 /* ---------- Section heading ---------- */
@@ -219,13 +222,14 @@
 
 .rbccm-host-profile__role.rbccm-host-profile__role--etf-innovators {
   color: #0051A5;
-  font-family: Roboto, Arial, sans-serif;
+  font-family: "Roboto Medium", Roboto, Arial, sans-serif;
   font-feature-settings: 'liga' off, 'clig' off;
   font-size: 16px;
   font-style: normal;
   font-weight: 500;
   line-height: 150%;
   margin: 0;
+  letter-spacing: 0;
 }
 
 .rbccm-host-profile__bio.rbccm-host-profile__bio--etf-innovators {
@@ -233,7 +237,8 @@
   flex-direction: column;
   gap: 22.5px;                 /* one blank line between paragraphs */
 }
-.rbccm-host-profile__bio-text.rbccm-host-profile__bio-text--etf-innovators {
+.rbccm-host-profile__bio-text.rbccm-host-profile__bio-text--etf-innovators,
+.rbccm-host-profile__bio.rbccm-host-profile__bio--etf-innovators p {
   color: #494949;
   font-family: Roboto, Arial, sans-serif;
   font-feature-settings: 'liga' off, 'clig' off;
@@ -383,10 +388,11 @@
   height: 30px;
   justify-content: center;
   line-height: 15px;
-  padding: 0 25px;
+  padding: 0 15px;
   text-decoration: none !important;
   transition: background-color 0.2s ease, color 0.2s ease;
   white-space: nowrap;
+  gap: 5px;
 }
 .rbccm-host-profile__appearance-link.rbccm-host-profile__appearance-link--etf-innovators:hover,
 .rbccm-host-profile__appearance-link.rbccm-host-profile__appearance-link--etf-innovators:focus-visible {

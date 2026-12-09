@@ -31,7 +31,7 @@ const LIVE_PAGES = ['us-credentials', 'maas-mata'];
 /* Sections on the Components view, in order. A folder not listed lands
    in "Other". */
 const CATEGORIES = [
-  ['Heroes and Intros', ['rbccm-hero', 'rbccm-intro-statement', 'rbccm-video-poster']],
+  ['Heroes and Intros', ['rbccm-hero', 'rbccm-hero-slider', 'rbccm-intro-statement', 'rbccm-video-poster']],
   ['Cards and Features', ['rbccm-awards', 'rbccm-capability-cards', 'rbccm-two-up-cards', 'rbccm-platforms',
     'rbccm-numbered-features', 'rbccm-accordions', 'rbccm-expertise']],
   ['Insights and Lists', ['rbccm-insight-cards', 'rbccm-insight-list', 'rbccm-featured-insights',

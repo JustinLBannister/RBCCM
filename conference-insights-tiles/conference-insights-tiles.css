@@ -262,30 +262,19 @@
   font-family: Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
   height: 100%;
   min-height: 555px;
-  text-decoration: none;
+  text-decoration: none !important;
   transition: border-color 0.15s ease;
   width: 100%;
+  outline-offset: 0px !important;
 }
 
-/* Bootstrap 3 default `a:focus, a:hover { color:#23527c; text-decoration:
-   underline; }` (specificity 0,1,1) beats a plain class rule (0,1,0), so
-   we prefix with `a` to bump ours to (0,2,1) and cover every focus /
-   hover / visited combo. Without this, focused/hovered tiles get the
-   default blue-underline anchor treatment on the title + description.
-
-   outline-offset: 0 also resets Bootstrap's default -2px inset outline
-   offset so any focus ring lands flush with the card border instead of
-   inside it (avoids visual overlap with our 1px border). */
-a.rbccm-conference-insights-tiles__insight,
-a.rbccm-conference-insights-tiles__insight:link,
-a.rbccm-conference-insights-tiles__insight:visited,
-a.rbccm-conference-insights-tiles__insight:hover,
-a.rbccm-conference-insights-tiles__insight:focus,
-a.rbccm-conference-insights-tiles__insight:focus-visible,
-a.rbccm-conference-insights-tiles__insight:active {
+/* Keep the tile text black and free of underlines on hover and
+   keyboard focus (Bootstrap 3's default anchor styles would turn the
+   title and description blue and underlined). */
+.rbccm-conference-insights-tiles__insight:hover,
+.rbccm-conference-insights-tiles__insight:focus-visible {
   color: #000;
   text-decoration: none;
-  outline-offset: 0;
 }
 
 /* Hidden by load-more — kept out of layout. */
@@ -514,7 +503,6 @@ a.rbccm-conference-insights-tiles__insight:active {
    `:focus-visible` mirrors hover for keyboard users. */
 @media (hover: hover) {
   .rbccm-conference-insights-tiles__insight:hover {
-    border-color: var(--Blue-Bright-Blue, #0051A5);
     outline: none;
   }
   .rbccm-conference-insights-tiles__insight:hover .rbccm-conference-insights-tiles__insight-media img,
@@ -533,19 +521,19 @@ a.rbccm-conference-insights-tiles__insight:active {
 
 
 /* ---------- Keyboard focus indicator (a11y) ----------
-   Suppress the default :focus outline (which fires on mouse clicks too)
-   and swap the card's existing 1px gray border to brand blue on
-   :focus-visible (keyboard / programmatic focus only). Sits outside
-   @media (hover: hover) so it applies to touch devices too. Using
-   border-color instead of outline keeps the visual to a single 1px line
-   — no stacked outline + border doubling effect, no offset to fiddle with. */
+   A 3px blue focus ring, drawn 2px inside the card edge so it is not
+   clipped by neighbouring tiles. Sits outside @media (hover: hover) so
+   it applies to touch devices too. */
 .rbccm-conference-insights-tiles__insight:focus {
-  outline: none;
+  outline-color: #006AC3;
+  outline-offset: -2px;
+  outline-width: 3px;
 }
 
 .rbccm-conference-insights-tiles__insight:focus-visible {
-  border-color: var(--Blue-Bright-Blue, #0051A5);
-  outline: none;
+  outline-color: #006AC3;
+  outline-width: 3px;
+  outline-offset: -2px;
 }
 
 

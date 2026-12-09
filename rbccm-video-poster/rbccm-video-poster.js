@@ -27,6 +27,13 @@
      poster's video is back on its play button after closing. Used by
      the ETF hero's "Watch the latest interview" button (filtered-content
      sets the attributes). Cmd/Ctrl/Shift-click still follows the link.
+   - Episode lookup: a link with data-video-lookup (a Brightcove player
+     URL ending in "videoId=") and an /en/insights/YYYY/... address has
+     no video ID of its own yet. On load the episode is looked up in
+     that year's insights feed by its address; when the feed has a
+     video for it, the link gets data-video-src and plays in the modal
+     like the others. Not found, or the feed is down: it stays a plain
+     link to the episode.
    ========================================================================= */
 (function () {
   'use strict';
@@ -167,8 +174,62 @@
     });
   }
 
+  /* One request per feed year, shared by every link that needs it. */
+  var feeds = {};
+  function feed(year, done) {
+    var entry = feeds[year];
+    if (entry) { if (entry.doc !== undefined) done(entry.doc); else entry.waiting.push(done); return; }
+    entry = feeds[year] = { waiting: [done] };
+    var finish = function (doc) {
+      entry.doc = doc || null;
+      var list = entry.waiting; entry.waiting = [];
+      list.forEach(function (fn) { fn(entry.doc); });
+    };
+    try {
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', '/en/insights/data/' + year + '-insights?qPagesize=500');
+      xhr.onload = function () {
+        var doc = null;
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try { doc = new DOMParser().parseFromString(xhr.responseText, 'text/xml'); } catch (e) { doc = null; }
+        }
+        finish(doc);
+      };
+      xhr.onerror = function () { finish(null); };
+      xhr.send();
+    } catch (e) { finish(null); }
+  }
+
+  function path(href) {
+    var a = document.createElement('a');
+    a.href = href;
+    return (a.pathname || '').replace(/\/+$/, '').toLowerCase();
+  }
+
+  function lookup(link) {
+    var base = link.getAttribute('data-video-lookup') || '';
+    var want = path(link.getAttribute('href') || '');
+    var year = /^\/en\/insights\/(\d{4})\//.exec(want);
+    if (!base || !year) return;
+    feed(year[1], function (doc) {
+      if (!doc || link.hasAttribute('data-video-src')) return;
+      var items = doc.getElementsByTagName('news');
+      for (var i = 0; i < items.length; i++) {
+        var at = items[i].getElementsByTagName('link')[0];
+        if (!at || path(at.textContent || '') !== want) continue;
+        var video = items[i].getElementsByTagName('video')[0];
+        var id = /videoId=(\d+)/.exec(video ? (video.textContent || '') : '');
+        if (!id) continue;
+        link.setAttribute('data-video-src', base + id[1]);
+        link.removeAttribute('data-video-lookup');
+        return;
+      }
+    });
+  }
+
   function init() {
     Array.prototype.forEach.call(document.querySelectorAll('.rbccm-video-poster__modal'), wire);
+    Array.prototype.forEach.call(document.querySelectorAll('a[data-video-lookup]'), lookup);
   }
 
   /* Links with data-video-src play in the video modal. Delegated, so it
