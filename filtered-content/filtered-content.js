@@ -164,6 +164,8 @@
     prevPageLabel:          'Previous page',
     nextPageLabel:          'Next page',
     pageBtnLabel:           'Page {n}',
+    pageOfLabel:            'Page {n} of {total}',
+    pageCurrentSuffix:      ', current page',
     ellipsis:               '\u2026'
   };
 
@@ -176,6 +178,8 @@
     prevPageLabel:          'data-prev-page-label',
     nextPageLabel:          'data-next-page-label',
     pageBtnLabel:           'data-page-btn-label',
+    pageOfLabel:            'data-page-of-label',
+    pageCurrentSuffix:      'data-page-current-suffix',
     ellipsis:               'data-ellipsis'
   };
 
@@ -786,7 +790,11 @@
          Falls back to the current visible text only if aria-label is
          missing, and to the dimension name last of all. */
       var labelEl = button.querySelector('.rbccm-filtered-content__select-label');
-      var ariaLabel = (button.getAttribute('aria-label') || '').replace(/^Filter by\s+/i, '').trim();
+      /* The button's own name ("Filter by Company") is kept in
+         data-fc-label, because aria-label also carries the chosen
+         value once one is picked (see setValue). */
+      var baseAria = button.getAttribute('data-fc-label') || button.getAttribute('aria-label') || '';
+      var ariaLabel = baseAria.replace(/^Filter by\s+/i, '').trim();
       var defaultLabel;
       if (ariaLabel) {
         defaultLabel = ariaLabel.charAt(0).toUpperCase() + ariaLabel.slice(1);
@@ -802,6 +810,9 @@
         labelEl.textContent = defaultLabel;
         button.appendChild(labelEl);
       }
+
+      if (!baseAria) baseAria = 'Filter by ' + defaultLabel;
+      button.setAttribute('data-fc-label', baseAria);
 
       /* Build popup panel. */
       var panel = document.createElement('ul');
@@ -853,7 +864,11 @@
         }
         var match = findOption(value);
         /* data-label, not textContent: the option may also hold a count span. */
-        labelEl.textContent = (match && value !== '') ? (match.getAttribute('data-label') || match.textContent) : defaultLabel;
+        var chosen = (match && value !== '') ? (match.getAttribute('data-label') || match.textContent) : '';
+        labelEl.textContent = chosen || defaultLabel;
+        /* aria-label replaces the visible text for screen readers, so
+           the chosen value has to be part of it or it is never read. */
+        button.setAttribute('aria-label', chosen ? baseAria + ': ' + chosen : baseAria);
       }
 
       function isOpen() {
@@ -953,6 +968,20 @@
         if (dropdowns[i].panel !== exceptPanel) dropdowns[i].close();
       }
     }
+
+    /* Escape closes an open panel on the first press wherever focus
+       is (button, option, or elsewhere after a mouse click), and puts
+       focus back on that dropdown's button. */
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' && e.key !== 'Esc') return;
+      for (var i = 0; i < dropdowns.length; i++) {
+        var b = dropdowns[i].button;
+        if (b && b.getAttribute('aria-expanded') === 'true') {
+          dropdowns[i].close();
+          b.focus();
+        }
+      }
+    });
 
     /* Outside-click closes any open panel. Bound at document level so a
        click anywhere off the wraps dismisses. */
@@ -1067,7 +1096,7 @@
         var btn = dropdowns[i].button;
         if (btn) {
           var lbl = btn.querySelector('.rbccm-filtered-content__select-label');
-          var fallback = (btn.getAttribute('aria-label') || '').replace(/^Filter by\s+/i, '');
+          var fallback = (btn.getAttribute('data-fc-label') || btn.getAttribute('aria-label') || '').replace(/^Filter by\s+/i, '');
           if (lbl && fallback) {
             // Capitalize first letter to match default (e.g. "year" -> "Year")
             lbl.textContent = fallback.charAt(0).toUpperCase() + fallback.slice(1);
@@ -1672,19 +1701,31 @@
       nav.className = 'rbccm-filtered-content__pagination';
       nav.setAttribute('aria-label', 'Pagination');
 
+      /* The page numbers sit in an ordered list so screen readers
+         announce them as one numbered set ("list, 2 items"). The
+         arrows stay outside it. role="list" keeps the list announced
+         where the bullets are styled away. */
+      var list = document.createElement('ol');
+      list.className = 'rbccm-filtered-content__page-list';
+      list.setAttribute('role', 'list');
+
       nav.appendChild(buildArrowBtn('previous', currentPage === 0));
       var pages = computePageList(currentPage, totalPages);
       for (var i = 0; i < pages.length; i++) {
+        var item = document.createElement('li');
+        item.className = 'rbccm-filtered-content__page-item';
         if (pages[i] === '\u2026') {
           var el = document.createElement('span');
           el.className = 'rbccm-filtered-content__page-ellipsis';
-          el.setAttribute('aria-hidden', 'true');
           el.textContent = strings.ellipsis;
-          nav.appendChild(el);
+          item.setAttribute('aria-hidden', 'true');
+          item.appendChild(el);
         } else {
-          nav.appendChild(buildPageBtn(pages[i]));
+          item.appendChild(buildPageBtn(pages[i], totalPages));
         }
+        list.appendChild(item);
       }
+      nav.appendChild(list);
       nav.appendChild(buildArrowBtn('next', currentPage >= totalPages - 1));
       paginationHost.appendChild(nav);
     }
@@ -1804,7 +1845,7 @@
       if (active) active.focus({ preventScroll: true });
     }
 
-    function buildPageBtn(pageIndex) {
+    function buildPageBtn(pageIndex, totalPages) {
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'rbccm-filtered-content__page-button';
@@ -1813,7 +1854,11 @@
         btn.setAttribute('aria-current', 'page');
       }
       btn.textContent = String(pageIndex + 1);
-      btn.setAttribute('aria-label', fmt(strings.pageBtnLabel, { n: pageIndex + 1 }));
+      /* "Page 1 of 2, current page": the total and the current state
+         are in the name, not left to the surrounding markup. */
+      btn.setAttribute('aria-label',
+        (totalPages ? fmt(strings.pageOfLabel, { n: pageIndex + 1, total: totalPages }) : fmt(strings.pageBtnLabel, { n: pageIndex + 1 })) +
+        (pageIndex === currentPage ? strings.pageCurrentSuffix : ''));
       btn.addEventListener('click', function () {
         if (pageIndex === currentPage) return;
         currentPage = pageIndex;

@@ -208,6 +208,12 @@
   border-color: var(--Blue-Bright-Blue, #0051A5);
   outline: none;
 }
+/* Keyboard focus: a ring outside the border, so it shows whatever the
+   skin does to the border colour. */
+.rbccm-filtered-content__select:focus-visible {
+  outline: 3px solid #006AC3;
+  outline-offset: 2px;
+}
 
 
 /* ---------- Chevron (right side of select) ---------- */
@@ -728,6 +734,26 @@
   display: none;
 }
 
+/* Page numbers are an ordered list (for screen readers); laid out as
+   part of the same row, with the row's own gap at every width. */
+.rbccm-filtered-content__page-list {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: inherit;
+  justify-content: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rbccm-filtered-content__page-item {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rbccm-filtered-content__page-item::before { content: none; }
+
 .rbccm-filtered-content__page-button {
   align-items: center;
   background: #ffffff;
@@ -782,6 +808,13 @@
   border-color: var(--Blue-Dark-Blue, #003168);
   color: #ffffff;
   outline: none;
+}
+
+/* Keyboard focus: a ring as well as the fill, so focus on the current
+   page (already filled) can still be seen. */
+.rbccm-filtered-content__page-button:focus-visible {
+  outline: 3px solid #006AC3;
+  outline-offset: 2px;
 }
 
 .rbccm-filtered-content__page-button--active,
@@ -970,6 +1003,11 @@
 .rbccm-filtered-content--dark .rbccm-filtered-content__select:hover,
 .rbccm-filtered-content--dark .rbccm-filtered-content__select:focus {
   border-color: #FFC72C;
+}
+/* Blue does not show on the dark theme. */
+.rbccm-filtered-content--dark .rbccm-filtered-content__select:focus-visible,
+.rbccm-filtered-content--dark .rbccm-filtered-content__page-button:focus-visible {
+  outline-color: #FFC72C;
 }
 
 .rbccm-filtered-content--dark .rbccm-filtered-content__search {

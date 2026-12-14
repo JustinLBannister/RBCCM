@@ -99,8 +99,11 @@
   color: #061730;
   transform: translate(-50%, -50%) scale(1.04) !important;
 }
+/* Keyboard focus: yellow ring with navy either side of it, so it reads
+   on a light or a dark part of the poster. */
 .rbccm-video-poster .rbccm-video-poster__play:focus-visible {
-  outline: 2px solid #FFC72C;
+  box-shadow: 0 0 0 3px #05152A, 0 0 0 9px #05152A;
+  outline: 3px solid #FFC72C;
   outline-offset: 3px;
 }
 .rbccm-video-poster__play-icon {
@@ -259,6 +262,25 @@
 .rbccm-video-poster--etf-innovators .rbccm-video-poster__play-icon {
   height: 100%;
   width: 100%;
+}
+/* The whole poster plays the video, not just the small circle: the
+   button's click area is stretched over the poster (which clips it to
+   its own rounded shape). Hovering anywhere on the poster then shows
+   the button's hover state too. */
+.rbccm-video-poster--etf-innovators .rbccm-video-poster__play::after {
+  content: "";
+  inset: -1500px;
+  position: absolute;
+}
+/* Keyboard focus is drawn round the whole poster as well, since the
+   whole poster is the control. */
+.rbccm-video-poster--etf-innovators:has(.rbccm-video-poster__play:focus-visible) {
+  outline: 3px solid #FFC72C;
+  outline-offset: 4px;
+}
+.rbccm-video-poster-section--bg-white .rbccm-video-poster--etf-innovators:has(.rbccm-video-poster__play:focus-visible),
+.rbccm-video-poster-section--bg-tint .rbccm-video-poster--etf-innovators:has(.rbccm-video-poster__play:focus-visible) {
+  outline-color: #0051A5;
 }
 @media (min-width: 992px) {
   .rbccm-video-poster--etf-innovators .rbccm-video-poster__play {

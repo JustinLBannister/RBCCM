@@ -236,9 +236,13 @@
       </xsl:choose>
     </xsl:variable>
     <xsl:variable name="MODAL_ID" select="concat($SECTION_ID, '-modal')"/>
+    <!-- Screen reader name of the play button. A typed label wins. With
+         none (or the generic "Play platform video" the field starts
+         with), the name says which video plays: "Play video: <title>". -->
     <xsl:variable name="PLAY_LABEL">
       <xsl:choose>
-        <xsl:when test="$PLAY_LABEL_RAW != ''"><xsl:value-of select="$PLAY_LABEL_RAW"/></xsl:when>
+        <xsl:when test="$PLAY_LABEL_RAW != '' and $PLAY_LABEL_RAW != 'Play platform video'"><xsl:value-of select="$PLAY_LABEL_RAW"/></xsl:when>
+        <xsl:when test="$VIDEO_TITLE_RAW != ''">Play video: <xsl:value-of select="$VIDEO_TITLE_RAW"/></xsl:when>
         <xsl:otherwise>Play video</xsl:otherwise>
       </xsl:choose>
     </xsl:variable>

@@ -1635,8 +1635,14 @@ h1.rbccm-hero__body,    p.rbccm-hero__body {
   .rbccm-hero--etf-innovators { padding: 118px 0 120px; }   /* 98 nav (from 768) + 20; bottom clears the name tag */
 }
 @media (min-width: 992px) {
+  /* 470px until the banner art (2880 x 700, shown below the 98px nav)
+     is wider than its 372px slot, from about a 1530 window. Past that
+     the art scales with the width, so the section grows with it (98px
+     nav + 24.3vw of art) to keep the whole banner in view, up to
+     620px. */
   .rbccm-hero--etf-innovators {
     min-height: 470px;
+    min-height: clamp(470px, calc(98px + 24.3vw), 620px);
     padding-bottom: 56px;      /* top stays 118 (98 nav + 20) from 768 */
   }
 }
@@ -1671,20 +1677,24 @@ h1.rbccm-hero__body,    p.rbccm-hero__body {
   position: absolute;
 }
 @media (min-width: 992px) {
-  /* The 16:9 desktop art fills the width, so the vertical position
-     picks the slice (she sits centre-right in the art). */
+  /* Desktop art is a 2880 x 700 banner made for the area below the
+     nav, so the layer starts at the nav's bottom edge (98px) instead
+     of under it, and the art is pinned to the top: the subject's head
+     is never covered or cropped. Up to about a 1530 window the art is
+     wider than the section and its sides are cropped; the horizontal
+     position keeps the subject (62% across the art, 946px at this
+     scale) three quarters of the way across narrow desktops, clear of
+     the copy, and settles to the art's left edge from about 1260. */
   .rbccm-hero--etf-innovators .rbccm-hero__bg-image {
     background-image: var(--rbccm-hero-bg-desktop);
-    background-position: center 20%;
+    background-position: left top;
+    background-position: min(0px, calc(75vw - 946px)) top;
+    top: 98px;
   }
   /* Desktop: navy behind the copy, fading out before the photo. */
   .rbccm-hero--etf-innovators .rbccm-hero__bg-image::after {
     background: linear-gradient(90deg, rgba(0, 33, 66, 0.85) 0%, rgba(0, 33, 66, 0.55) 40%, rgba(0, 33, 66, 0) 65%);
   }
-}
-/* Very wide screens: a lower slice of the art. */
-@media (min-width: 1600px) {
-  .rbccm-hero--etf-innovators .rbccm-hero__bg-image { background-position: center 31%; }
 }
 
 /* Copy column: left-aligned at every width. */
