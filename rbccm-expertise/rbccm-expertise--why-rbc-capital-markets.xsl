@@ -119,6 +119,22 @@
   </xsl:template>
 
 
+  <!-- Text left once tags are removed. Used to tell a field that is
+       really blank from one holding only editor leftovers, such as
+       <br data-mce-bogus="1"> or an empty paragraph. -->
+  <xsl:template name="rbccmTextOnly">
+    <xsl:param name="s"/>
+    <xsl:choose>
+      <xsl:when test="contains($s, '&lt;') and contains(substring-after($s, '&lt;'), '&gt;')">
+        <xsl:value-of select="substring-before($s, '&lt;')"/>
+        <xsl:call-template name="rbccmTextOnly">
+          <xsl:with-param name="s" select="substring-after(substring-after($s, '&lt;'), '&gt;')"/>
+        </xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise><xsl:value-of select="$s"/></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
   <xsl:template match="/">
 
     <xsl:variable name="SECTION_ID"    select="normalize-space(//Datum[@ID='SectionID']/text()[last()])"/>
@@ -130,6 +146,8 @@
     <xsl:variable name="TITLE_TEXT"    select="normalize-space(//Datum[@ID='SectionTitleText']/text()[last()])"/>
     <xsl:variable name="TITLE_TAG_RAW" select="normalize-space(//Datum[@ID='SectionTitleTag']/text()[last()])"/>
     <xsl:variable name="DESC_TEXT"     select="//Datum[@ID='SectionDescriptionText']"/>
+    <xsl:variable name="DESC_PLAIN"><xsl:call-template name="rbccmTextOnly"><xsl:with-param name="s" select="string($DESC_TEXT)"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="DESC_HAS_TEXT" select="normalize-space(translate($DESC_PLAIN, '&#160;', ' ')) != '' and normalize-space($DESC_PLAIN) != '&amp;nbsp;'"/>
     <xsl:variable name="DESC_TAG_RAW"  select="normalize-space(//Datum[@ID='SectionDescriptionTag']/text()[last()])"/>
     <xsl:variable name="HEADER_ALIGN_RAW" select="normalize-space(//Datum[@ID='HeaderAlignment']/text()[last()])"/>
     <xsl:variable name="HEADER_ALIGN">
@@ -189,7 +207,7 @@
               <xsl:call-template name="rbccmRich"><xsl:with-param name="s" select="$TITLE_TEXT"/></xsl:call-template>
             </xsl:element>
           </xsl:if>
-          <xsl:if test="normalize-space($DESC_TEXT) != ''">
+          <xsl:if test="$DESC_HAS_TEXT">
             <xsl:element name="{$DESC_TAG}">
               <xsl:attribute name="class">rbccm-expertise__description</xsl:attribute>
               <xsl:attribute name="data-animate">fadeInUp</xsl:attribute>

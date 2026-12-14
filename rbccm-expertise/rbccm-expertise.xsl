@@ -173,7 +173,7 @@
     <xsl:param name="n"/>
     <xsl:variable name="title" select="normalize-space(//Datum[@ID=concat('Pillar', $n, 'TitleText')]/text()[last()])"/>
     <xsl:if test="$title != ''">
-      <xsl:variable name="iconRaw"     select="normalize-space(//Datum[@ID=concat('Pillar', $n, 'IconName')]/text()[last()])"/>
+      <xsl:variable name="iconRaw"     select="normalize-space((//Datum[@ID=concat('Pillar', $n, 'IconName')]/Option[@Selected='true']/Value | //Datum[@ID=concat('Pillar', $n, 'IconName')]/text()[last()][not(../Option[@Selected='true'])])[1])"/>
       <xsl:variable name="titleTagRaw" select="normalize-space(//Datum[@ID=concat('Pillar', $n, 'TitleTag')]/text()[last()])"/>
       <xsl:variable name="body"        select="//Datum[@ID=concat('Pillar', $n, 'BodyText')]"/>
       <xsl:variable name="bodyTagRaw"  select="normalize-space(//Datum[@ID=concat('Pillar', $n, 'BodyTag')]/text()[last()])"/>
@@ -204,6 +204,22 @@
   </xsl:template>
 
 
+  <!-- Text left once tags are removed. Used to tell a field that is
+       really blank from one holding only editor leftovers, such as
+       <br data-mce-bogus="1"> or an empty paragraph. -->
+  <xsl:template name="rbccmTextOnly">
+    <xsl:param name="s"/>
+    <xsl:choose>
+      <xsl:when test="contains($s, '&lt;') and contains(substring-after($s, '&lt;'), '&gt;')">
+        <xsl:value-of select="substring-before($s, '&lt;')"/>
+        <xsl:call-template name="rbccmTextOnly">
+          <xsl:with-param name="s" select="substring-after(substring-after($s, '&lt;'), '&gt;')"/>
+        </xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise><xsl:value-of select="$s"/></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
   <xsl:template match="/">
 
     <xsl:variable name="SECTION_ID"    select="normalize-space(//Datum[@ID='SectionID']/text()[last()])"/>
@@ -211,11 +227,13 @@
     <xsl:variable name="CSS_PATH"      select="normalize-space(//Datum[@ID='CssPath']/text()[last()])"/>
     <xsl:variable name="JS_PATH"       select="normalize-space(//Datum[@ID='JsPath']/text()[last()])"/>
     <xsl:variable name="CACHE_VERSION" select="normalize-space(//Datum[@ID='CacheVersion']/text()[last()])"/>
-    <xsl:variable name="PRESET"        select="normalize-space(//Datum[@ID='Preset']/text()[last()])"/>
+    <xsl:variable name="PRESET"        select="normalize-space((//Datum[@ID='Preset']/Option[@Selected='true']/Value | //Datum[@ID='Preset']/text()[last()][not(../Option[@Selected='true'])])[1])"/>
 
     <xsl:variable name="TITLE_TEXT"    select="normalize-space(//Datum[@ID='SectionTitleText']/text()[last()])"/>
     <xsl:variable name="TITLE_TAG_RAW" select="normalize-space(//Datum[@ID='SectionTitleTag']/text()[last()])"/>
     <xsl:variable name="DESC_TEXT"     select="//Datum[@ID='SectionDescriptionText']"/>
+    <xsl:variable name="DESC_PLAIN"><xsl:call-template name="rbccmTextOnly"><xsl:with-param name="s" select="string($DESC_TEXT)"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="DESC_HAS_TEXT" select="normalize-space(translate($DESC_PLAIN, '&#160;', ' ')) != '' and normalize-space($DESC_PLAIN) != '&amp;nbsp;'"/>
     <xsl:variable name="DESC_TAG_RAW"  select="normalize-space(//Datum[@ID='SectionDescriptionTag']/text()[last()])"/>
     <xsl:variable name="HEADER_ALIGN_RAW" select="normalize-space(//Datum[@ID='HeaderAlignment']/text()[last()])"/>
     <xsl:variable name="HEADER_ALIGN">
@@ -288,7 +306,7 @@
                 <xsl:call-template name="rbccmRich"><xsl:with-param name="s" select="$TITLE_TEXT"/></xsl:call-template>
               </xsl:element>
             </xsl:if>
-            <xsl:if test="normalize-space($DESC_TEXT) != ''">
+            <xsl:if test="$DESC_HAS_TEXT">
               <xsl:element name="{$DESC_TAG}">
                 <xsl:attribute name="class">rbccm-expertise__description</xsl:attribute>
                 <xsl:attribute name="data-animate">fadeInUp</xsl:attribute>
