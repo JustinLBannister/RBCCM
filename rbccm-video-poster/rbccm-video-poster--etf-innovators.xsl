@@ -57,10 +57,11 @@
   </xsl:template>
 
   <!-- One episode card under the poster. Left out when the title is
-       blank. The whole card is one link to the episode's page. With
-       a typed video ID the link also carries data-video-src, which
-       the script plays in the pop-up; with the field blank the card
-       is a plain link. -->
+       blank. The whole card is one link to the episode's page. The
+       "a click on the card opens" choice decides what a click does:
+       "article" (the default) leaves a plain link and the card's
+       play button is not shown; "video", with a typed video ID, adds
+       data-video-src, which the script plays in the pop-up. -->
   <xsl:template name="episode">
     <xsl:param name="n"/>
     <xsl:param name="account"/>
@@ -124,13 +125,26 @@
         <xsl:when test="$P_WATCH != ''"><xsl:value-of select="concat($P_WATCH, ' watch')"/></xsl:when>
       </xsl:choose>
     </xsl:variable>
-    <!-- Video: only a typed ID. The picked episode's own video is
-         not used, so a card links to its page unless the editor
-         asks for the pop-up. -->
-    <xsl:variable name="VIDEO" select="string($T_VIDEO)"/>
+    <!-- article (default) or video. Reads the picked option; a typed
+         value is the fallback. -->
+    <xsl:variable name="OPENS_ID" select="concat('Episode', $n, 'Opens')"/>
+    <xsl:variable name="OPENS" select="translate(normalize-space((//Datum[@ID=$OPENS_ID]/Option[@Selected='true']/Value | //Datum[@ID=$OPENS_ID]/text()[last()][not(../Option[@Selected='true'])])[1]), 'VIDEO', 'video')"/>
+    <!-- Video: only when the pop-up is chosen, and only a typed ID.
+         The picked episode's own video is not used. -->
+    <xsl:variable name="VIDEO">
+      <xsl:if test="$OPENS = 'video'"><xsl:value-of select="$T_VIDEO"/></xsl:if>
+    </xsl:variable>
     <xsl:if test="string($TITLE) != ''">
-      <li class="rbccm-video-poster-section__episode rbccm-video-poster-section__episode--etf-innovators">
-        <a class="rbccm-video-poster-section__episode-link rbccm-video-poster-section__episode-link--etf-innovators">
+      <!-- article or video: what a click on this card opens. The
+           article cards do not show the play button (CSS). -->
+      <xsl:variable name="KIND">
+        <xsl:choose>
+          <xsl:when test="string($VIDEO) != ''">video</xsl:when>
+          <xsl:otherwise>article</xsl:otherwise>
+        </xsl:choose>
+      </xsl:variable>
+      <li class="rbccm-video-poster-section__episode rbccm-video-poster-section__episode--etf-innovators rbccm-video-poster-section__episode--{$KIND}">
+        <a class="rbccm-video-poster-section__episode-link rbccm-video-poster-section__episode-link--etf-innovators rbccm-video-poster-section__episode-link--{$KIND}">
           <xsl:attribute name="href">
             <xsl:choose>
               <xsl:when test="string($LINK) != ''"><xsl:value-of select="$LINK"/></xsl:when>
@@ -153,7 +167,7 @@
             <xsl:if test="$PILL != ''">
               <span class="rbccm-video-poster-section__episode-pill rbccm-video-poster-section__episode-pill--etf-innovators"><xsl:value-of select="$PILL"/></span>
             </xsl:if>
-            <span class="rbccm-video-poster-section__episode-play rbccm-video-poster-section__episode-play--etf-innovators" aria-hidden="true">
+            <span class="rbccm-video-poster-section__episode-play rbccm-video-poster-section__episode-play--etf-innovators rbccm-video-poster-section__episode-play--{$KIND}" aria-hidden="true">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 17 17" fill="currentColor" focusable="false"><path d="M10.8635 8.4337L6.78964 10.7858L6.78964 6.08164L10.8635 8.4337Z"/></svg>
             </span>
           </span>

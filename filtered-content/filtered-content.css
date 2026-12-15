@@ -3884,7 +3884,19 @@ a.rbccm-filtered-content__featured-link.rbccm-filtered-content__featured-link--d
   72% { opacity: 0.28; transform: scaleX(-1); }
   84%, 100% { opacity: 0; transform: scaleX(-1); }
 }
+/* The play triangle nudges forward gently. */
+.rbccm-filtered-content__card-action-play {
+  transform-box: view-box;
+  transform-origin: 8px 8px;
+}
+@keyframes rbccm-fc-play {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(1.5px); }
+}
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .rbccm-filtered-content__card--etf-innovators:hover .rbccm-filtered-content__card-action-play {
+    animation: rbccm-fc-play 1.2s ease-in-out infinite;
+  }
   .rbccm-filtered-content__card--etf-innovators:hover .rbccm-filtered-content__card-action-note--1 {
     animation: rbccm-fc-note-1 1.6s ease-out infinite;
   }

@@ -339,7 +339,12 @@
     var filteredPageSize = parseInt(filterRoot.getAttribute('data-page-size-filtered'), 10) || pageSize;
     /* Optional page size below 768px (both default and filtered views).
        The resize handler re-applies, so crossing the breakpoint repaginates. */
-    var mobilePageSize = parseInt(filterRoot.getAttribute('data-page-size-mobile'), 10) || 0;
+    /* The ETF Innovators preset shows 3 on phones unless the attribute
+       says otherwise (data-page-size-mobile="0" turns that off). */
+    var mobileAttr = filterRoot.getAttribute('data-page-size-mobile');
+    var mobilePageSize = mobileAttr != null && mobileAttr !== ''
+      ? (parseInt(mobileAttr, 10) || 0)
+      : ((filterRoot.closest && filterRoot.closest('.rbccm-filtered-content--etf-innovators')) ? 3 : 0);
     function isMobileViewport() {
       return !!(mobilePageSize > 0 && window.matchMedia && window.matchMedia('(max-width: 767px)').matches);
     }
@@ -3946,9 +3951,8 @@
     '<g class="rbccm-filtered-content__card-action-note rbccm-filtered-content__card-action-note--2" transform="translate(9 -2)">' + ETF_NOTE + '</g>';
   ETF_ACTION_ICONS.read +=
     '<path class="rbccm-filtered-content__card-action-page" d="M8 2.7C9.4 1.7 12.4 1.8 14.6 2.8V12.6C12.4 11.7 9.4 11.6 8 12.5Z" fill="currentColor"/>';
-  /* Watch items use the headphones too (the design has one icon for
-     the audio/video length and the book for the reading time). */
-  ETF_ACTION_ICONS.watch = ETF_ACTION_ICONS.listen;
+  /* Watch items: a solid play triangle (headphones are for listen). */
+  ETF_ACTION_ICONS.watch = '<path class="rbccm-filtered-content__card-action-play" d="M4 2.6C4 2.2 4.4 2 4.7 2.2L12.6 7.5C12.9 7.7 12.9 8.3 12.6 8.5L4.7 13.8C4.4 14 4 13.8 4 13.4V2.6Z" fill="currentColor"/>';
   function etfActionsHtml(entry, action) {
     var items = entry.actions;
     if (!items || !items.length) {
