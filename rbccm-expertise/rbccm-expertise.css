@@ -360,6 +360,14 @@ p.rbccm-expertise__pillar-body,   div.rbccm-expertise__pillar-body {
    container's border-right (which frames the single visible card).
    Applied universally so cloned slides (from `infinite: true`) match
    originals during the loop transition. */
+/* -------- Slide reset --------
+   Pages that also load the shared Slick theme give every slide a
+   15px side margin, which insets the columns from the section edge
+   and from the dividers. Slides here sit edge to edge. */
+.rbccm-expertise .slick-slide {
+  margin: 0;
+}
+
 .rbccm-expertise .rbccm-expertise__pillar {
   border-right-width: 0;
 }
