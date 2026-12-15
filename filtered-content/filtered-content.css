@@ -658,6 +658,10 @@
 .rbccm-filtered-content__select-wrapper--multi.rbccm-filtered-content__select-wrapper--active .rbccm-filtered-content__select {
   border-color: #003168;
 }
+/* With values applied the pill is filled light blue. */
+.rbccm-filtered-content .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi.rbccm-filtered-content__select-wrapper--active .rbccm-filtered-content__select {
+  background: var(--blueLight, #E8EFF8);
+}
 
 /* Per-option counts (data-option-counts="true", deals preset). Built for
    parity with the transactions page filter, which also hides its counts
@@ -3569,9 +3573,12 @@ a.rbccm-filtered-content__featured-link.rbccm-filtered-content__featured-link--d
    for screen readers), each with its X, then a "Clear" link that
    clears every filter. The row's own "Clear filters" button is not
    shown beside these. */
+/* A line separates the row of filters from the chips under it. */
 .rbccm-filtered-content__filter-row--sheet ~ .rbccm-filtered-content__chip-row {
+  border-top: 1px solid #E6E9EF;
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
 }
 .rbccm-filtered-content__filter-row--sheet ~ .rbccm-filtered-content__chip-row .rbccm-filtered-content__chip,
 .rbccm-filtered-content__filter-row--sheet ~ .rbccm-filtered-content__chip-row .rbccm-filtered-content__chip:hover {
@@ -3793,6 +3800,7 @@ a.rbccm-filtered-content__featured-link.rbccm-filtered-content__featured-link--d
      so the lines and footers match across a row. */
   margin-top: auto;
   padding-top: 14px;           /* keeps the share button off the line */
+  transition: border-color 0.2s ease;
 }
 .rbccm-filtered-content__card-action.rbccm-filtered-content__card-action--etf-innovators,
 .rbccm-filtered-content__card-action.rbccm-filtered-content__card-action--etf-innovators:hover,
@@ -3841,6 +3849,51 @@ a.rbccm-filtered-content__featured-link.rbccm-filtered-content__featured-link--d
   flex: 0 0 auto;
   height: 16px;
   width: 16px;
+}
+/* Footer icon animations, while the card is hovered: music notes
+   float up out of the headphones, and a page turns across the book.
+   The extra shapes are invisible at rest and with reduced motion. */
+.rbccm-filtered-content__card-action-icon.rbccm-filtered-content__card-action-icon--etf-innovators {
+  overflow: visible;
+}
+.rbccm-filtered-content__card-action-note,
+.rbccm-filtered-content__card-action-page {
+  opacity: 0;
+}
+.rbccm-filtered-content__card-action-page {
+  transform-box: view-box;
+  transform-origin: 8px 8px;
+}
+@keyframes rbccm-fc-note-1 {
+  0% { opacity: 0; translate: 0 5px; rotate: 0deg; }
+  25% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; translate: -3px -5px; rotate: -14deg; }
+}
+@keyframes rbccm-fc-note-2 {
+  0% { opacity: 0; translate: 0 5px; rotate: 0deg; }
+  25% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; translate: 3px -6px; rotate: 14deg; }
+}
+/* A slow, soft turn, then a pause before the next page. */
+@keyframes rbccm-fc-page {
+  0% { opacity: 0; transform: scaleX(1); }
+  12% { opacity: 0.28; transform: scaleX(1); }
+  45% { opacity: 0.28; transform: scaleX(0.02); }
+  72% { opacity: 0.28; transform: scaleX(-1); }
+  84%, 100% { opacity: 0; transform: scaleX(-1); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .rbccm-filtered-content__card--etf-innovators:hover .rbccm-filtered-content__card-action-note--1 {
+    animation: rbccm-fc-note-1 1.6s ease-out infinite;
+  }
+  .rbccm-filtered-content__card--etf-innovators:hover .rbccm-filtered-content__card-action-note--2 {
+    animation: rbccm-fc-note-2 1.6s ease-out 0.8s infinite;
+  }
+  .rbccm-filtered-content__card--etf-innovators:hover .rbccm-filtered-content__card-action-page {
+    animation: rbccm-fc-page 3.2s ease-in-out infinite;
+  }
 }
 .rbccm-filtered-content__card-action-item--timed .rbccm-filtered-content__card-action-word.rbccm-filtered-content__card-action-word--etf-innovators {
   border: 0;
@@ -3906,9 +3959,10 @@ a.rbccm-filtered-content__featured-link.rbccm-filtered-content__featured-link--d
     background: #0051A5;
     color: #FFFFFF;
   }
-  .rbccm-filtered-content__card-action.rbccm-filtered-content__card-action--etf-innovators:hover .rbccm-filtered-content__card-action-label--etf-innovators {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  /* Hover: no underline on the footer text; the line above the
+     footer takes the link colour instead. */
+  .rbccm-filtered-content__card.rbccm-filtered-content__card--etf-innovators:hover .rbccm-filtered-content__card-footer--etf-innovators {
+    border-top-color: #0051A5;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -944,7 +944,9 @@
         li.setAttribute('data-value', value);
         li.setAttribute('data-label', text);
         li.setAttribute('aria-selected', 'false');
-        li.tabIndex = -1;
+        /* Multi-select: every row is a Tab stop (the arrow keys work
+           too), so Tab walks the list before Clear / Show results. */
+        li.tabIndex = isMultiSelect ? 0 : -1;
         li.textContent = text;
         if (count != null) {
           var countEl = document.createElement('span');
@@ -986,9 +988,9 @@
         pending = currentValues.slice();
         showTicks();
         currentValue = currentValues.join(',');
-        /* One applied: its name. Several: "Company (2)". */
-        labelEl.textContent = labels.length === 1 ? labels[0]
-          : labels.length ? defaultLabel + ' (' + labels.length + ')' : defaultLabel;
+        /* The pill keeps its name with a count: "Year (1)",
+           "Company (2)". The chips name the values. */
+        labelEl.textContent = labels.length ? defaultLabel + ' (' + labels.length + ')' : defaultLabel;
         button.setAttribute('aria-label', labels.length ? baseAria + ': ' + labels.join(', ') : baseAria);
         if (labels.length) wrap.classList.add('rbccm-filtered-content__select-wrapper--active');
         else wrap.classList.remove('rbccm-filtered-content__select-wrapper--active');
@@ -1061,7 +1063,7 @@
         button.setAttribute('aria-expanded', 'true');
         /* Phones: the page behind the sheet does not scroll. */
         if (isMultiSelect) document.documentElement.classList.add('rbccm-filtered-content-sheet-open');
-        var focused = panel.querySelector('.rbccm-filtered-content__select-option[aria-selected="true"]') || options[0];
+        var focused = isMultiSelect ? options[0] : (panel.querySelector('.rbccm-filtered-content__select-option[aria-selected="true"]') || options[0]);
         if (focused) focused.focus();
         syncProgress();
       }
@@ -1517,7 +1519,6 @@
             dd.wrap.classList.remove(OPEN);
             if (savedLabels[i] != null) dd.button.setAttribute('aria-label', savedLabels[i]);
           }
-          if (dd.options && dd.options[0]) dd.options[0].tabIndex = on ? 0 : -1;
         }
       }
       function sectionOf(target) {
@@ -1649,8 +1650,8 @@
               '<span class="' + W + '-title">Sort by</span>' +
             '</div>' +
             '<ul class="' + W + '-list" role="listbox" aria-label="Sort by">' +
-              '<li class="' + W + '-option" role="option" tabindex="-1" data-value="newest" aria-selected="false">' + SORT_NAMES.newest + '</li>' +
-              '<li class="' + W + '-option" role="option" tabindex="-1" data-value="oldest" aria-selected="false">' + SORT_NAMES.oldest + '</li>' +
+              '<li class="' + W + '-option" role="option" tabindex="0" data-value="newest" aria-selected="false">' + SORT_NAMES.newest + '</li>' +
+              '<li class="' + W + '-option" role="option" tabindex="0" data-value="oldest" aria-selected="false">' + SORT_NAMES.oldest + '</li>' +
             '</ul>' +
           '</div>' +
         '</div>';
@@ -1708,7 +1709,8 @@
         else if (e.key === 'Home') { e.preventDefault(); opts[0].focus(); }
         else if (e.key === 'End') { e.preventDefault(); opts[opts.length - 1].focus(); }
         else if ((e.key === 'Enter' || e.key === ' ') && at !== -1) { e.preventDefault(); choose(opts[at].getAttribute('data-value')); }
-        else if (e.key === 'Tab') close(false);
+        /* Tab walks the options; past either end it closes. */
+        else if (e.key === 'Tab' && (at === -1 || (e.shiftKey ? at === 0 : at === opts.length - 1))) close(false);
       });
       wrap.addEventListener('keydown', function (e) {
         if ((e.key === 'Escape' || e.key === 'Esc') && isOpen()) { e.stopPropagation(); close(true); }
@@ -3935,6 +3937,15 @@
     listen: '<path d="M8 3C6.67392 3 5.40215 3.52678 4.46447 4.46447C3.52678 5.40215 3 6.67392 3 8V9H4C4.26522 9 4.51957 9.10536 4.70711 9.29289C4.89464 9.48043 5 9.73478 5 10V13C5 13.2652 4.89464 13.5196 4.70711 13.7071C4.51957 13.8946 4.26522 14 4 14H3C2.73478 14 2.48043 13.8946 2.29289 13.7071C2.10536 13.5196 2 13.2652 2 13V8C2 7.21207 2.15519 6.43185 2.45672 5.7039C2.75825 4.97595 3.20021 4.31451 3.75736 3.75736C4.31451 3.20021 4.97595 2.75825 5.7039 2.45672C6.43185 2.15519 7.21207 2 8 2C8.78793 2 9.56815 2.15519 10.2961 2.45672C11.0241 2.75825 11.6855 3.20021 12.2426 3.75736C12.7998 4.31451 13.2417 4.97595 13.5433 5.7039C13.8448 6.43185 14 7.21207 14 8V13C14 13.2652 13.8946 13.5196 13.7071 13.7071C13.5196 13.8946 13.2652 14 13 14H12C11.7348 14 11.4804 13.8946 11.2929 13.7071C11.1054 13.5196 11 13.2652 11 13V10C11 9.73478 11.1054 9.48043 11.2929 9.29289C11.4804 9.10536 11.7348 9 12 9H13V8C13 6.67392 12.4732 5.40215 11.5355 4.46447C10.5979 3.52678 9.32608 3 8 3Z" fill="currentColor"/>',
     read: '<path d="M1 2.82861C1.885 2.45861 3.154 2.05961 4.388 1.93561C5.718 1.80161 6.846 1.99861 7.5 2.68761V12.4336C6.565 11.9036 5.38 11.8306 4.287 11.9406C3.107 12.0606 1.917 12.4016 1 12.7516V2.82861ZM8.5 2.68761C9.154 1.99861 10.282 1.80161 11.612 1.93561C12.846 2.05961 14.115 2.45861 15 2.82861V12.7516C14.082 12.4016 12.893 12.0596 11.713 11.9416C10.619 11.8306 9.435 11.9026 8.5 12.4336V2.68761ZM8 1.78361C7.015 0.936613 5.587 0.810613 4.287 0.940613C2.773 1.09361 1.245 1.61261 0.293 2.04561C0.205649 2.08534 0.131575 2.14937 0.079621 2.23005C0.0276667 2.31073 2.65714e-05 2.40465 0 2.50061L0 13.5006C2.3162e-05 13.5843 0.0210371 13.6666 0.0611171 13.74C0.101197 13.8135 0.159062 13.8757 0.229411 13.9209C0.29976 13.9662 0.380345 13.9931 0.463783 13.9992C0.547222 14.0052 0.630848 13.9902 0.707 13.9556C1.589 13.5556 3.01 13.0746 4.387 12.9356C5.796 12.7936 6.977 13.0226 7.61 13.8126C7.65685 13.871 7.71622 13.9181 7.78372 13.9505C7.85122 13.9829 7.92513 13.9997 8 13.9997C8.07487 13.9997 8.14878 13.9829 8.21628 13.9505C8.28378 13.9181 8.34315 13.871 8.39 13.8126C9.023 13.0226 10.204 12.7936 11.612 12.9356C12.99 13.0746 14.412 13.5556 15.293 13.9556C15.3692 13.9902 15.4528 14.0052 15.5362 13.9992C15.6197 13.9931 15.7002 13.9662 15.7706 13.9209C15.8409 13.8757 15.8988 13.8135 15.9389 13.74C15.979 13.6666 16 13.5843 16 13.5006V2.50061C16 2.40465 15.9723 2.31073 15.9204 2.23005C15.8684 2.14937 15.7944 2.08534 15.707 2.04561C14.755 1.61261 13.227 1.09361 11.713 0.940613C10.413 0.809613 8.985 0.936613 8 1.78361Z" fill="currentColor"/>'
   };
+  /* Extra shapes that only show while the card is hovered (CSS runs
+     the animation): two music notes rising from the headphones, and a
+     page turning across the book. */
+  var ETF_NOTE = '<circle cx="1.1" cy="3.6" r="1.1" fill="currentColor"/><path d="M2.2 3.6V0.4L4.3 1" stroke="currentColor" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>';
+  ETF_ACTION_ICONS.listen +=
+    '<g class="rbccm-filtered-content__card-action-note rbccm-filtered-content__card-action-note--1" transform="translate(3.2 -3)">' + ETF_NOTE + '</g>' +
+    '<g class="rbccm-filtered-content__card-action-note rbccm-filtered-content__card-action-note--2" transform="translate(9 -2)">' + ETF_NOTE + '</g>';
+  ETF_ACTION_ICONS.read +=
+    '<path class="rbccm-filtered-content__card-action-page" d="M8 2.7C9.4 1.7 12.4 1.8 14.6 2.8V12.6C12.4 11.7 9.4 11.6 8 12.5Z" fill="currentColor"/>';
   /* Watch items use the headphones too (the design has one icon for
      the audio/video length and the book for the reading time). */
   ETF_ACTION_ICONS.watch = ETF_ACTION_ICONS.listen;
