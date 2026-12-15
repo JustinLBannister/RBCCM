@@ -7,7 +7,7 @@ One component, four presets: a filter bar (dropdowns, optional search, Clear fil
 | `in-the-media-and-press-releases` | In the Media / About pages | Server rendered by the skin from a MetaQueryExternal query, older years fetched on demand | Row: outlet + date, title link, Featured person, region + type tags |
 | `conference-insights` | Conference Insights | Insights feeds (2024-2026) + a whitelist JSON | Featured tile + 3-up insight tiles |
 | `deals-and-transactions` | Transactions | Deals feed | Tombstone cards, optional featured deal above the filters |
-| `etf-innovators` | ETF Innovators | Insights feeds (2023 onward) + `etf-innovators-episodes.json` | 3-up episode cards (thumbnail with play mark, category, title, host and guest + date, then a footer with the Watch link and a share button) |
+| `etf-innovators` | ETF Innovators | Insights feeds (2023 onward) + `etf-innovators-episodes.json` | 3-up episode cards (thumbnail with play mark, "ETF Innovators" label, title, date, then a footer with the "Watch | Read" link and a share button) |
 
 The Preset field sets the modifier class on the section (`rbccm-filtered-content--<preset>`); the JS picks the matching adapter from that class.
 
@@ -173,6 +173,12 @@ An override with a `title` and `url` for an episode not in the feed adds it by h
 If the JSON fails to load, the grid still renders from the feed alone, without company, category or overrides.
 
 **Latest episode link.** Once the episodes load, any link on the page to `#latest-episode` is pointed at card 1 of the unfiltered list (the newest episode). The ETF hero's "Watch the latest interview" button uses this: set its button URL to `#latest-episode`. Its screen reader label becomes "Watch the latest interview: {episode title}" unless the button has its own aria label. If the list can't load, the link stays on `#latest-episode`. When the episode has a video (the feed's `<video>` Brightcove URL), the link also gets `data-video-src` and `data-video-label`, and a normal click plays the episode in the page's video modal (rbccm-video-poster). Cmd/Ctrl-click, new tab and crawlers still get the episode page.
+
+**Filters.** Company and Year are multi-select: each opens a list of tick boxes (with a count per value) and "Clear" and "Show results" under it. Ticks take effect on "Show results" or when the list is closed any other way (a click elsewhere, opening the other dropdown); only Escape drops them. An episode shows when it matches any ticked value in either dropdown, so Vanguard + 2023 lists Vanguard's episodes and every 2023 episode; `data-filter-match="all"` on the section makes the two dropdowns narrow each other instead. Each applied value gets its own chip, followed by a "Clear" link, and the address carries them comma separated (`?company=vanguard,capital-group`). The right of the row shows the result count and a sort choice (newest or oldest first, `?sort=oldest`); `data-sort="false"` leaves both out. Under 768px the row is a "Filters" button and the sort choice, and "Filters" raises one sheet with both lists; `data-filters-sheet="false"` keeps the separate dropdowns. All of this is on for this preset only; `data-multi-select="true"` or `"false"` on the section turns it on or off for any preset.
+
+**Card text settings** (in `etf-innovators-episodes.json`, under `settings`): `eyebrow` is one label above every title (blank goes back to the category rules); `byline` `hide` shows the date alone under the title (the host and guest stay in the markup and the stylesheet hides them), `show` puts them before the date; `readTime` `show` adds the reading time to the footer link ("Watch . 8 min | Read . 1 min") on episodes that have both times.
+
+**Episodes missing from the feed** are added by hand under `overrides` with `title`, `url`, `date` and `thumbnail` (plus `company`, `watch`, `read` when known). The J.P. Morgan episode (Nov 2025) is added this way.
 
 **Instance settings.** Preset `etf-innovators`, Section heading "Explore the full series", Items per page 6 / 6, Items per page on mobile 3, Show Type / Month / Region / Search `false`, Show Year `true`, Filter by label "Filter by:".
 

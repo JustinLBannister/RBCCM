@@ -34,6 +34,12 @@
      video for it, the link gets data-video-src and plays in the modal
      like the others. Not found, or the feed is down: it stays a plain
      link to the episode.
+   - In the poster: a play button with data-video-inline (a Brightcove
+     player URL) has no modal. Pressing it puts the player in the
+     poster itself, over the picture, and starts it; the player's own
+     controls include full screen. data-video-title names the player
+     for screen readers. Nothing loads before the press. Used by the
+     ETF Innovators skin.
    ========================================================================= */
 (function () {
   'use strict';
@@ -248,6 +254,29 @@
     ev.preventDefault();
     modal.rbccmPlayVideo(url, el.getAttribute('data-video-label') || '', el);
   });
+  /* Play in the poster (see "In the poster" above). Delegated, so it
+     needs no set-up pass. */
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest('[data-video-inline]') : null;
+    if (!btn) return;
+    var url = btn.getAttribute('data-video-inline') || '';
+    var poster = btn.closest('.rbccm-video-poster');
+    if (!poster || !/^(https?:)?\/\//i.test(url)) return;
+    ev.preventDefault();
+    if (poster.querySelector('.rbccm-video-poster__inline')) return;
+    var frame = document.createElement('iframe');
+    frame.className = 'rbccm-video-poster__inline';
+    frame.setAttribute('title', btn.getAttribute('data-video-title') || 'Video');
+    frame.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture');
+    frame.setAttribute('allowfullscreen', 'allowfullscreen');
+    frame.setAttribute('frameborder', '0');
+    frame.setAttribute('src', withAutoplay(url));
+    poster.appendChild(frame);
+    /* The button is hidden from here on, so focus moves to the player. */
+    poster.classList.add('rbccm-video-poster--playing');
+    try { frame.focus(); } catch (e) { /* older browsers */ }
+  });
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 }());

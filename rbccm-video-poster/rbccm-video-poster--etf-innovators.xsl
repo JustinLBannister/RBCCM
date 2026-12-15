@@ -3,8 +3,11 @@
   RBCCM Video Poster :: etf-innovators (single-skin build)
   ============================================================
   Standalone skin for TeamSite's Skin dropdown. Same poster, play
-  button, Brightcove modal and JS as the default skin, laid out as
-  the ETF Innovators "Featured" section:
+  button and JS as the default skin, laid out as the ETF Innovators
+  "Featured" section. The poster's video plays in the poster itself,
+  not in a pop-up: pressing play swaps the picture for the Brightcove
+  player, which has its own full screen button. The pop-up is still
+  in the page for episode cards that are given a video ID.
 
     - a section with a heading and a description above the poster
       (SectionHeading / SectionDescription). Navy (#092549) by
@@ -20,11 +23,13 @@
     - up to two episode cards under the poster (Episode1... and
       Episode2... fields): picture on the left with a pill and a
       play mark, title and date on the right. Each card is one
-      link to the episode. With a Brightcove video ID it plays in
-      the poster's pop-up instead. A card with no title is left out.
+      link to the episode's page. Only when a Brightcove video ID
+      is typed into the card's video field does it play in the
+      pop-up instead; leave that field blank for a plain link. A
+      card with no title is left out.
       Each card can be picked with its story field (TeamSite's
-      article picker): title, link, picture, date, length and video
-      then come from the episode. A typed field wins over the picked
+      article picker): title, link, picture, date and length then
+      come from the episode. A typed field wins over the picked
       one, so leave a field blank to use the episode's own.
 
   Companion skin: rbccm-video-poster.xsl (default, MAAS+MATA)
@@ -52,9 +57,10 @@
   </xsl:template>
 
   <!-- One episode card under the poster. Left out when the title is
-       blank. The whole card is one link. With a video ID the link
-       also carries data-video-src, which the script plays in the
-       poster's pop-up; the href still works on its own. -->
+       blank. The whole card is one link to the episode's page. With
+       a typed video ID the link also carries data-video-src, which
+       the script plays in the pop-up; with the field blank the card
+       is a plain link. -->
   <xsl:template name="episode">
     <xsl:param name="n"/>
     <xsl:param name="account"/>
@@ -118,20 +124,10 @@
         <xsl:when test="$P_WATCH != ''"><xsl:value-of select="concat($P_WATCH, ' watch')"/></xsl:when>
       </xsl:choose>
     </xsl:variable>
-    <!-- Video: the typed ID, else the picked episode's. The record
-         may hold a player address (...videoId=123) or the bare ID,
-         so both are read, whatever the field is called. -->
-    <xsl:variable name="P_PLAYER" select="normalize-space(($DCR//*[not(*)][contains(., 'videoId=')])[1])"/>
-    <xsl:variable name="P_VIDEO_TAIL" select="substring-after($P_PLAYER, 'videoId=')"/>
-    <xsl:variable name="P_VIDEO_BARE" select="normalize-space(($DCR//*[not(*)][contains(local-name(), 'video')][string-length(normalize-space(.)) &gt; 9][translate(normalize-space(.), '0123456789', '') = ''])[1])"/>
-    <xsl:variable name="VIDEO">
-      <xsl:choose>
-        <xsl:when test="$T_VIDEO != ''"><xsl:value-of select="$T_VIDEO"/></xsl:when>
-        <xsl:when test="contains($P_VIDEO_TAIL, '&amp;')"><xsl:value-of select="substring-before($P_VIDEO_TAIL, '&amp;')"/></xsl:when>
-        <xsl:when test="$P_VIDEO_TAIL != ''"><xsl:value-of select="$P_VIDEO_TAIL"/></xsl:when>
-        <xsl:otherwise><xsl:value-of select="$P_VIDEO_BARE"/></xsl:otherwise>
-      </xsl:choose>
-    </xsl:variable>
+    <!-- Video: only a typed ID. The picked episode's own video is
+         not used, so a card links to its page unless the editor
+         asks for the pop-up. -->
+    <xsl:variable name="VIDEO" select="string($T_VIDEO)"/>
     <xsl:if test="string($TITLE) != ''">
       <li class="rbccm-video-poster-section__episode rbccm-video-poster-section__episode--etf-innovators">
         <a class="rbccm-video-poster-section__episode-link rbccm-video-poster-section__episode-link--etf-innovators">
@@ -143,15 +139,6 @@
           </xsl:attribute>
           <xsl:if test="string($VIDEO) != ''">
             <xsl:attribute name="data-video-src"><xsl:value-of select="concat('https://players.brightcove.net/', $account, '/', $player, '_default/index.html?videoId=', $VIDEO)"/></xsl:attribute>
-            <xsl:attribute name="data-video-modal"><xsl:value-of select="$modal"/></xsl:attribute>
-            <xsl:attribute name="data-video-label"><xsl:value-of select="$TITLE"/></xsl:attribute>
-          </xsl:if>
-          <!-- No video ID known: the script looks the episode up in
-               the insights feed by its address and plays it in the
-               pop-up when it finds one. Until then the card is a
-               plain link. -->
-          <xsl:if test="string($VIDEO) = '' and starts-with($LINK, '/en/insights/')">
-            <xsl:attribute name="data-video-lookup"><xsl:value-of select="concat('https://players.brightcove.net/', $account, '/', $player, '_default/index.html?videoId=')"/></xsl:attribute>
             <xsl:attribute name="data-video-modal"><xsl:value-of select="$modal"/></xsl:attribute>
             <xsl:attribute name="data-video-label"><xsl:value-of select="$TITLE"/></xsl:attribute>
           </xsl:if>
@@ -213,8 +200,6 @@
     <xsl:variable name="BADGE"><xsl:call-template name="datum"><xsl:with-param name="id" select="'BadgeText'"/></xsl:call-template></xsl:variable>
     <xsl:variable name="EP1_TITLE"><xsl:call-template name="datum"><xsl:with-param name="id" select="'Episode1Title'"/></xsl:call-template><xsl:call-template name="pickedTitle"><xsl:with-param name="n" select="'1'"/></xsl:call-template></xsl:variable>
     <xsl:variable name="EP2_TITLE"><xsl:call-template name="datum"><xsl:with-param name="id" select="'Episode2Title'"/></xsl:call-template><xsl:call-template name="pickedTitle"><xsl:with-param name="n" select="'2'"/></xsl:call-template></xsl:variable>
-    <xsl:variable name="EP1_VIDEO"><xsl:call-template name="datum"><xsl:with-param name="id" select="'Episode1VideoId'"/></xsl:call-template></xsl:variable>
-    <xsl:variable name="EP2_VIDEO"><xsl:call-template name="datum"><xsl:with-param name="id" select="'Episode2VideoId'"/></xsl:call-template></xsl:variable>
 
     <!-- Defaults -->
     <xsl:variable name="CSS_PATH">
@@ -333,12 +318,14 @@
             <span class="rbccm-video-poster__badge rbccm-video-poster__badge--etf-innovators"><xsl:value-of select="$BADGE"/></span>
           </xsl:if>
 
-          <!-- Play button only when there's a video to play. -->
+          <!-- Play button only when there's a video to play. The
+               script puts the player in the poster when it is
+               pressed (data-video-inline is the player address), so
+               nothing loads before then. -->
           <xsl:if test="$HAS_VIDEO">
-            <button type="button" class="rbccm-video-poster__play rbccm-video-poster__play--etf-innovators" data-toggle="modal" data-bs-toggle="modal" aria-haspopup="dialog">
-              <xsl:attribute name="data-target">#<xsl:value-of select="$MODAL_ID"/></xsl:attribute>
-              <xsl:attribute name="data-bs-target">#<xsl:value-of select="$MODAL_ID"/></xsl:attribute>
-              <xsl:attribute name="aria-controls"><xsl:value-of select="$MODAL_ID"/></xsl:attribute>
+            <button type="button" class="rbccm-video-poster__play rbccm-video-poster__play--etf-innovators">
+              <xsl:attribute name="data-video-inline"><xsl:value-of select="$BC_SRC"/></xsl:attribute>
+              <xsl:attribute name="data-video-title"><xsl:value-of select="$VIDEO_TITLE"/></xsl:attribute>
               <xsl:attribute name="aria-label"><xsl:value-of select="$PLAY_LABEL"/></xsl:attribute>
               <svg class="rbccm-video-poster__play-icon rbccm-video-poster__play-icon--etf-innovators" xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true" focusable="false"><path d="M36.6843 28.4791L22.9275 36.4216L22.9275 20.5366L36.6843 28.4791Z"/></svg>
             </button>
@@ -369,7 +356,8 @@
 
     <xsl:if test="$HAS_VIDEO">
       <!-- Site-standard modal (same shell as the two-up cards video
-           modal). width: 100% on the dialog - with width: auto the
+           modal). The poster no longer opens it (it plays in place);
+           it stays for episode cards with a typed video ID. width: 100% on the dialog - with width: auto the
            16:9 box has nothing to size against and the modal opens
            at zero width. The iframe src sits in data-src and is only
            set on open, so nothing buffers on page load. -->

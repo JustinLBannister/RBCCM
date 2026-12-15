@@ -291,6 +291,374 @@
   font-weight: 500;
 }
 
+/* ---------- Multi-select dropdowns (ETF Innovators) ----------
+   The panel is a rounded card: a list of values with tick boxes, then
+   a footer with "Clear" on the left and "Show results" on the right.
+   Ticks take effect on "Show results". */
+.rbccm-filtered-content__select-panel.rbccm-filtered-content__select-panel--multi {
+  align-items: flex-start;
+  background: #FFF;
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px rgba(0, 49, 104, 0.08), 0 16px 40px 0 rgba(5, 21, 42, 0.16);
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+  max-width: calc(100vw - 46px);
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  width: 300px;
+}
+.rbccm-filtered-content__select-panel.rbccm-filtered-content__select-panel--multi[hidden] {
+  display: none;
+}
+.rbccm-filtered-content__select-list {
+  align-items: flex-start;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  max-height: 296px;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select-option {
+  align-items: center;
+  align-self: stretch;
+  color: #003168;
+  flex: 0 0 auto;
+  font-family: Roboto, Arial, sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  gap: 12px;
+  line-height: 16px;
+  padding: 11px 18px;
+  width: auto;
+}
+.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select-option::before {
+  background: #FFF center / 11px 9px no-repeat;
+  border: 1px solid #000;
+  border-radius: 2px;
+  box-sizing: border-box;
+  content: "";
+  flex: 0 0 18px;
+  height: 18px;
+  width: 18px;
+}
+.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select-option[aria-selected="true"] {
+  color: #003168;
+  font-weight: 400;
+}
+.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select-option[aria-selected="true"]::before {
+  background-color: #003168;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 9' fill='none'%3E%3Cpath d='M1 4.5l3 3L10 1.2' stroke='%23fff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  border-color: #003168;
+}
+/* One value at a time (data-single-select): round marks. */
+.rbccm-filtered-content__select-wrapper--single .rbccm-filtered-content__select-option::before {
+  border-radius: 50%;
+}
+.rbccm-filtered-content__select-wrapper--single .rbccm-filtered-content__select-option[aria-selected="true"]::before {
+  background: #003168;
+  box-shadow: inset 0 0 0 3px #FFF;
+}
+.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select-option:focus-visible {
+  outline: 2px solid #0051A5;
+  outline-offset: -2px;
+}
+.rbccm-filtered-content__select-footer {
+  align-items: center;
+  align-self: stretch;
+  border-top: 1px solid rgba(0, 49, 104, 0.12);
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 13px 18px 12px 18px;
+}
+.rbccm-filtered-content__select-clear {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  color: #0051A5;
+  cursor: pointer;
+  font-family: Roboto, Arial, sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 16px;
+  padding: 10px 0;
+  text-align: center;
+}
+.rbccm-filtered-content__select-clear:hover {
+  color: #003168;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rbccm-filtered-content__select-apply {
+  -webkit-appearance: none;
+  appearance: none;
+  align-items: center;
+  background: #0051A5;
+  border: 0;
+  border-radius: 100px;
+  color: #FFF;
+  cursor: pointer;
+  display: flex;
+  font-family: Roboto, Arial, sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  gap: 8px;
+  line-height: 16px;
+  padding: 10px 18px;
+  transition: background-color 0.15s ease;
+  white-space: nowrap;
+}
+.rbccm-filtered-content__select-apply svg {
+  flex: 0 0 auto;
+  height: 10px;
+  width: 13px;
+}
+.rbccm-filtered-content__select-apply:hover {
+  background: #003168;
+}
+.rbccm-filtered-content__select-clear:focus-visible,
+.rbccm-filtered-content__select-apply:focus-visible {
+  outline: 2px solid #0051A5;
+  outline-offset: 2px;
+}
+/* A ticked row: darker, medium-weight name. The line height stays at
+   16px so the row does not change height when it is ticked. */
+.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select-option[aria-selected="true"] {
+  color: #14202E;
+  font-weight: 500;
+}
+
+/* Count at the right of each row: how many items carry that value. */
+.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select-option-count {
+  color: #6B7684;
+  display: block;
+  flex: 0 0 auto;
+  font-family: Roboto, Arial, sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+  margin-left: auto;
+  padding-left: 12px;
+}
+
+/* ---------- More values than fit: scroll cues ----------
+   At every width a long list scrolls inside the panel. Two cues say
+   so: a slim bar down the right edge (pale track, navy marker that
+   moves with the list) and the last rows fading out while there is
+   more below. Both go when the whole list fits; the fade goes at the
+   end of the list. The browser's own scrollbar is not shown. */
+.rbccm-filtered-content__select-panel--multi .rbccm-filtered-content__select-list {
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.rbccm-filtered-content__select-panel--multi .rbccm-filtered-content__select-list::-webkit-scrollbar {
+  display: none;
+}
+.rbccm-filtered-content__select-panel--more-below .rbccm-filtered-content__select-list {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), rgba(0, 0, 0, 0.15) 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), rgba(0, 0, 0, 0.15) 100%);
+}
+.rbccm-filtered-content__select-progress {
+  background: #E7EEF1;
+  border-radius: 2px;
+  display: block;
+  pointer-events: none;
+  position: absolute;
+  right: 7px;
+  width: 4px;
+}
+.rbccm-filtered-content__select-progress[hidden] {
+  display: none;
+}
+.rbccm-filtered-content__select-progress-thumb {
+  background: #003168;
+  border-radius: 2px;
+  display: block;
+  left: 0;
+  position: absolute;
+  top: 0;
+  width: 100%;
+}
+
+/* ---------- Multi-select on phones: a bottom sheet ----------
+   Under 768px the panel is fixed to the bottom of the screen, full
+   width, over a dimmed page: grab bar, the dropdown's name with Clear
+   beside it, the values with a hairline between them, then a full
+   width "Show results". The footer's own Clear is not used here. */
+.rbccm-filtered-content__select-head,
+.rbccm-filtered-content__select-backdrop {
+  display: none;
+}
+@media (max-width: 767px) {
+  html.rbccm-filtered-content-sheet-open {
+    overflow: hidden;
+  }
+  .rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select[aria-expanded="true"] ~ .rbccm-filtered-content__select-backdrop {
+    background: rgba(0, 0, 0, 0.5);
+    display: block;
+    inset: 0;
+    position: fixed;
+    z-index: 100001;
+  }
+  .rbccm-filtered-content__select-panel.rbccm-filtered-content__select-panel--multi {
+    align-items: stretch;
+    border-radius: 21px 21px 0 0;
+    bottom: 0;
+    box-shadow: 0 -8px 29px 0 rgba(0, 0, 0, 0.15);
+    left: 0;
+    margin: 0;
+    /* 449px tall at most (less on a very short screen); the head and
+       the footer keep their height and the list between them scrolls. */
+    max-height: min(449px, 90vh);
+    max-width: none;
+    position: fixed;
+    right: 0;
+    top: auto;
+    width: 100%;
+    z-index: 100002;
+  }
+  .rbccm-filtered-content__select-head {
+    align-items: center;
+    border-bottom: 1px solid #E7EEF1;
+    display: flex;
+    flex: 0 0 auto;
+    gap: 16px;
+    justify-content: space-between;
+    padding: 23px 19px 19px 19px;
+    position: relative;
+  }
+  .rbccm-filtered-content__select-handle {
+    background: #D8D8D8;
+    border-radius: 2px;
+    height: 4px;
+    left: 50%;
+    margin-left: -19px;
+    position: absolute;
+    top: 8px;
+    width: 38px;
+  }
+  .rbccm-filtered-content__select-title {
+    color: #082043;
+    font-family: Roboto, Arial, sans-serif;
+    font-size: 17px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 20px;
+  }
+  .rbccm-filtered-content__select-clear.rbccm-filtered-content__select-clear--head {
+    font-size: 13px;
+    line-height: 15px;
+    padding: 8px 12px;
+    margin: -8px -12px -8px 0;
+  }
+  .rbccm-filtered-content__select-clear.rbccm-filtered-content__select-clear--foot {
+    display: none;
+  }
+  .rbccm-filtered-content__select-list {
+    flex: 1 1 auto;
+    max-height: none;
+    min-height: 0;
+    padding: 12px 26px;
+  }
+  .rbccm-filtered-content__select-progress {
+    right: 10px;
+  }
+  .rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select-option {
+    border-bottom: 1px solid #E7EEF1;
+    gap: 13px;
+    min-height: 46px;
+    padding: 13px 0 14px 0;
+  }
+  /* No row tint on tap; keyboard focus keeps its outline. */
+  .rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select-option:hover,
+  .rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select-option:focus-visible {
+    background: #FFF;
+  }
+  .rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select-option::before {
+    border-radius: 4px;
+    flex-basis: 19px;
+    height: 19px;
+    width: 19px;
+  }
+  .rbccm-filtered-content__select-wrapper--single .rbccm-filtered-content__select-option::before {
+    border-radius: 50%;
+  }
+  .rbccm-filtered-content__select-footer {
+    border-top: 1px solid #E7EEF1;
+    flex: 0 0 auto;
+    justify-content: center;
+    padding: 13px 19px 21px 19px;
+    padding-bottom: calc(21px + env(safe-area-inset-bottom, 0px));
+  }
+  .rbccm-filtered-content__select-apply {
+    flex: 1 1 auto;
+    font-size: 14px;
+    font-weight: 400;
+    height: 48px;
+    justify-content: center;
+    line-height: 17px;
+  }
+}
+
+/* ---------- Multi-select: the filter pill ----------
+   White pill with a pale border, navy medium-weight name and a 12px
+   line chevron 14px in from the right (8px after the name). The
+   chevron's own triangle stays in the markup and is not drawn; the
+   line chevron is painted on the same element. */
+.rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select {
+  background: #FFF;
+  border: 1px solid #E1E6EE;
+  border-radius: 100px;
+  color: #00296B;
+  font-family: Roboto, Arial, sans-serif !important;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  height: auto;
+  line-height: normal;
+  padding: 9px 34px 9px 16px;
+}
+/* The pill is as wide as its name, not a share of the row. */
+.rbccm-filtered-content .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi,
+.rbccm-filtered-content .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi[data-filter],
+.rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi {
+  flex: 0 0 auto;
+  max-width: 100%;
+  width: auto;
+}
+.rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select-label {
+  line-height: 16px;
+  width: auto;
+}
+.rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select-chevron {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.5L6 8L9.5 4.5' stroke='%2300296B' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+  height: 12px;
+  right: 14px;
+  width: 12px;
+}
+.rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select-chevron path {
+  display: none;
+}
+
+/* The dropdown button takes the navy outline while its list is open or
+   it has values applied. */
+.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select[aria-expanded="true"],
+.rbccm-filtered-content__select-wrapper--multi.rbccm-filtered-content__select-wrapper--active .rbccm-filtered-content__select {
+  border-color: #003168;
+}
+
 /* Per-option counts (data-option-counts="true", deals preset). Built for
    parity with the transactions page filter, which also hides its counts
    (.ycnt / .tcnt). Remove this display: none to show them. */
@@ -2758,13 +3126,13 @@ a.rbccm-filtered-content__featured-link.rbccm-filtered-content__featured-link--d
   font-size: 36px;
   font-weight: 500;
   line-height: 120%;
-  margin-bottom: 32px;         /* heading -> filter bar */
+  margin-bottom: 20px;         /* heading -> filter bar (40px from 992) */
 }
 @media (min-width: 992px) {
   .rbccm-filtered-content--etf-innovators .rbccm-filtered-content__heading {
     font-size: 42px;
     line-height: 125%;
-    margin-bottom: 36px;
+    margin-bottom: 40px;
   }
 }
 
@@ -2781,7 +3149,7 @@ a.rbccm-filtered-content__featured-link.rbccm-filtered-content__featured-link--d
   flex-direction: column;
   justify-content: center;
   min-height: 62px;
-  padding: 12px 0;
+  padding: 14px 0;
 }
 /* Pill dropdowns: 38px high, fully rounded, sized to their column
    (Company wider than Year). Phones: the two share a row under the
@@ -2790,7 +3158,7 @@ a.rbccm-filtered-content__featured-link.rbccm-filtered-content__featured-link--d
   align-items: center;
   flex-direction: row;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
 }
 .rbccm-filtered-content--etf-innovators .rbccm-filtered-content__group {
   align-items: center;
@@ -2855,7 +3223,7 @@ a.rbccm-filtered-content__featured-link.rbccm-filtered-content__featured-link--d
   }
   .rbccm-filtered-content--etf-innovators .rbccm-filtered-content__group-label {
     flex: 0 0 auto;
-    margin-right: 2px;
+    margin-right: 0;
   }
   .rbccm-filtered-content--etf-innovators .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper {
     flex: 0 0 auto;
@@ -2869,15 +3237,398 @@ a.rbccm-filtered-content__featured-link.rbccm-filtered-content__featured-link--d
   }
 }
 
+/* ---------- Result count and sort (right of the filter row) ----------
+   "Filter by:" and the result count share one muted style. The sort
+   choice has the pill's text and chevron but no border or fill.
+   Phones: count and sort take their own row, count left, sort right.
+   From 768: both sit at the right end of the row and "Clear filters"
+   follows the pills. */
+.rbccm-filtered-content--etf-innovators .rbccm-filtered-content__group-label,
+.rbccm-filtered-content--etf-innovators .rbccm-filtered-content__result-count {
+  color: #6B7684;
+  font-family: Roboto, Arial, sans-serif !important;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: normal;
+  margin: 0;
+}
+.rbccm-filtered-content__tools {
+  align-items: center;
+  display: flex;
+  flex: 1 1 100%;
+  gap: 10px;
+  justify-content: space-between;
+}
+/* The sort choice: a pill with a 1px grey outline drawn inside it,
+   reading "Sort" (grey) then the chosen order (navy) then a 10px
+   chevron: 10px top and bottom, 18px at the sides, 10px between the
+   parts. Its panel is the filter panel, narrower and hung from the
+   right; it has no footer and no counts. */
+.rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi.rbccm-filtered-content__sort .rbccm-filtered-content__select,
+.rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi.rbccm-filtered-content__sort .rbccm-filtered-content__select[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.01);
+  border: 0;
+  border-radius: 100px;
+  box-shadow: inset 0 0 0 1px #D8D8D8;
+  color: #003168;
+  font-size: 14px;
+  font-weight: 400;
+  gap: 10px;
+  letter-spacing: 0;
+  line-height: 16.5px;
+  padding: 10px 38px 10px 18px;
+}
+.rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi.rbccm-filtered-content__sort .rbccm-filtered-content__select-label {
+  font-weight: 400;
+  line-height: 16.5px;
+}
+.rbccm-filtered-content__sort-prefix {
+  color: #898989;
+  flex: 0 0 auto;
+}
+.rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi.rbccm-filtered-content__sort .rbccm-filtered-content__select-chevron {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none'%3E%3Cpath d='M0.998535 0.999023L4.99299 4.99348L8.98744 0.999023' stroke='%23003168' stroke-width='1.39806'/%3E%3C/svg%3E") center / 10px 6px no-repeat;
+  height: 6px;
+  right: 18px;
+  width: 10px;
+}
+.rbccm-filtered-content__select-panel.rbccm-filtered-content__select-panel--sort {
+  left: auto;
+  min-width: 0;
+  right: 0;
+  width: 220px;
+}
+@media (max-width: 767px) {
+  .rbccm-filtered-content__select-panel.rbccm-filtered-content__select-panel--sort {
+    left: 0;
+    padding-bottom: calc(13px + env(safe-area-inset-bottom, 0px));
+    right: 0;
+    width: 100%;
+  }
+}
+@media (min-width: 768px) {
+  .rbccm-filtered-content__tools {
+    flex: 0 0 auto;
+    justify-content: flex-end;
+    margin-left: auto;
+  }
+  .rbccm-filtered-content--etf-innovators .rbccm-filtered-content__filter-row .rbccm-filtered-content__tools ~ .rbccm-filtered-content__reset,
+  .rbccm-filtered-content--etf-innovators .rbccm-filtered-content__filter-row:has(.rbccm-filtered-content__tools) .rbccm-filtered-content__reset {
+    margin-left: 0;
+  }
+}
+
+/* ---------- Phones: "Filters" button, sort pill, one filter sheet ----------
+   Under 768px the row is two equal pills: "Filters" (with its icon,
+   and "(2)" plus a blue outline while filters are applied) and the
+   sort choice. "Filters" raises one bottom sheet with every list
+   under its name. The row's own pills, "Filter by:", the result count
+   and "Clear filters" stay in the markup and are not shown here; the
+   chips under the row are solid navy and end in a "Clear" link. */
+.rbccm-filtered-content__filters-toggle,
+.rbccm-filtered-content__sheet-backdrop,
+.rbccm-filtered-content__select-progress.rbccm-filtered-content__sheet-progress,
+.rbccm-filtered-content__sheet-head,
+.rbccm-filtered-content__sheet-footer,
+.rbccm-filtered-content__select-section-count {
+  display: none;
+}
+@media (max-width: 767px) {
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet {
+    flex-wrap: nowrap;
+  }
+  .rbccm-filtered-content__filters-toggle {
+    align-items: center;
+    background: #FFF;
+    border: 1px solid #E1E6EE;
+    border-radius: 100px;
+    box-sizing: border-box;
+    color: #14202E;
+    cursor: pointer;
+    display: flex;
+    flex: 1 1 0;
+    font-family: Roboto, Arial, sans-serif !important;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 500;
+    gap: 8px;
+    height: 44px;
+    justify-content: center;
+    letter-spacing: 0;
+    line-height: 16px;
+    margin: 0;
+    min-width: 0;
+    padding: 0;
+  }
+  .rbccm-filtered-content__filters-toggle--active,
+  .rbccm-filtered-content__filters-toggle[aria-expanded="true"] {
+    border-color: #0051A5;
+    box-shadow: inset 0 0 0 1px #0051A5;
+    color: #0051A5;
+  }
+  .rbccm-filtered-content__filters-toggle:focus-visible {
+    outline: 3px solid #006AC3;
+    outline-offset: 2px;
+  }
+  .rbccm-filtered-content__filters-toggle-icon {
+    flex: 0 0 auto;
+  }
+  /* The sort choice: a bordered pill the same size as "Filters". */
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__tools {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi.rbccm-filtered-content__sort {
+    flex: 1 1 auto;
+  }
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi.rbccm-filtered-content__sort .rbccm-filtered-content__select,
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi.rbccm-filtered-content__sort .rbccm-filtered-content__select[aria-expanded="true"] {
+    height: 44px;
+    justify-content: center;
+    padding: 0 30px 0 12px;
+    text-align: center;
+    width: 100%;
+  }
+  /* Half-width pill: the grey "Sort" is not shown, so the chosen
+     order fits down to 320px; the chevron moves in to match. */
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi.rbccm-filtered-content__sort .rbccm-filtered-content__sort-prefix {
+    display: none;
+  }
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi.rbccm-filtered-content__sort .rbccm-filtered-content__select-chevron {
+    right: 12px;
+  }
+  /* Kept for screen readers, which hear the count change. */
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__result-count {
+    border: 0;
+    clip: rect(0 0 0 0);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__reset,
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__group-label {
+    display: none;
+  }
+
+  /* The sheet: the filter group, shown only while "Filters" is open. */
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__group {
+    display: none;
+  }
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet.rbccm-filtered-content__filter-row--sheet-open .rbccm-filtered-content__sheet-backdrop {
+    background: rgba(0, 0, 0, 0.5);
+    display: block;
+    inset: 0;
+    position: fixed;
+    z-index: 100001;
+  }
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet.rbccm-filtered-content__filter-row--sheet-open .rbccm-filtered-content__group {
+    align-items: stretch;
+    background: #FFF;
+    border-radius: 21px 21px 0 0;
+    bottom: 0;
+    box-shadow: 0 -8px 29px 0 rgba(0, 0, 0, 0.15);
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0;
+    left: 0;
+    max-height: 85vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    position: fixed;
+    right: 0;
+    z-index: 100002;
+  }
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__group .rbccm-filtered-content__sheet-head {
+    background: #FFF;
+    display: flex;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__group .rbccm-filtered-content__sheet-footer {
+    background: #FFF;
+    bottom: 0;
+    display: flex;
+    margin-top: 12px;
+    position: sticky;
+    z-index: 2;
+  }
+  /* The sheet's scroll bar, pinned to the screen beside the lists. */
+  .rbccm-filtered-content__select-progress.rbccm-filtered-content__sheet-progress {
+    display: block;
+    position: fixed;
+    right: 8px;
+    z-index: 100003;
+  }
+  .rbccm-filtered-content__select-progress.rbccm-filtered-content__sheet-progress[hidden] {
+    display: none;
+  }
+  /* Each dropdown inside the sheet is a section that opens and closes
+     on its own: a row with its name, a badge counting its ticks and a
+     chevron, then (when open) its list. A hairline separates the
+     sections. Its own panel chrome is not shown. */
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi {
+    flex: 0 0 auto;
+    max-width: none;
+    padding: 0 26px;
+    width: 100%;
+  }
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi + .rbccm-filtered-content__select-wrapper--multi {
+    border-top: 1px solid #E7EEF1;
+  }
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select,
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select[aria-expanded="true"] {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    color: #00296B;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 500;
+    gap: 10px;
+    height: auto;
+    justify-content: space-between;
+    letter-spacing: 0;
+    line-height: 18px;
+    padding: 16px 28px 16px 0;
+    width: 100%;
+  }
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select::before {
+    content: attr(data-fc-title);
+  }
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select:focus-visible {
+    outline: 3px solid #006AC3;
+    outline-offset: -3px;
+  }
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select-chevron {
+    right: 26px;
+    top: 25px;
+  }
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi.rbccm-filtered-content__select-wrapper--section-open .rbccm-filtered-content__select-chevron {
+    transform: translateY(-50%) rotate(180deg);
+  }
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select-section-count {
+    background: #0F1F44;
+    border-radius: 100px;
+    color: #FFF;
+    display: block;
+    flex: 0 0 auto;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 20px;
+    min-width: 28px;
+    padding: 0 8px;
+    text-align: center;
+  }
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select-section-count[hidden],
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select-label,
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select-backdrop,
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select-panel .rbccm-filtered-content__select-head,
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select-panel .rbccm-filtered-content__select-footer,
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select-progress,
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select-panel,
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select-panel[hidden] {
+    display: none;
+  }
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi.rbccm-filtered-content__select-wrapper--section-open .rbccm-filtered-content__select-panel,
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi.rbccm-filtered-content__select-wrapper--section-open .rbccm-filtered-content__select-panel[hidden] {
+    border-radius: 0;
+    box-shadow: none;
+    display: flex;
+    margin: 0;
+    max-height: none;
+    padding-bottom: 8px;
+    position: static;
+    width: 100%;
+    z-index: auto;
+  }
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select-list {
+    -webkit-mask-image: none;
+    mask-image: none;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+  }
+  .rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__group .rbccm-filtered-content__select-wrapper.rbccm-filtered-content__select-wrapper--multi .rbccm-filtered-content__select-option {
+    border-bottom: 0;
+    min-height: 40px;
+    padding: 10px 0;
+  }
+}
+
+/* ---------- Chips (every width) ----------
+   Solid navy pills showing the value only (the "Company:" prefix stays
+   for screen readers), each with its X, then a "Clear" link that
+   clears every filter. The row's own "Clear filters" button is not
+   shown beside these. */
+.rbccm-filtered-content__filter-row--sheet ~ .rbccm-filtered-content__chip-row {
+  gap: 8px;
+  margin-top: 12px;
+}
+.rbccm-filtered-content__filter-row--sheet ~ .rbccm-filtered-content__chip-row .rbccm-filtered-content__chip,
+.rbccm-filtered-content__filter-row--sheet ~ .rbccm-filtered-content__chip-row .rbccm-filtered-content__chip:hover {
+  background: #0F1F44;
+  border-color: #0F1F44;
+  border-radius: 100px;
+  color: #FFF;
+  font-family: Roboto, Arial, sans-serif !important;
+  font-size: 12px;
+  font-weight: 500;
+  gap: 2px;
+  padding: 2px 4px 2px 10px;
+}
+.rbccm-filtered-content__filter-row--sheet ~ .rbccm-filtered-content__chip-row .rbccm-filtered-content__chip-dim {
+  border: 0;
+  clip: rect(0 0 0 0);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+.rbccm-filtered-content__filter-row--sheet ~ .rbccm-filtered-content__chip-row .rbccm-filtered-content__chip-remove:focus-visible {
+  outline: 2px solid #FFF;
+  outline-offset: -3px;
+}
+.rbccm-filtered-content__chips-clear {
+  background: transparent;
+  border: 0;
+  color: #0051A5;
+  cursor: pointer;
+  display: inline-block;
+  font-family: Roboto, Arial, sans-serif !important;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+  padding: 6px 4px;
+}
+.rbccm-filtered-content__chips-clear:focus-visible {
+  outline: 3px solid #006AC3;
+  outline-offset: 2px;
+}
+.rbccm-filtered-content .rbccm-filtered-content__filter-row--sheet .rbccm-filtered-content__reset {
+  display: none;
+}
+
 /* ---------- Grid ---------- */
 .rbccm-filtered-content--etf-innovators .rbccm-filtered-content__list {
-  gap: 40px 30px;
+  gap: 20px 24px;            /* row, column - phones; 32px rows from 768 */
   grid-template-columns: 1fr;
   margin-bottom: 0;
 }
 @media (min-width: 768px) {
   .rbccm-filtered-content--etf-innovators .rbccm-filtered-content__list {
-    gap: 40.401px 29.382px;    /* row, column - tablet 2 up and desktop 3 up */
+    gap: 32px 24px;
     grid-template-columns: repeat(2, 1fr);
   }
 }
@@ -2963,11 +3714,13 @@ a.rbccm-filtered-content__featured-link.rbccm-filtered-content__featured-link--d
   width: 16px;
 }
 .rbccm-filtered-content__card-body.rbccm-filtered-content__card-body--etf-innovators {
+  align-items: flex-start;
+  align-self: stretch;
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   flex-direction: column;
-  gap: 8px;
-  padding-top: 14px;
+  gap: 6px;
+  padding: 14px 0 12px 0;
   transition: opacity 0.2s ease;
   width: 100%;
 }
@@ -3007,6 +3760,13 @@ a.rbccm-filtered-content__featured-link.rbccm-filtered-content__featured-link--d
   font: inherit;
   text-decoration: none;
 }
+/* Names hidden, date kept (settings.byline "hide" in the episodes
+   file). The names are still in the page: remove this rule, or set
+   byline to "show", to bring them back. */
+.rbccm-filtered-content__card-metadata--byline-hidden .rbccm-filtered-content__card-byline,
+.rbccm-filtered-content__card-metadata--byline-hidden .rbccm-filtered-content__card-metadata-sep {
+  display: none;
+}
 .rbccm-filtered-content__card-metadata.rbccm-filtered-content__card-metadata--etf-innovators {
   color: #494949;
   font-family: Roboto, Arial, sans-serif;
@@ -3014,8 +3774,9 @@ a.rbccm-filtered-content__featured-link.rbccm-filtered-content__featured-link--d
   font-style: normal;
   font-weight: 400;
   line-height: 16px;
-  margin: auto 0 0;            /* sits at the bottom so footers line up */
-  padding-top: 6px;
+  /* Directly under the title, 6px below it. */
+  margin: 0;
+  padding-top: 0;
 }
 
 /* Footer: Watch link on the left, share on the right. It does not
@@ -3028,9 +3789,10 @@ a.rbccm-filtered-content__featured-link.rbccm-filtered-content__featured-link--d
   flex: 0 0 auto;
   gap: 12px;
   justify-content: space-between;
-  margin-top: 12px;
-  min-height: 48px;
-  padding-top: 12px;
+  /* Any height left in a shorter card goes above the footer's line,
+     so the lines and footers match across a row. */
+  margin-top: auto;
+  padding-top: 14px;           /* keeps the share button off the line */
 }
 .rbccm-filtered-content__card-action.rbccm-filtered-content__card-action--etf-innovators,
 .rbccm-filtered-content__card-action.rbccm-filtered-content__card-action--etf-innovators:hover,
@@ -3060,6 +3822,45 @@ a.rbccm-filtered-content__featured-link.rbccm-filtered-content__featured-link--d
   font-weight: 500;
   line-height: 18px;
 }
+/* Footer items: icon + length, a thin divider between them. With a
+   length showing, the word before it ("Watch") is kept for screen
+   readers only. */
+.rbccm-filtered-content__card-action.rbccm-filtered-content__card-action--etf-innovators {
+  align-items: center;
+  display: flex;
+  min-width: 0;
+}
+.rbccm-filtered-content__card-action-item.rbccm-filtered-content__card-action-item--etf-innovators {
+  align-items: center;
+  display: inline-flex;
+  gap: 6px;
+  white-space: nowrap;
+}
+.rbccm-filtered-content__card-action-icon.rbccm-filtered-content__card-action-icon--etf-innovators {
+  display: block;
+  flex: 0 0 auto;
+  height: 16px;
+  width: 16px;
+}
+.rbccm-filtered-content__card-action-item--timed .rbccm-filtered-content__card-action-word.rbccm-filtered-content__card-action-word--etf-innovators {
+  border: 0;
+  clip: rect(0 0 0 0);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+.rbccm-filtered-content__card-action-divider.rbccm-filtered-content__card-action-divider--etf-innovators {
+  background: #D1D6E0;
+  flex: 0 0 auto;
+  height: 14px;
+  margin: 0 12px;
+  width: 1px;
+}
+
 .rbccm-filtered-content__card-share.rbccm-filtered-content__card-share--etf-innovators {
   -webkit-appearance: none;
   appearance: none;

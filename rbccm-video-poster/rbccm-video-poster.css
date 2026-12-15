@@ -100,11 +100,13 @@
   transform: translate(-50%, -50%) scale(1.04) !important;
 }
 /* Keyboard focus: yellow ring with navy either side of it, so it reads
-   on a light or a dark part of the poster. */
+   on a light or a dark part of the poster. Ring width and offset match
+   the values set on the server; the navy sits in the 4px gap and 3px
+   beyond the ring. */
 .rbccm-video-poster .rbccm-video-poster__play:focus-visible {
-  box-shadow: 0 0 0 3px #05152A, 0 0 0 9px #05152A;
-  outline: 3px solid #FFC72C;
-  outline-offset: 3px;
+  box-shadow: 0 0 0 4px #05152A, 0 0 0 12px #05152A;
+  outline: 5px solid #FFC72C;
+  outline-offset: 4px;
 }
 .rbccm-video-poster__play-icon {
   width: 56px;
@@ -271,6 +273,23 @@
   content: "";
   inset: -1500px;
   position: absolute;
+}
+/* Playing in the poster: the player covers the picture and takes over
+   the box. The play button and the corner pill are removed so they
+   cannot sit over the player or be reached behind it. */
+.rbccm-video-poster__inline {
+  background: #000;
+  border: 0;
+  border-radius: inherit;
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  width: 100%;
+  z-index: 3;
+}
+.rbccm-video-poster.rbccm-video-poster--playing .rbccm-video-poster__play,
+.rbccm-video-poster.rbccm-video-poster--playing .rbccm-video-poster__badge {
+  display: none !important;
 }
 /* Keyboard focus is drawn round the whole poster as well, since the
    whole poster is the control. */

@@ -343,6 +343,37 @@
     function isMobileViewport() {
       return !!(mobilePageSize > 0 && window.matchMedia && window.matchMedia('(max-width: 767px)').matches);
     }
+    /* Multi-select dropdowns: a visitor can tick several values in one
+       dropdown (Company: A or B) and the list keeps items matching any
+       of them; different dropdowns still combine (Company AND Year).
+       On for the ETF Innovators preset; data-multi-select="true" /
+       "false" on the root turns it on or off for any preset. A
+       dropdown's value is then its ticked values joined by commas,
+       which is also how it is written to the URL (?company=a,b).
+       The list has tick boxes with "Clear" and "Show results" under
+       them: ticks only take effect on "Show results", and closing
+       the list any other way drops ticks that were not applied. */
+    var multiAttr = filterRoot.getAttribute('data-multi-select');
+    var isMultiSelect = multiAttr === 'true' ||
+      (multiAttr !== 'false' && !!(filterRoot.closest && filterRoot.closest('.rbccm-filtered-content--etf-innovators')));
+    /* Dropdowns that take one value at a time inside the multi-select
+       look (round marks, not tick boxes): data-single-select="year"
+       on the root, several names separated by spaces or commas. */
+    var singleDims = tokenize(filterRoot.getAttribute('data-single-select') || '');
+    /* How ticks in different dropdowns combine. "any" (the multi-select
+       default): an item shows when it matches any ticked value in any
+       dropdown, so Company "Vanguard" + Year "2023" lists Vanguard's
+       episodes and every 2023 episode. "all": it must match a ticked
+       value in every dropdown that has ticks (set
+       data-filter-match="all" on the root). Search text and range
+       filters always narrow the result. */
+    var matchAttr = filterRoot.getAttribute('data-filter-match');
+    var matchAny = matchAttr === 'any' || (isMultiSelect && matchAttr !== 'all');
+    function selectedList(val) {
+      if (!val) return [];
+      if (!isMultiSelect) return [val];
+      return String(val).split(',').map(function (v) { return v.trim(); }).filter(Boolean);
+    }
     var allItems       = container.querySelectorAll(itemSelector);
     var emptyState     = ensureEmptyState(container, isDark);
     var paginationHost = ensurePaginationHost(container);
@@ -768,7 +799,10 @@
          filter root, set for the deals preset). Rendered in a span that
          CSS hides with display: none, like the transactions page's
          hidden .ycnt / .tcnt counts. */
-      var countsOn = filterRoot.getAttribute('data-option-counts') === 'true';
+      /* Multi-select dropdowns show the count at the right of each row
+         unless data-option-counts="false". */
+      var countsAttr = filterRoot.getAttribute('data-option-counts');
+      var countsOn = countsAttr === 'true' || (isMultiSelect && countsAttr !== 'false');
       function countFor(value) {
         var n = 0;
         for (var ci = 0; ci < allItems.length; ci++) {
@@ -814,23 +848,94 @@
       if (!baseAria) baseAria = 'Filter by ' + defaultLabel;
       button.setAttribute('data-fc-label', baseAria);
 
-      /* Build popup panel. */
-      var panel = document.createElement('ul');
+      /* Build popup panel. `panel` is what opens and closes; `list`
+         holds the options. They are the same element unless
+         multi-select is on, where the panel is a box holding the
+         list and a footer with "Clear" and "Show results". */
+      var panel = document.createElement(isMultiSelect ? 'div' : 'ul');
       panel.className = 'rbccm-filtered-content__select-panel';
-      panel.setAttribute('role', 'listbox');
-      panel.setAttribute('aria-label', defaultLabel);
       panel.setAttribute('hidden', 'hidden');
+      var list = panel;
+      var clearBtn = null;
+      var headClearBtn = null;
+      var applyBtn = null;
+      var backdrop = null;
+      var progress = null;
+      var progressThumb = null;
+      var oneAtATime = isMultiSelect && singleDims.indexOf(dim) !== -1;
+      if (isMultiSelect) {
+        panel.className += ' rbccm-filtered-content__select-panel--multi';
+        panel.setAttribute('role', 'group');
+        panel.setAttribute('aria-label', baseAria);
+        wrap.classList.add('rbccm-filtered-content__select-wrapper--multi');
+        if (oneAtATime) wrap.classList.add('rbccm-filtered-content__select-wrapper--single');
+        /* Phones: the panel is a sheet that rises from the bottom of
+           the screen over a dimmed page. The head (grab bar, the
+           dropdown's name, Clear) shows only there; from 768px the
+           panel drops under its button and Clear sits in the footer. */
+        var oldBackdrop = wrap.querySelector('.rbccm-filtered-content__select-backdrop');
+        if (oldBackdrop) oldBackdrop.parentNode.removeChild(oldBackdrop);
+        backdrop = document.createElement('div');
+        backdrop.className = 'rbccm-filtered-content__select-backdrop';
+        wrap.appendChild(backdrop);
+        var head = document.createElement('div');
+        head.className = 'rbccm-filtered-content__select-head';
+        head.innerHTML = '<span class="rbccm-filtered-content__select-handle" aria-hidden="true"></span>' +
+          '<span class="rbccm-filtered-content__select-title"></span>';
+        head.querySelector('.rbccm-filtered-content__select-title').textContent = defaultLabel;
+        headClearBtn = document.createElement('button');
+        headClearBtn.type = 'button';
+        headClearBtn.className = 'rbccm-filtered-content__select-clear rbccm-filtered-content__select-clear--head';
+        headClearBtn.textContent = 'Clear';
+        headClearBtn.setAttribute('aria-label', 'Clear ' + defaultLabel + ' filter');
+        head.appendChild(headClearBtn);
+        panel.appendChild(head);
+        list = document.createElement('ul');
+        list.className = 'rbccm-filtered-content__select-list';
+        if (!oneAtATime) list.setAttribute('aria-multiselectable', 'true');
+        panel.appendChild(list);
+        var footer = document.createElement('div');
+        footer.className = 'rbccm-filtered-content__select-footer';
+        clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'rbccm-filtered-content__select-clear rbccm-filtered-content__select-clear--foot';
+        clearBtn.textContent = 'Clear';
+        clearBtn.setAttribute('aria-label', 'Clear ' + defaultLabel + ' filter');
+        applyBtn = document.createElement('button');
+        applyBtn.type = 'button';
+        applyBtn.className = 'rbccm-filtered-content__select-apply';
+        applyBtn.innerHTML = '<span>Show results</span>' +
+          '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true" focusable="false">' +
+          '<path d="M0.75 6H15.25M15.25 6L10.25 1M15.25 6L10.25 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        footer.appendChild(clearBtn);
+        footer.appendChild(applyBtn);
+        panel.appendChild(footer);
+        /* When the values do not all fit, the list scrolls inside the
+           panel and a slim bar down its right edge shows how far
+           through it is. Decorative, so hidden from screen readers. */
+        progress = document.createElement('span');
+        progress.className = 'rbccm-filtered-content__select-progress';
+        progress.setAttribute('aria-hidden', 'true');
+        progress.hidden = true;
+        progressThumb = document.createElement('span');
+        progressThumb.className = 'rbccm-filtered-content__select-progress-thumb';
+        progress.appendChild(progressThumb);
+        panel.appendChild(progress);
+      }
+      list.setAttribute('role', 'listbox');
+      list.setAttribute('aria-label', defaultLabel);
 
-      /* First option clears the filter. */
-      panel.appendChild(makeOption('', defaultLabel));
+      /* First option clears the filter (multi-select has "Clear" in
+         its footer instead). */
+      if (!isMultiSelect) list.appendChild(makeOption('', defaultLabel));
       for (var v = 0; v < values.length; v++) {
-        panel.appendChild(makeOption(values[v], formatValue(values[v], dim), countsOn ? countFor(values[v]) : null));
+        list.appendChild(makeOption(values[v], formatValue(values[v], dim), countsOn ? countFor(values[v]) : null));
       }
       wrap.appendChild(panel);
 
-      var options = panel.querySelectorAll('.rbccm-filtered-content__select-option');
+      var options = list.querySelectorAll('.rbccm-filtered-content__select-option');
       var currentValue = '';
-      options[0].setAttribute('aria-selected', 'true');
+      if (!isMultiSelect) options[0].setAttribute('aria-selected', 'true');
 
       function makeOption(value, text, count) {
         var li = document.createElement('li');
@@ -846,6 +951,7 @@
           countEl.className = 'rbccm-filtered-content__select-option-count';
           countEl.textContent = String(count);
           li.appendChild(countEl);
+          if (isMultiSelect) li.setAttribute('aria-label', text + ', ' + count + (count === 1 ? ' result' : ' results'));
         }
         return li;
       }
@@ -857,7 +963,57 @@
         return null;
       }
 
+      /* Multi-select. currentValues are the applied values, in option
+         order; pending are the ticks showing in the open list, which
+         become the applied values on "Show results". */
+      var currentValues = [];
+      var pending = [];
+      function showTicks() {
+        for (var i = 0; i < options.length; i++) {
+          options[i].setAttribute('aria-selected', pending.indexOf(options[i].getAttribute('data-value')) !== -1 ? 'true' : 'false');
+        }
+      }
+      function setValues(value) {
+        var want = String(value || '').toLowerCase().split(',').map(function (v) { return v.trim(); }).filter(Boolean);
+        var labels = [];
+        currentValues = [];
+        for (var i = 0; i < options.length; i++) {
+          var optValue = options[i].getAttribute('data-value');
+          if (want.indexOf(String(optValue).toLowerCase()) === -1) continue;
+          currentValues.push(optValue);
+          labels.push(options[i].getAttribute('data-label') || options[i].textContent);
+        }
+        pending = currentValues.slice();
+        showTicks();
+        currentValue = currentValues.join(',');
+        /* One applied: its name. Several: "Company (2)". */
+        labelEl.textContent = labels.length === 1 ? labels[0]
+          : labels.length ? defaultLabel + ' (' + labels.length + ')' : defaultLabel;
+        button.setAttribute('aria-label', labels.length ? baseAria + ': ' + labels.join(', ') : baseAria);
+        if (labels.length) wrap.classList.add('rbccm-filtered-content__select-wrapper--active');
+        else wrap.classList.remove('rbccm-filtered-content__select-wrapper--active');
+      }
+      /* Apply the given values and re-run the list. Years not loaded
+         yet (lazy-loaded archives) are fetched first. */
+      function commit(value) {
+        setValues(value);
+        close();
+        button.focus();
+        runList();
+      }
+      function runList() {
+        var missing = [];
+        if (dim === 'year' && yearFeedTemplate) {
+          for (var my = 0; my < currentValues.length; my++) {
+            if (!isYearLoaded(currentValues[my])) missing.push(fetchYearArchive(currentValues[my]));
+          }
+        }
+        if (missing.length) Promise.all(missing).then(function () { apply(true); });
+        else apply(true);
+      }
+
       function setValue(value) {
+        if (isMultiSelect) { setValues(value); return; }
         currentValue = value;
         for (var i = 0; i < options.length; i++) {
           options[i].setAttribute('aria-selected', options[i].getAttribute('data-value') === value ? 'true' : 'false');
@@ -875,17 +1031,95 @@
         return button.getAttribute('aria-expanded') === 'true';
       }
 
+      /* Size and place the scroll bar beside the list (see above). */
+      function syncProgress() {
+        if (!progress) return;
+        var over = list.scrollHeight - list.clientHeight;
+        /* The last rows fade while there is more below them. */
+        panel.classList.toggle('rbccm-filtered-content__select-panel--more-below', over - list.scrollTop > 4);
+        if (over <= 1) { progress.hidden = true; return; }
+        progress.hidden = false;
+        var inset = 8;
+        var track = Math.max(0, list.clientHeight - inset * 2);
+        var thumb = Math.max(24, Math.round(track * list.clientHeight / list.scrollHeight));
+        progress.style.top = (list.offsetTop + inset) + 'px';
+        progress.style.height = track + 'px';
+        progressThumb.style.height = thumb + 'px';
+        progressThumb.style.transform = 'translateY(' + Math.round((track - thumb) * list.scrollTop / over) + 'px)';
+      }
+      if (progress) {
+        list.addEventListener('scroll', syncProgress);
+        window.addEventListener('resize', function () { if (isOpen()) syncProgress(); });
+      }
+
       function open() {
+        /* Phones with the one "Filters" sheet: the lists sit open in
+           the sheet, so the dropdown itself does not open. */
+        if (sheetMode()) return;
         closeAllExcept(panel);
         panel.removeAttribute('hidden');
         button.setAttribute('aria-expanded', 'true');
+        /* Phones: the page behind the sheet does not scroll. */
+        if (isMultiSelect) document.documentElement.classList.add('rbccm-filtered-content-sheet-open');
         var focused = panel.querySelector('.rbccm-filtered-content__select-option[aria-selected="true"]') || options[0];
         if (focused) focused.focus();
+        syncProgress();
       }
 
       function close() {
+        var wasOpen = button.getAttribute('aria-expanded') === 'true';
         panel.setAttribute('hidden', 'hidden');
         button.setAttribute('aria-expanded', 'false');
+        if (isMultiSelect && wasOpen) document.documentElement.classList.remove('rbccm-filtered-content-sheet-open');
+        if (isMultiSelect && pending.join(',') !== currentValues.join(',')) {
+          if (wasOpen && !discarding) {
+            /* Closing with ticks changed (a click elsewhere, another
+               dropdown opened, focus moved on) applies them, the same
+               as "Show results". */
+            setValues(pending.join(','));
+            runList();
+          } else {
+            pending = currentValues.slice();
+            showTicks();
+          }
+        }
+      }
+      /* Escape is the one way out that drops ticks not yet applied. */
+      var discarding = false;
+      function discard() {
+        discarding = true;
+        close();
+        discarding = false;
+      }
+
+      if (isMultiSelect) {
+        applyBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          /* Keep option order whatever order they were ticked in. */
+          commit(pending.join(','));
+        });
+        clearBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          commit('');
+        });
+        headClearBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          commit('');
+        });
+        /* A tap on the dimmed page closes the sheet without applying. */
+        backdrop.addEventListener('click', function (e) {
+          e.stopPropagation();
+          close();
+          button.focus();
+        });
+        panel.addEventListener('click', function (e) { e.stopPropagation(); });
+        /* Tab moves from the options to Clear and Show results; once
+           focus leaves the dropdown altogether, it closes. */
+        wrap.addEventListener('focusout', function (e) {
+          if (!isOpen()) return;
+          var to = e.relatedTarget;
+          if (to && !wrap.contains(to)) close();
+        });
       }
 
       /* ---------- Button events ---------- */
@@ -900,7 +1134,7 @@
           open();
         } else if (e.key === 'Escape' && isOpen()) {
           e.preventDefault();
-          close();
+          discard();
         }
       });
 
@@ -910,6 +1144,22 @@
           opt.addEventListener('click', function (e) {
             e.stopPropagation();
             var value = opt.getAttribute('data-value');
+            if (isMultiSelect) {
+              /* Tick or untick; nothing changes in the results until
+                 "Show results". */
+              var at = pending.indexOf(value);
+              if (oneAtATime) pending = at === -1 ? [value] : [];
+              else if (at === -1) pending.push(value);
+              else pending.splice(at, 1);
+              var ordered = [];
+              for (var po = 0; po < options.length; po++) {
+                if (pending.indexOf(options[po].getAttribute('data-value')) !== -1) ordered.push(options[po].getAttribute('data-value'));
+              }
+              pending = ordered;
+              showTicks();
+              opt.focus();
+              return;
+            }
             setValue(value);
             close();
             button.focus();
@@ -942,10 +1192,11 @@
               options[options.length - 1].focus();
             } else if (e.key === 'Escape') {
               e.preventDefault();
-              close();
+              discard();
               button.focus();
             } else if (e.key === 'Tab') {
-              close();
+              /* Multi-select: Tab goes on to Clear / Show results. */
+              if (!isMultiSelect) close();
             }
           });
         })(options[o]);
@@ -957,8 +1208,36 @@
         button: button,
         panel: panel,
         getValue: function () { return currentValue; },
+        /* The chosen values as a list (one at most unless multi-select). */
+        getValues: function () { return isMultiSelect ? currentValues.slice() : (currentValue ? [currentValue] : []); },
+        /* Drop one chosen value (a chip's remove button). */
+        removeValue: function (value) {
+          if (!isMultiSelect) { setValue(''); return; }
+          var keep = [];
+          for (var kv = 0; kv < currentValues.length; kv++) {
+            if (currentValues[kv] !== value) keep.push(currentValues[kv]);
+          }
+          setValues(keep.join(','));
+        },
         setValue: setValue,
-        close: close
+        close: close,
+        discard: discard,
+        /* For the phone "Filters" sheet: the dropdown's name, its
+           options, and applying the ticks without closing or
+           re-running the list (returns any year fetches to wait on). */
+        label: defaultLabel,
+        options: options,
+        applyPending: function () {
+          if (!isMultiSelect) return [];
+          setValues(pending.join(','));
+          var waits = [];
+          if (dim === 'year' && yearFeedTemplate) {
+            for (var wy = 0; wy < currentValues.length; wy++) {
+              if (!isYearLoaded(currentValues[wy])) waits.push(fetchYearArchive(currentValues[wy]));
+            }
+          }
+          return waits;
+        }
       };
     }
 
@@ -977,7 +1256,7 @@
       for (var i = 0; i < dropdowns.length; i++) {
         var b = dropdowns[i].button;
         if (b && b.getAttribute('aria-expanded') === 'true') {
-          dropdowns[i].close();
+          dropdowns[i].discard();
           b.focus();
         }
       }
@@ -985,11 +1264,18 @@
 
     /* Outside-click closes any open panel. Bound at document level so a
        click anywhere off the wraps dismisses. */
+    /* Capture phase: a click outside closes (and applies) the open
+       dropdown even when something else on the page stops its clicks
+       from bubbling (carousels, video players, menus). */
     document.addEventListener('click', function (e) {
       for (var i = 0; i < dropdowns.length; i++) {
-        if (!dropdowns[i].wrap.contains(e.target)) dropdowns[i].close();
+        /* Only a dropdown that is open: inside the phone Filters
+           sheet none is, and closing one there would drop its ticks. */
+        var dd = dropdowns[i];
+        if (dd.button && dd.button.getAttribute('aria-expanded') !== 'true') continue;
+        if (!dd.wrap.contains(e.target)) dd.close();
       }
-    });
+    }, true);
 
     /* -------- Range filters (e.g. deals Amount) --------
        Markup: `.rbccm-filtered-content__range[data-filter-range="<dim>"]`
@@ -1081,6 +1367,385 @@
     var searchInput = filterRoot.querySelector('[data-filter="search"]');
     var resetBtn    = filterRoot.querySelector('.rbccm-filtered-content__reset');
     var currentPage = 0;
+
+    /* ---------- Result count and sort ----------
+       With the multi-select dropdowns the filter row also carries, on
+       its right, how many items match ("13 results") and a sort choice
+       (newest or oldest first). Both are added here, after the row's
+       own content, unless data-sort="false" is on the root. Items are
+       ordered by their data-sort-ts (a timestamp the preset writes);
+       items with the same date keep the order they arrived in. */
+    var sortMode = 'newest';
+    var sortDone = 'newest';
+    var sortCount = 0;
+    var sortSeq = 0;
+    var sortSelect = null;
+    var resultCount = null;
+    /* ---------- Phones: one "Filters" sheet ----------
+       Under 768px the row shows a "Filters" button and the sort choice
+       side by side. "Filters" raises one bottom sheet holding every
+       dropdown's list under its name, with Clear at the top and one
+       "Show results" at the bottom. The sheet is the filter group
+       itself, restyled; nothing moves in the markup. The button reads
+       "Filters (2)" while filters are applied. Off with
+       data-filters-sheet="false" on the root. */
+    var sheetToggle = null;
+    var sheetQuery = window.matchMedia ? window.matchMedia('(max-width: 767px)') : null;
+    function sheetMode() {
+      return !!(sheetToggle && sheetQuery && sheetQuery.matches);
+    }
+    function syncFiltersToggle() {
+      if (!sheetToggle) return;
+      var n = 0;
+      for (var i = 0; i < dropdowns.length; i++) n += dropdowns[i].getValues().length;
+      sheetToggle.querySelector('.rbccm-filtered-content__filters-toggle-label').textContent = n ? 'Filters (' + n + ')' : 'Filters';
+      sheetToggle.classList.toggle('rbccm-filtered-content__filters-toggle--active', n > 0);
+    }
+    (function buildSheet() {
+      if (!isMultiSelect || !sheetQuery || filterRoot.getAttribute('data-filters-sheet') === 'false') return;
+      var row = filterRoot.querySelector('.rbccm-filtered-content__filter-row');
+      var group = row ? row.querySelector('.rbccm-filtered-content__group') : null;
+      if (!row || !group || !dropdowns.length) return;
+      var olds = row.querySelectorAll('.rbccm-filtered-content__filters-toggle, .rbccm-filtered-content__sheet-backdrop, .rbccm-filtered-content__sheet-head, .rbccm-filtered-content__sheet-footer');
+      for (var od = 0; od < olds.length; od++) olds[od].parentNode.removeChild(olds[od]);
+
+      var toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'rbccm-filtered-content__filters-toggle';
+      toggle.setAttribute('aria-haspopup', 'dialog');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.innerHTML =
+        '<svg class="rbccm-filtered-content__filters-toggle-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">' +
+          '<path d="M2 4H14M4.5 8H11.5M6.5 12H9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
+        '</svg>' +
+        '<span class="rbccm-filtered-content__filters-toggle-label">Filters</span>';
+      row.insertBefore(toggle, row.firstChild);
+
+      var backdrop = document.createElement('div');
+      backdrop.className = 'rbccm-filtered-content__sheet-backdrop';
+      row.appendChild(backdrop);
+
+      var head = document.createElement('div');
+      head.className = 'rbccm-filtered-content__sheet-head rbccm-filtered-content__select-head';
+      head.innerHTML =
+        '<span class="rbccm-filtered-content__select-handle" aria-hidden="true"></span>' +
+        '<span class="rbccm-filtered-content__select-title">Filters</span>' +
+        '<button type="button" class="rbccm-filtered-content__select-clear rbccm-filtered-content__select-clear--head" aria-label="Clear all filters">Clear</button>';
+      group.insertBefore(head, group.firstChild);
+
+      var foot = document.createElement('div');
+      foot.className = 'rbccm-filtered-content__sheet-footer rbccm-filtered-content__select-footer';
+      foot.innerHTML =
+        '<button type="button" class="rbccm-filtered-content__select-apply"><span>Show results</span>' +
+          '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true" focusable="false">' +
+            '<path d="M0.75 6H15.25M15.25 6L10.25 1M15.25 6L10.25 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '</svg></button>';
+      group.appendChild(foot);
+
+      for (var d = 0; d < dropdowns.length; d++) {
+        if (dropdowns[d].button) dropdowns[d].button.setAttribute('data-fc-title', dropdowns[d].label || '');
+      }
+      row.classList.add('rbccm-filtered-content__filter-row--sheet');
+      sheetToggle = toggle;
+
+      /* The sheet's scroll bar: the same pale track and navy marker as
+         the dropdowns, down the right edge between the sheet's head
+         and its "Show results". Only there when the lists overflow. */
+      var oldBar = row.querySelector('.rbccm-filtered-content__sheet-progress');
+      if (oldBar) oldBar.parentNode.removeChild(oldBar);
+      var bar = document.createElement('span');
+      bar.className = 'rbccm-filtered-content__select-progress rbccm-filtered-content__sheet-progress';
+      bar.setAttribute('aria-hidden', 'true');
+      bar.hidden = true;
+      var barThumb = document.createElement('span');
+      barThumb.className = 'rbccm-filtered-content__select-progress-thumb';
+      bar.appendChild(barThumb);
+      row.appendChild(bar);
+      function syncBar() {
+        var over = group.scrollHeight - group.clientHeight;
+        if (toggle.getAttribute('aria-expanded') !== 'true' || over <= 1) { bar.hidden = true; return; }
+        bar.hidden = false;
+        var box = group.getBoundingClientRect();
+        var inset = 8;
+        var top = box.top + head.offsetHeight + inset;
+        var track = Math.max(0, box.height - head.offsetHeight - foot.offsetHeight - inset * 2);
+        var thumb = Math.max(24, Math.round(track * group.clientHeight / group.scrollHeight));
+        bar.style.top = Math.round(top) + 'px';
+        bar.style.height = Math.round(track) + 'px';
+        barThumb.style.height = thumb + 'px';
+        barThumb.style.transform = 'translateY(' + Math.round((track - thumb) * group.scrollTop / over) + 'px)';
+      }
+      group.addEventListener('scroll', syncBar);
+      window.addEventListener('resize', syncBar);
+
+      function isOpen() { return toggle.getAttribute('aria-expanded') === 'true'; }
+      /* In the sheet each dropdown is a section: its button opens and
+         closes its list (a class on the wrapper; the button's own
+         aria-expanded stays for the desktop dropdown), carries a badge
+         with the number of ticks, and says its state in its label.
+         The first row of each list is the Tab stop for that list. */
+      var OPEN = 'rbccm-filtered-content__select-wrapper--section-open';
+      var savedLabels = [];
+      function ticksIn(dd) {
+        var n = 0;
+        for (var i = 0; i < dd.options.length; i++) if (dd.options[i].getAttribute('aria-selected') === 'true') n++;
+        return n;
+      }
+      function syncSection(dd) {
+        var n = ticksIn(dd);
+        var open = dd.wrap.classList.contains(OPEN);
+        var badge = dd.button.querySelector('.rbccm-filtered-content__select-section-count');
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'rbccm-filtered-content__select-section-count';
+          badge.setAttribute('aria-hidden', 'true');
+          dd.button.appendChild(badge);
+        }
+        badge.textContent = String(n);
+        badge.hidden = n === 0;
+        dd.button.setAttribute('aria-label', (dd.label || '') + (n ? ', ' + n + ' selected' : '') + (open ? ', expanded' : ', collapsed'));
+      }
+      function setStops(on) {
+        for (var i = 0; i < dropdowns.length; i++) {
+          var dd = dropdowns[i];
+          if (on) {
+            savedLabels[i] = dd.button.getAttribute('aria-label');
+            /* Open to start with: the first section and any with ticks. */
+            dd.wrap.classList.toggle(OPEN, i === 0 || ticksIn(dd) > 0);
+            syncSection(dd);
+          } else {
+            dd.wrap.classList.remove(OPEN);
+            if (savedLabels[i] != null) dd.button.setAttribute('aria-label', savedLabels[i]);
+          }
+          if (dd.options && dd.options[0]) dd.options[0].tabIndex = on ? 0 : -1;
+        }
+      }
+      function sectionOf(target) {
+        for (var i = 0; i < dropdowns.length; i++) {
+          if (dropdowns[i].wrap.contains(target)) return dropdowns[i];
+        }
+        return null;
+      }
+      /* Capture phase, so the dropdown's own button handlers (which
+         would open the desktop panel) never see these. */
+      group.addEventListener('click', function (e) {
+        if (!isOpen()) return;
+        var dd = sectionOf(e.target);
+        if (!dd) return;
+        if (dd.button.contains(e.target)) {
+          e.stopPropagation();
+          e.preventDefault();
+          dd.wrap.classList.toggle(OPEN);
+          syncSection(dd);
+          syncBar();
+        } else {
+          /* A row was ticked: refresh the badge once it has changed. */
+          window.setTimeout(function () { syncSection(dd); }, 0);
+        }
+      }, true);
+      group.addEventListener('keydown', function (e) {
+        if (!isOpen()) return;
+        var dd = sectionOf(e.target);
+        if (!dd || e.target !== dd.button) return;
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+          e.stopPropagation();
+          e.preventDefault();
+          if (e.key === 'ArrowDown') dd.wrap.classList.add(OPEN);
+          else dd.wrap.classList.toggle(OPEN);
+          syncSection(dd);
+          syncBar();
+          if (e.key === 'ArrowDown' && dd.options[0]) dd.options[0].focus();
+        } else {
+          window.setTimeout(function () { syncSection(dd); }, 0);
+        }
+      }, true);
+      /* Closing the sheet applies the ticks ("Show results", a tap on
+         the dimmed page, the Filters button again); only Escape drops
+         them. */
+      function closeSheet(refocus, drop) {
+        if (!isOpen()) return;
+        var waits = [];
+        setStops(false);
+        for (var i = 0; i < dropdowns.length; i++) {
+          if (!drop) waits = waits.concat(dropdowns[i].applyPending());
+          dropdowns[i].close();
+        }
+        row.classList.remove('rbccm-filtered-content__filter-row--sheet-open');
+        document.documentElement.classList.remove('rbccm-filtered-content-sheet-open');
+        toggle.setAttribute('aria-expanded', 'false');
+        group.removeAttribute('role');
+        group.removeAttribute('aria-modal');
+        group.removeAttribute('aria-label');
+        syncBar();
+        if (refocus) toggle.focus();
+        if (drop) return;
+        if (waits.length) Promise.all(waits).then(function () { apply(true); });
+        else apply(true);
+      }
+      function openSheet() {
+        for (var i = 0; i < dropdowns.length; i++) dropdowns[i].close();
+        row.classList.add('rbccm-filtered-content__filter-row--sheet-open');
+        document.documentElement.classList.add('rbccm-filtered-content-sheet-open');
+        toggle.setAttribute('aria-expanded', 'true');
+        group.setAttribute('role', 'dialog');
+        group.setAttribute('aria-modal', 'true');
+        group.setAttribute('aria-label', 'Filters');
+        group.scrollTop = 0;
+        setStops(true);
+        var first = dropdowns[0].options && dropdowns[0].options[0];
+        if (first) first.focus();
+        syncBar();
+      }
+      toggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (isOpen()) closeSheet(false); else openSheet();
+      });
+      backdrop.addEventListener('click', function () { closeSheet(true); });
+      group.addEventListener('keydown', function (e) {
+        if ((e.key === 'Escape' || e.key === 'Esc') && isOpen()) { e.stopPropagation(); closeSheet(true, true); }
+      });
+      foot.querySelector('button').addEventListener('click', function (e) {
+        e.stopPropagation();
+        closeSheet(true);
+      });
+      head.querySelector('button').addEventListener('click', function (e) {
+        e.stopPropagation();
+        for (var i = 0; i < dropdowns.length; i++) dropdowns[i].setValue('');
+        closeSheet(true);
+      });
+      /* Turning or widening the screen past 768 puts the row back. */
+      var onChange = function () { if (!sheetQuery.matches) closeSheet(false); };
+      if (sheetQuery.addEventListener) sheetQuery.addEventListener('change', onChange);
+      else if (sheetQuery.addListener) sheetQuery.addListener(onChange);
+    })();
+
+    var SORT_NAMES = { newest: 'Newest first', oldest: 'Oldest first' };
+    var syncSortUi = function () {};
+    (function buildTools() {
+      if (!isMultiSelect || filterRoot.getAttribute('data-sort') === 'false') return;
+      var row = filterRoot.querySelector('.rbccm-filtered-content__filter-row');
+      if (!row) return;
+      var old = row.querySelector('.rbccm-filtered-content__tools');
+      if (old) old.parentNode.removeChild(old);
+      var W = 'rbccm-filtered-content__select';
+      var tools = document.createElement('div');
+      tools.className = 'rbccm-filtered-content__tools';
+      /* The sort choice is built like the filter dropdowns (same
+         button, panel and rows; a bottom sheet on phones) but takes
+         one value and applies it as soon as a row is chosen, so it has
+         no Clear or "Show results". */
+      tools.innerHTML =
+        '<p class="rbccm-filtered-content__result-count" role="status" aria-live="polite"></p>' +
+        '<div class="' + W + '-wrapper ' + W + '-wrapper--multi ' + W + '-wrapper--single rbccm-filtered-content__sort">' +
+          '<button type="button" class="' + W + '" aria-haspopup="listbox" aria-expanded="false">' +
+            '<span class="rbccm-filtered-content__sort-prefix">Sort</span>' +
+            '<span class="' + W + '-label"></span>' +
+          '</button>' +
+          '<span class="' + W + '-chevron" aria-hidden="true"></span>' +
+          '<div class="' + W + '-backdrop"></div>' +
+          '<div class="' + W + '-panel ' + W + '-panel--multi ' + W + '-panel--sort" hidden>' +
+            '<div class="' + W + '-head">' +
+              '<span class="' + W + '-handle" aria-hidden="true"></span>' +
+              '<span class="' + W + '-title">Sort by</span>' +
+            '</div>' +
+            '<ul class="' + W + '-list" role="listbox" aria-label="Sort by">' +
+              '<li class="' + W + '-option" role="option" tabindex="-1" data-value="newest" aria-selected="false">' + SORT_NAMES.newest + '</li>' +
+              '<li class="' + W + '-option" role="option" tabindex="-1" data-value="oldest" aria-selected="false">' + SORT_NAMES.oldest + '</li>' +
+            '</ul>' +
+          '</div>' +
+        '</div>';
+      row.appendChild(tools);
+      resultCount = tools.querySelector('.rbccm-filtered-content__result-count');
+      var wrap = tools.querySelector('.rbccm-filtered-content__sort');
+      var button = wrap.querySelector('.' + W);
+      var label = wrap.querySelector('.' + W + '-label');
+      var panel = wrap.querySelector('.' + W + '-panel');
+      var backdrop = wrap.querySelector('.' + W + '-backdrop');
+      var opts = Array.prototype.slice.call(wrap.querySelectorAll('.' + W + '-option'));
+      sortSelect = wrap;
+
+      syncSortUi = function () {
+        label.textContent = SORT_NAMES[sortMode];
+        button.setAttribute('aria-label', 'Sort by: ' + SORT_NAMES[sortMode]);
+        for (var i = 0; i < opts.length; i++) {
+          opts[i].setAttribute('aria-selected', opts[i].getAttribute('data-value') === sortMode ? 'true' : 'false');
+        }
+      };
+      function isOpen() { return button.getAttribute('aria-expanded') === 'true'; }
+      function close(refocus) {
+        if (!isOpen()) return;
+        panel.setAttribute('hidden', 'hidden');
+        button.setAttribute('aria-expanded', 'false');
+        document.documentElement.classList.remove('rbccm-filtered-content-sheet-open');
+        if (refocus) button.focus();
+      }
+      function open() {
+        closeAllExcept(panel);
+        panel.removeAttribute('hidden');
+        button.setAttribute('aria-expanded', 'true');
+        document.documentElement.classList.add('rbccm-filtered-content-sheet-open');
+        (wrap.querySelector('.' + W + '-option[aria-selected="true"]') || opts[0]).focus();
+      }
+      function choose(value) {
+        sortMode = value === 'oldest' ? 'oldest' : 'newest';
+        syncSortUi();
+        close(true);
+        apply(true);
+      }
+      button.addEventListener('click', function () { if (isOpen()) close(false); else open(); });
+      button.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!isOpen()) open(); }
+      });
+      backdrop.addEventListener('click', function () { close(true); });
+      panel.addEventListener('click', function (e) {
+        var li = e.target.closest ? e.target.closest('.' + W + '-option') : null;
+        if (li) choose(li.getAttribute('data-value'));
+      });
+      panel.addEventListener('keydown', function (e) {
+        var at = opts.indexOf(document.activeElement);
+        if (e.key === 'ArrowDown') { e.preventDefault(); opts[Math.min(opts.length - 1, at + 1)].focus(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); opts[Math.max(0, at - 1)].focus(); }
+        else if (e.key === 'Home') { e.preventDefault(); opts[0].focus(); }
+        else if (e.key === 'End') { e.preventDefault(); opts[opts.length - 1].focus(); }
+        else if ((e.key === 'Enter' || e.key === ' ') && at !== -1) { e.preventDefault(); choose(opts[at].getAttribute('data-value')); }
+        else if (e.key === 'Tab') close(false);
+      });
+      wrap.addEventListener('keydown', function (e) {
+        if ((e.key === 'Escape' || e.key === 'Esc') && isOpen()) { e.stopPropagation(); close(true); }
+      });
+      /* A click anywhere else closes it (capture: the filter dropdowns
+         stop their own clicks from bubbling). */
+      document.addEventListener('click', function (e) {
+        if (isOpen() && !wrap.contains(e.target)) close(false);
+      }, true);
+      syncSortUi();
+    })();
+
+    /* Put the items in the chosen order. Runs from apply(): when the
+       choice changed, or when more items arrived while "oldest first"
+       is on (new items always arrive newest first). */
+    function ensureSorted() {
+      if (!sortSelect) return;
+      if (sortMode === sortDone && (sortMode === 'newest' || allItems.length === sortCount)) return;
+      var list = Array.prototype.slice.call(allItems);
+      if (!list.length) return;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].__rbccmOrder == null) list[i].__rbccmOrder = sortSeq++;
+      }
+      var dir = sortMode === 'oldest' ? 1 : -1;
+      list.sort(function (a, b) {
+        var ta = parseFloat(a.getAttribute('data-sort-ts')) || 0;
+        var tb = parseFloat(b.getAttribute('data-sort-ts')) || 0;
+        return ((ta - tb) * dir) || ((b.__rbccmOrder - a.__rbccmOrder) * dir);
+      });
+      var parent = list[0].parentNode;
+      for (var k = 0; k < list.length; k++) {
+        if (list[k].parentNode === parent) parent.appendChild(list[k]);
+      }
+      allItems = container.querySelectorAll(itemSelector);
+      sortDone = sortMode;
+      sortCount = allItems.length;
+    }
 
     function resetFilters() {
       /* Clear each dropdown via its setValue('') closure, which resets
@@ -1247,18 +1912,28 @@
         }
 
         /* Iterate every registered dropdown. */
+        var dimsActive = 0;
+        var dimsHit = 0;
         for (var d = 0; d < dropdowns.length; d++) {
           var dim = dropdowns[d].dim;
           var val = state[dim];
           if (!val) continue;
 
+          /* Any one of the chosen values is enough (one value unless
+             multi-select is on). */
+          var chosen = selectedList(val);
+          var hit = false;
           if (dim === 'region') {
             var itemRegions = tokenize(item.getAttribute('data-region') || '');
-            if (!matchesRegion(itemRegions, val)) { pass = false; break; }
+            for (var cr = 0; cr < chosen.length && !hit; cr++) hit = matchesRegion(itemRegions, chosen[cr]);
           } else {
-            if (!matchesDim(item, dim, val)) { pass = false; break; }
+            for (var cd = 0; cd < chosen.length && !hit; cd++) hit = matchesDim(item, dim, chosen[cd]);
           }
+          dimsActive++;
+          if (hit) dimsHit++;
+          else if (!matchAny) { pass = false; break; }
         }
+        if (matchAny && dimsActive && !dimsHit) pass = false;
 
         if (pass && state.search) {
           if (haystackFor(item).indexOf(state.search) === -1) pass = false;
@@ -1376,15 +2051,17 @@
       var built = [];
       for (var i = 0; i < dropdowns.length; i++) {
         var dd  = dropdowns[i];
-        var val = (dd.getValue() || '').trim();
-        if (!val) continue;
-        built.push({
-          key:     dd.dim,
-          label:   formatValue(val, dd.dim),
-          onClear: (function (dropdown) {
-            return function () { dropdown.setValue(''); apply(true); };
-          })(dd)
-        });
+        var vals = dd.getValues();
+        /* One chip per chosen value; its X removes just that value. */
+        for (var vi = 0; vi < vals.length; vi++) {
+          built.push({
+            key:     dd.dim,
+            label:   formatValue(vals[vi], dd.dim),
+            onClear: (function (dropdown, value) {
+              return function () { dropdown.removeValue(value); apply(true); };
+            })(dd, vals[vi])
+          });
+        }
       }
       for (var ri = 0; ri < ranges.length; ri++) {
         if (!ranges[ri].isActive()) continue;
@@ -1460,13 +2137,27 @@
         chip.appendChild(btn);
         chipRow.appendChild(chip);
       }
+      /* With the phone "Filters" sheet the chips end in a "Clear"
+         link (shown on phones, where "Clear filters" is not). */
+      if (sheetToggle) {
+        var clearAll = document.createElement('button');
+        clearAll.type = 'button';
+        clearAll.className = 'rbccm-filtered-content__chips-clear';
+        clearAll.textContent = 'Clear';
+        clearAll.setAttribute('aria-label', 'Clear all filters');
+        clearAll.addEventListener('click', function (e) { e.preventDefault(); resetFilters(); });
+        chipRow.appendChild(clearAll);
+      }
     }
 
 
     function apply(resetPage) {
       if (resetPage) currentPage = 0;
+      ensureSorted();
       var r = computeMatches();
       var isFiltered = anyFilterActive(r.state);
+      if (resultCount) resultCount.textContent = r.matched.length + (r.matched.length === 1 ? ' result' : ' results');
+      syncFiltersToggle();
 
       /* Toggle `is-filtered` BEFORE paginate so CSS + pagination see the
          same state (e.g. neutralize featured-tile layout + swap page size
@@ -1499,7 +2190,7 @@
       if (!window.history || !window.URLSearchParams) return;
       try {
         var params = new URLSearchParams(window.location.search);
-        var owned = ['search', 'page'];
+        var owned = ['search', 'page', 'sort'];
         for (var i = 0; i < dropdowns.length; i++) owned.push(dropdowns[i].dim.toLowerCase());
         for (var j = 0; j < owned.length; j++) params.delete(owned[j]);
 
@@ -1511,6 +2202,7 @@
           params.set('search', searchInput.value.trim());
         }
         if (currentPage > 0) params.set('page', String(currentPage + 1));
+        if (sortSelect && sortMode === 'oldest') params.set('sort', 'oldest');
 
         var query = params.toString();
         var newUrl = window.location.pathname + (query ? '?' + query : '') + window.location.hash;
@@ -1532,6 +2224,10 @@
       }
       var p = parseInt(params.get('page'), 10);
       if (!isNaN(p) && p > 0) currentPage = p - 1;
+      if (sortSelect) {
+        sortMode = params.get('sort') === 'oldest' ? 'oldest' : 'newest';
+        syncSortUi();
+      }
     }
 
     /* If the URL is hydrating a year we haven't loaded yet, fetch that
@@ -1584,7 +2280,8 @@
         if (dd.dim === 'transaction-type') hasTxTypeDim = true;
         var v = (dd.getValue() || '').trim();
         if (!v) continue;
-        var pretty = formatValue(v, dd.dim);
+        /* Several chosen values read "A or B". */
+        var pretty = selectedList(v).map(function (one) { return formatValue(one, dd.dim); }).join(' or ');
         if (dd.dim === 'type')        typeLabel   = pretty;
         else if (dd.dim === 'year')   yearLabel   = pretty;
         else if (dd.dim === 'month')  monthLabel  = pretty;
@@ -2846,7 +3543,10 @@
     titlePrefix: '^ETF Innovators\\s*:?\\s*',
     titleFrom: 'feed',          /* 'feed' = the title as published; 'short' = series prefix stripped */
     pillLabel: '',              /* pill on the picture; blank = none */
-    dateFrom: 'feed'            /* 'feed' = <date>, shown with its day; 'url' = the URL month */
+    dateFrom: 'feed',           /* 'feed' = <date>, shown with its day; 'url' = the URL month */
+    eyebrow: '',                /* one label above every title (e.g. "ETF Innovators"); blank = the category rules */
+    byline: 'show',             /* 'show' = "<host> ft. <guest> . <date>" under the title; 'hide' = the names stay in the markup and the stylesheet hides them */
+    readTime: 'hide'            /* 'show' = footer link reads "Watch . 8 min | Read . 1 min" when the episode has both */
   };
 
   function etfRegex(pattern) {
@@ -2973,8 +3673,12 @@
        months later on most 2025-2026 episodes), else the feed date. */
     var when = null;
     if (ov.date) {
-      var ovTs = parseMonthYearToTs(ov.date);
-      when = { label: formatMonthYear(ov.date) || ov.date, ts: ovTs, year: parseYear(ov.date) };
+      /* "Nov 26, 2025" keeps its day; "Nov 2025" stays a month. */
+      when = etfFeedMonth(ov.date, true);
+      if (!when) {
+        var ovTs = parseMonthYearToTs(ov.date);
+        when = { label: formatMonthYear(ov.date) || ov.date, ts: ovTs, year: parseYear(ov.date) };
+      }
     }
     if (!when && settings.dateFrom !== 'feed') when = etfUrlMonth(src.link);
     if (!when) when = etfFeedMonth(src.date, settings.dateFrom === 'feed');
@@ -2991,6 +3695,16 @@
     var metaLine = [byline, when.label].filter(Boolean).join(' \u00b7 ');
     var length = String(watch || '').replace(/\s*watch$/i, '').trim();
     var action = length ? 'Watch \u00b7 ' + length : 'Watch';
+    /* Read time beside the watch time, only when the episode has a
+       watch time of its own: the 2023 episodes keep their running
+       time in <readtime>, which is not a reading time. */
+    var read = String(ov.read != null ? ov.read : ((ov.watch || src.watchtime) ? (src.readtime || '') : '')).replace(/\s*read$/i, '').trim();
+    var actions = [{ kind: 'watch', word: 'Watch', time: length || '' }];
+    if (settings.readTime === 'show' && length && read) {
+      action += ' | Read \u00b7 ' + read;
+      actions.push({ kind: 'read', word: 'Read', time: read });
+    }
+    if (settings.eyebrow) category = settings.eyebrow;
 
     var feedTs = Date.parse(src.date || '');
     return {
@@ -3005,7 +3719,11 @@
       year: when.year,
       meta: meta,
       metaLine: metaLine,
+      byline: byline,
+      when: when.label,
+      bylineHidden: settings.byline === 'hide',
       action: action,
+      actions: actions,
       dateTs: when.ts || 0,
       feedTs: isNaN(feedTs) ? 0 : feedTs,
       video: ov.video || src.video || '',       /* Brightcove player URL (<video>), for #latest-episode */
@@ -3205,6 +3923,54 @@
     });
   }
 
+  /* Line under the title: host and guest, a dot, the date. The names
+     stay in the markup when settings.byline is "hide"; the modifier
+     class lets the stylesheet hide them (and the dot) instead. */
+  /* Card footer: one item per way to take the episode in (watch,
+     listen, read), each an icon and its length ("8 min"), with a thin
+     divider between items. The word ("Watch") and its dot stay in the
+     markup for screen readers and are shown only when there is no
+     length to show. Icons are 16px and take the link colour. */
+  var ETF_ACTION_ICONS = {
+    listen: '<path d="M8 3C6.67392 3 5.40215 3.52678 4.46447 4.46447C3.52678 5.40215 3 6.67392 3 8V9H4C4.26522 9 4.51957 9.10536 4.70711 9.29289C4.89464 9.48043 5 9.73478 5 10V13C5 13.2652 4.89464 13.5196 4.70711 13.7071C4.51957 13.8946 4.26522 14 4 14H3C2.73478 14 2.48043 13.8946 2.29289 13.7071C2.10536 13.5196 2 13.2652 2 13V8C2 7.21207 2.15519 6.43185 2.45672 5.7039C2.75825 4.97595 3.20021 4.31451 3.75736 3.75736C4.31451 3.20021 4.97595 2.75825 5.7039 2.45672C6.43185 2.15519 7.21207 2 8 2C8.78793 2 9.56815 2.15519 10.2961 2.45672C11.0241 2.75825 11.6855 3.20021 12.2426 3.75736C12.7998 4.31451 13.2417 4.97595 13.5433 5.7039C13.8448 6.43185 14 7.21207 14 8V13C14 13.2652 13.8946 13.5196 13.7071 13.7071C13.5196 13.8946 13.2652 14 13 14H12C11.7348 14 11.4804 13.8946 11.2929 13.7071C11.1054 13.5196 11 13.2652 11 13V10C11 9.73478 11.1054 9.48043 11.2929 9.29289C11.4804 9.10536 11.7348 9 12 9H13V8C13 6.67392 12.4732 5.40215 11.5355 4.46447C10.5979 3.52678 9.32608 3 8 3Z" fill="currentColor"/>',
+    read: '<path d="M1 2.82861C1.885 2.45861 3.154 2.05961 4.388 1.93561C5.718 1.80161 6.846 1.99861 7.5 2.68761V12.4336C6.565 11.9036 5.38 11.8306 4.287 11.9406C3.107 12.0606 1.917 12.4016 1 12.7516V2.82861ZM8.5 2.68761C9.154 1.99861 10.282 1.80161 11.612 1.93561C12.846 2.05961 14.115 2.45861 15 2.82861V12.7516C14.082 12.4016 12.893 12.0596 11.713 11.9416C10.619 11.8306 9.435 11.9026 8.5 12.4336V2.68761ZM8 1.78361C7.015 0.936613 5.587 0.810613 4.287 0.940613C2.773 1.09361 1.245 1.61261 0.293 2.04561C0.205649 2.08534 0.131575 2.14937 0.079621 2.23005C0.0276667 2.31073 2.65714e-05 2.40465 0 2.50061L0 13.5006C2.3162e-05 13.5843 0.0210371 13.6666 0.0611171 13.74C0.101197 13.8135 0.159062 13.8757 0.229411 13.9209C0.29976 13.9662 0.380345 13.9931 0.463783 13.9992C0.547222 14.0052 0.630848 13.9902 0.707 13.9556C1.589 13.5556 3.01 13.0746 4.387 12.9356C5.796 12.7936 6.977 13.0226 7.61 13.8126C7.65685 13.871 7.71622 13.9181 7.78372 13.9505C7.85122 13.9829 7.92513 13.9997 8 13.9997C8.07487 13.9997 8.14878 13.9829 8.21628 13.9505C8.28378 13.9181 8.34315 13.871 8.39 13.8126C9.023 13.0226 10.204 12.7936 11.612 12.9356C12.99 13.0746 14.412 13.5556 15.293 13.9556C15.3692 13.9902 15.4528 14.0052 15.5362 13.9992C15.6197 13.9931 15.7002 13.9662 15.7706 13.9209C15.8409 13.8757 15.8988 13.8135 15.9389 13.74C15.979 13.6666 16 13.5843 16 13.5006V2.50061C16 2.40465 15.9723 2.31073 15.9204 2.23005C15.8684 2.14937 15.7944 2.08534 15.707 2.04561C14.755 1.61261 13.227 1.09361 11.713 0.940613C10.413 0.809613 8.985 0.936613 8 1.78361Z" fill="currentColor"/>'
+  };
+  /* Watch items use the headphones too (the design has one icon for
+     the audio/video length and the book for the reading time). */
+  ETF_ACTION_ICONS.watch = ETF_ACTION_ICONS.listen;
+  function etfActionsHtml(entry, action) {
+    var items = entry.actions;
+    if (!items || !items.length) {
+      return '<span class="' + etfCls('card-action-label') + '">' + esc(action) + '</span>';
+    }
+    var html = '';
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (i) html += '<span class="' + etfCls('card-action-divider') + '" aria-hidden="true"></span>';
+      html += '<span class="' + etfCls('card-action-item') + ' rbccm-filtered-content__card-action-item--' + esc(it.kind) + (it.time ? ' rbccm-filtered-content__card-action-item--timed' : '') + '">' +
+        '<svg class="' + etfCls('card-action-icon') + '" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">' + (ETF_ACTION_ICONS[it.kind] || '') + '</svg>' +
+        '<span class="' + etfCls('card-action-label') + '">' +
+          '<span class="' + etfCls('card-action-word') + '">' + esc(it.word) + (it.time ? ' \u00b7 ' : '') + '</span>' +
+          (it.time ? '<span class="' + etfCls('card-action-time') + '">' + esc(it.time) + '</span>' : '') +
+        '</span>' +
+      '</span>';
+    }
+    return html;
+  }
+
+  function etfMetaHtml(entry, metaLine) {
+    if (entry.byline == null && entry.when == null) {
+      return metaLine ? '<p class="' + etfCls('card-metadata') + '">' + esc(metaLine) + '</p>' : '';
+    }
+    if (!entry.byline && !entry.when) return '';
+    var hidden = entry.bylineHidden ? ' rbccm-filtered-content__card-metadata--byline-hidden' : '';
+    return '<p class="' + etfCls('card-metadata') + hidden + '">' +
+      (entry.byline ? '<span class="' + etfCls('card-byline') + '">' + esc(entry.byline) + '</span>' : '') +
+      (entry.byline && entry.when ? '<span class="' + etfCls('card-metadata-sep') + '" aria-hidden="true"> \u00b7 </span>' : '') +
+      (entry.when ? '<span class="' + etfCls('card-date') + '">' + esc(entry.when) + '</span>' : '') +
+      '</p>';
+  }
+
   var ETF_CONFIG = {
     fetchItems: function (root) {
       var episodesUrl = root.getAttribute('data-episodes-url') || ETF_DEFAULTS.episodesUrl;
@@ -3283,7 +4049,7 @@
             if (!cfg.overrides.hasOwnProperty(slug) || seenSlug[slug]) continue;
             var ov = cfg.overrides[slug];
             if (!ov || !ov.title || !ov.url) continue;
-            add({ title: ov.title, link: ov.url, date: ov.date || '', thumbnail: ov.thumbnail || '', type: 'video' }, slug);
+            add({ title: ov.title, link: ov.url, date: ov.date || '', thumbnail: ov.thumbnail || '', description: ov.description || '', author: ov.author || '', type: 'video' }, slug);
           }
 
           entries.sort(function (a, b) {
@@ -3302,6 +4068,7 @@
         li.setAttribute('data-company-label', entry.company);
       }
       li.setAttribute('data-search-text', entry.searchText || '');
+      if (entry.dateTs) li.setAttribute('data-sort-ts', String(entry.dateTs));
 
       /* The card is not one big link: the "Watch" link in the footer is
          stretched over the card, and the share button sits above it.
@@ -3325,11 +4092,11 @@
           '<div class="' + etfCls('card-body') + '">' +
             (entry.category ? '<p class="' + etfCls('card-label') + '">' + esc(entry.category) + '</p>' : '') +
             '<h3 class="' + etfCls('card-title') + '"><a class="' + etfCls('card-title-link') + '" tabindex="-1" href="' + esc(href) + '">' + esc(title) + '</a></h3>' +
-            (metaLine ? '<p class="' + etfCls('card-metadata') + '">' + esc(metaLine) + '</p>' : '') +
+            etfMetaHtml(entry, metaLine) +
           '</div>' +
           '<div class="' + etfCls('card-footer') + '">' +
             '<a class="' + etfCls('card-action') + '" href="' + esc(href) + '" aria-label="' + esc(action + ': ' + title) + '">' +
-              '<span class="' + etfCls('card-action-label') + '">' + esc(action) + '</span>' +
+              etfActionsHtml(entry, action) +
             '</a>' +
             '<button type="button" class="' + etfCls('card-share') + '" aria-expanded="false" aria-label="' + esc('Share: ' + title) + '" data-fc-share data-fc-share-title="' + esc(title) + '" data-fc-share-url="' + esc(href) + '">' +
               etfIcon('card-share-icon', ETF_ICON_SHARE) +
@@ -3390,6 +4157,11 @@
     'data-page-size',
     'data-page-size-filtered',
     'data-page-size-mobile',
+    'data-multi-select',
+    'data-single-select',
+    'data-sort',
+    'data-filters-sheet',
+    'data-filter-match',
     'data-empty-heading',
     'data-empty-message',
     'data-empty-message-emphasis',

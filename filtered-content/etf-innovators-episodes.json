@@ -5,7 +5,10 @@
     "This file only adds what the feed does not have, and overrides it where needed.",
     "companies: names for the Company filter. Each is found in the episode title, then tags, then description. match is an optional pattern when the name alone will not match.",
     "categoryRules: the eyebrow label above the title. Checked in order against tags + title, then description; first match wins.",
-    "overrides: keyed by the last part of the episode URL. Any field set here wins over the feed: title, company, category, speaker, date (e.g. May 2026), watch (e.g. 8 min), thumbnail, hidden (true hides the episode).",
+    "settings.eyebrow: one label shown above every title. Leave it blank to use categoryRules.",
+    "settings.byline: show puts the host and guest before the date under the title; hide keeps them in the page but hidden, so only the date shows.",
+    "settings.readTime: show adds the reading time to the footer link (Watch . 8 min | Read . 1 min) on episodes that have both times.",
+    "overrides: keyed by the last part of the episode URL. Any field set here wins over the feed: title, company, category, speaker, date (e.g. May 2026 or Nov 26, 2025), watch (e.g. 8 min), read (e.g. 1 min), thumbnail, hidden (true hides the episode).",
     "An override with a title and url for a slug that is not in the feed adds that episode by hand (also needs date and thumbnail).",
     "Keys starting with an underscore are notes and are ignored."
   ],
@@ -15,7 +18,10 @@
     "titlePrefix": "^ETF Innovators\\s*:?\\s*",
     "pillLabel": "",
     "titleFrom": "feed",
-    "dateFrom": "feed"
+    "dateFrom": "feed",
+    "eyebrow": "ETF Innovators",
+    "byline": "hide",
+    "readTime": "show"
   },
   "companies": [
     { "name": "AllianceBernstein" },
@@ -27,6 +33,7 @@
     { "name": "iShares", "match": "iShares|BlackRock" },
     { "name": "Mackenzie Investments", "match": "Mackenzie" },
     { "name": "Purpose Investments", "match": "Purpose Investments|\\bPurpose\\b" },
+    { "name": "J.P. Morgan", "match": "J\\.? ?P\\.? ?Morgan" },
     { "name": "Russell Investments", "match": "Russell" },
     { "name": "T. Rowe Price", "match": "T\\. ?Rowe" },
     { "name": "Vanguard" }
@@ -40,5 +47,15 @@
     { "label": "Portfolio design", "match": "asset allocation" },
     { "label": "Active ETFs", "match": "active" }
   ],
-  "overrides": {}
+  "overrides": {
+    "etf-innovators-inside-jp-morgans-next-wave-of-ai-revolution": {
+      "_note": "Not in the 2025 insights feed, so it is added by hand.",
+      "title": "ETF Innovators: Inside J.P. Morgan's next wave of AI revolution",
+      "url": "/en/insights/2025/11/etf-innovators-inside-jp-morgans-next-wave-of-ai-revolution",
+      "date": "Nov 26, 2025",
+      "thumbnail": "/assets/rbccm/images/insights/2026/202601-etf-innovators-inside-jp-morgans-next-wave-of-ai-revolution-th.webp",
+      "company": "J.P. Morgan",
+      "author": "By Valerie Grimba, Featuring Travis Hughes"
+    }
+  }
 }
