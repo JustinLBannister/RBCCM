@@ -3952,7 +3952,13 @@
   ETF_ACTION_ICONS.read +=
     '<path class="rbccm-filtered-content__card-action-page" d="M8 2.7C9.4 1.7 12.4 1.8 14.6 2.8V12.6C12.4 11.7 9.4 11.6 8 12.5Z" fill="currentColor"/>';
   /* Watch items: a solid play triangle (headphones are for listen). */
-  ETF_ACTION_ICONS.watch = '<path class="rbccm-filtered-content__card-action-play" d="M4 2.6C4 2.2 4.4 2 4.7 2.2L12.6 7.5C12.9 7.7 12.9 8.3 12.6 8.5L4.7 13.8C4.4 14 4 13.8 4 13.4V2.6Z" fill="currentColor"/>';
+  var ETF_PLAY = 'd="M4 2.6C4 2.2 4.4 2 4.7 2.2L12.6 7.5C12.9 7.7 12.9 8.3 12.6 8.5L4.7 13.8C4.4 14 4 13.8 4 13.4V2.6Z" fill="currentColor"/>';
+  /* The two echoes only show while the card is hovered: copies of the
+     triangle that grow out of it and fade, one after the other. */
+  ETF_ACTION_ICONS.watch =
+    '<path class="rbccm-filtered-content__card-action-echo rbccm-filtered-content__card-action-echo--1" ' + ETF_PLAY +
+    '<path class="rbccm-filtered-content__card-action-echo rbccm-filtered-content__card-action-echo--2" ' + ETF_PLAY +
+    '<path class="rbccm-filtered-content__card-action-play" ' + ETF_PLAY;
   function etfActionsHtml(entry, action) {
     var items = entry.actions;
     if (!items || !items.length) {
