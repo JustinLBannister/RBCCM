@@ -124,13 +124,23 @@
     var probe = document.createElement('div');
     probe.innerHTML = html;
     var text = (probe.textContent || probe.innerText || '').trim();
-    if (text.length <= maxChars) return text;
+    if (!maxChars || text.length <= maxChars) return text;
     var cut = text.substr(0, maxChars);
     var lastSpace = cut.lastIndexOf(' ');
     /* Only back up to a space if the space isn't miles behind the
        target (avoids an aggressive cut on very long single words). */
     if (lastSpace > maxChars * 0.6) cut = cut.substr(0, lastSpace);
     return cut.replace(/[\s.,;:\u2014-]+$/, '') + '\u2026';
+  }
+
+  /* Description length for one carousel: data-desc-length on the
+     section. Blank = the default cut, "full" = no cut (0), or a
+     number of characters. */
+  function descMax(root) {
+    var v = String(root.getAttribute('data-desc-length') || '').toLowerCase().replace(/\s+/g, '');
+    if (v === 'full' || v === 'all' || v === '0') return 0;
+    var n = parseInt(v, 10);
+    return n > 0 ? n : DESC_MAX_CHARS;
   }
 
   /* Build a slug -> record lookup from the parsed feed XML.
@@ -152,10 +162,7 @@
            legacy Bootstrap carousel behaviour). truncateDescription
            strips all remaining HTML before counting, so the output is
            plain text - safe to inject via innerHTML. */
-        description: truncateDescription(
-          sanitizeDescription(childText(rec, 'description')),
-          DESC_MAX_CHARS
-        ),
+        description: sanitizeDescription(childText(rec, 'description')),
         thumbnail:   childText(rec, 'thumbnail'),
         eyebrow:     childText(rec, 'eyebrow') || 'Case Study',
         link:        childText(rec, 'link'),
@@ -192,8 +199,8 @@
         '<div class="rbccm-case-studies__body">' +
           '<p class="rbccm-case-studies__eyebrow">' + escapeAttr(eyebrow) + '</p>' +
           '<div class="rbccm-case-studies__divider" aria-hidden="true"></div>' +
-          '<h3 class="rbccm-case-studies__title">' + escapeAttr(record.title) + '</h3>' +
-          '<p class="rbccm-case-studies__desc">' + record.description + '</p>' +
+          '<h3 class="rbccm-case-studies__title">' + escapeAttr(overrides.title || record.title) + '</h3>' +
+          '<p class="rbccm-case-studies__desc">' + escapeAttr(truncateDescription(record.description, overrides.descMax)) + '</p>' +
           cta +
         '</div>' +
       '</a>'
@@ -220,6 +227,8 @@
     var shells = track.querySelectorAll('.rbccm-case-studies__slide[data-cs-url]');
     for (var i = 0; i < shells.length; i++) {
       var shell = shells[i];
+      /* A picked case study is printed by the server: leave it alone. */
+      if (shell.querySelector('.rbccm-case-studies__card')) continue;
       var url  = shell.getAttribute('data-cs-url');
       var slug = extractSlug(url);
       var rec  = slug && lookup[slug];
@@ -233,8 +242,38 @@
       shell.innerHTML = buildSlideHTML(rec, {
         eyebrow:  shell.getAttribute('data-cs-eyebrow')  || '',
         readtime: readtime,
+        title:    shell.getAttribute('data-cs-title') || '',
+        descMax:  descMax(root),
         french:   isFrench(root, readtime || rec.readtime)
       });
+    }
+  }
+
+  /* Server-printed slides (picked case studies). The record's text can
+     carry written-out entities (&#36; for a dollar sign, &period;) and
+     the description is printed in full; decode and cut for display.
+     The full text stays in a data attribute. */
+  function polishRendered(root) {
+    var cards = root.querySelectorAll('.rbccm-case-studies__slide[data-cs-rendered="true"]');
+    var max = descMax(root);
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      if (card.getAttribute('data-cs-polished') === 'true') continue;
+      card.setAttribute('data-cs-polished', 'true');
+      var bits = card.querySelectorAll('.rbccm-case-studies__eyebrow, .rbccm-case-studies__title, .rbccm-case-studies__desc');
+      for (var j = 0; j < bits.length; j++) {
+        var t = bits[j].textContent || '';
+        if (t.indexOf('&') !== -1) bits[j].textContent = decodeEntities(t);
+      }
+      var desc = card.querySelector('.rbccm-case-studies__desc');
+      if (desc) {
+        var full = (desc.textContent || '').replace(/\s+/g, ' ').trim();
+        var cut = truncateDescription(escapeAttr(full), max);
+        if (cut !== full) {
+          desc.setAttribute('data-cs-full', full);
+          desc.textContent = cut;
+        }
+      }
     }
   }
 
@@ -242,7 +281,7 @@
   function dropEmpties(root) {
     var track = root.querySelector('.rbccm-case-studies__track');
     if (!track) return;
-    var empties = track.querySelectorAll('.rbccm-case-studies__slide[data-cs-url]:empty');
+    var empties = track.querySelectorAll('.rbccm-case-studies__slide[data-cs-url]:not([data-cs-rendered]):empty');
     for (var i = 0; i < empties.length; i++) empties[i].parentNode.removeChild(empties[i]);
   }
 
@@ -275,7 +314,8 @@
     var noFeed = [];
     for (var i = 0; i < roots.length; i++) {
       var root = roots[i];
-      var hasShells = root.querySelector('.rbccm-case-studies__slide[data-cs-url]');
+      polishRendered(root);
+      var hasShells = root.querySelector('.rbccm-case-studies__slide[data-cs-url]:not([data-cs-rendered])');
       if (!hasShells) { noFeed.push(root); continue; }
       var feedUrl = attrOr(root, 'data-feed-url', '/en/expertise/transactions/data/case-studies.page');
       (byFeed[feedUrl] = byFeed[feedUrl] || []).push(root);

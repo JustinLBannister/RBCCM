@@ -1,18 +1,21 @@
 <!DOCTYPE html-entities SYSTEM "http://www.interwoven.com/livesite/xsl/xsl-html.dtd">
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
-  <!-- Skin: RBC CM Case Studies Carousel (v2 - URL-driven)
+  <!-- Skin: RBC CM Case Studies Carousel
        ===================================================================
-       Replaces the earlier DCR-picker skin that hung TeamSite's
-       publish walk. Each slide is now just a URL Datum - the JS
-       runtime fetches the shared case-studies feed
-         /en/expertise/transactions/data/case-studies.page
-       matches each slide's URL to a feed record by slug, and
-       hydrates the tile markup from the feed.
+       Each slide is either a picked case study or a pasted URL.
 
-       XSL role is now trivial: emit a section shell + one empty
-       <div class="rbccm-case-studies__slide" data-cs-url="..."/>
-       per slide. Zero DCR walking, zero external calls, zero
-       deploy-time dep resolution. Publish is instant.
+       Picked (the "Pick the case study" field): the card is printed
+       here, in the page, from the picked record - title, description,
+       image and link are in the HTML without scripts.
+
+       URL only: an empty <div class="rbccm-case-studies__slide"
+       data-cs-url="..."/> is printed and the script fills it from the
+       shared case-studies feed
+         /en/expertise/transactions/data/case-studies.page
+       matching the URL to a feed record by slug.
+
+       A pick wins over a URL on the same slide. The two kinds can be
+       mixed in one carousel.
 
        Deploy alongside this skin:
          /assets/rbccm/css/components/case-studies-carousel.css
@@ -32,6 +35,55 @@
   <xsl:template name="clean">
     <xsl:param name="s" select="''"/>
     <xsl:value-of select="normalize-space(translate(string($s), '&#160;', ' '))"/>
+  </xsl:template>
+
+
+  <!-- swap - recursive string replace (XSLT 1.0). -->
+  <xsl:template name="swap">
+    <xsl:param name="s" select="''"/>
+    <xsl:param name="find"/>
+    <xsl:param name="with"/>
+    <xsl:choose>
+      <xsl:when test="$find != '' and contains($s, $find)">
+        <xsl:value-of select="substring-before($s, $find)"/>
+        <xsl:value-of select="$with"/>
+        <xsl:call-template name="swap">
+          <xsl:with-param name="s" select="substring-after($s, $find)"/>
+          <xsl:with-param name="find" select="$find"/>
+          <xsl:with-param name="with" select="$with"/>
+        </xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise><xsl:value-of select="$s"/></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <!-- strip-tags - drop anything between < and > in authored text. -->
+  <xsl:template name="strip-tags">
+    <xsl:param name="s" select="''"/>
+    <xsl:choose>
+      <xsl:when test="contains($s, '&lt;') and contains(substring-after($s, '&lt;'), '&gt;')">
+        <xsl:value-of select="substring-before($s, '&lt;')"/>
+        <xsl:text> </xsl:text>
+        <xsl:call-template name="strip-tags">
+          <xsl:with-param name="s" select="substring-after(substring-after($s, '&lt;'), '&gt;')"/>
+        </xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise><xsl:value-of select="$s"/></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <!-- plain - record text as plain text: tags out, the written-out
+       entities editors use (&#36; for a dollar sign, &period;,
+       &comma;, &amp;) turned back into characters, whitespace
+       folded. The script decodes any other entity left over. -->
+  <xsl:template name="plain">
+    <xsl:param name="s" select="''"/>
+    <xsl:variable name="a"><xsl:call-template name="strip-tags"><xsl:with-param name="s" select="string($s)"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="b"><xsl:call-template name="swap"><xsl:with-param name="s" select="string($a)"/><xsl:with-param name="find" select="'&amp;#36;'"/><xsl:with-param name="with" select="'$'"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="c"><xsl:call-template name="swap"><xsl:with-param name="s" select="string($b)"/><xsl:with-param name="find" select="'&amp;period;'"/><xsl:with-param name="with" select="'.'"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="d"><xsl:call-template name="swap"><xsl:with-param name="s" select="string($c)"/><xsl:with-param name="find" select="'&amp;comma;'"/><xsl:with-param name="with" select="','"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="e"><xsl:call-template name="swap"><xsl:with-param name="s" select="string($d)"/><xsl:with-param name="find" select="'&amp;amp;'"/><xsl:with-param name="with" select="'&amp;'"/></xsl:call-template></xsl:variable>
+    <xsl:call-template name="clean"><xsl:with-param name="s" select="string($e)"/></xsl:call-template>
   </xsl:template>
 
 
@@ -123,13 +175,34 @@
                        or $padTopDesktop != '' or $padBottomDesktop != ''"/>
 
 
-    <!-- Gate at >= 3 slide Datums with a non-empty URL. Below that
+    <!-- Background colour: blank = white (the stylesheet default).
+         "grey" is the pale band; otherwise only a #rgb or #rrggbb
+         hex colour is accepted, anything else is ignored. -->
+    <xsl:variable name="bgRaw" select="translate(normalize-space(/Properties/Datum[@ID='Background']), 'ABCDEFGRYabcdefgry ', 'abcdefgryabcdefgry')"/>
+    <xsl:variable name="bg">
+      <xsl:choose>
+        <xsl:when test="$bgRaw = 'grey' or $bgRaw = 'gray'">#E7EEF1</xsl:when>
+        <xsl:when test="starts-with($bgRaw, '#')
+                        and (string-length($bgRaw) = 4 or string-length($bgRaw) = 7)
+                        and translate(substring($bgRaw, 2), '0123456789abcdef', '') = ''"><xsl:value-of select="$bgRaw"/></xsl:when>
+      </xsl:choose>
+    </xsl:variable>
+
+    <!-- Description length, read by the script: blank, "full" or a number. -->
+    <xsl:variable name="descLength" select="translate(normalize-space(/Properties/Datum[@ID='DescLength']), 'FUL ', 'ful')"/>
+
+    <!-- Locale: only "fr" is passed on (the script works English out
+         for itself and saved copies hold the default "en"). -->
+    <xsl:variable name="isFr" select="starts-with(translate(normalize-space(/Properties/Datum[@ID='Locale']), 'FR', 'fr'), 'fr')"/>
+
+    <!-- Gate at >= 3 slides with a pick or a non-empty URL. Below that
          the carousel has less visual weight than a single hero card
          (2 dots looks broken, 1 dot pointless). Author can queue
          URLs whose case studies don't yet exist in the feed - the
          gate is markup-level; feed misses drop out at runtime. -->
     <xsl:variable name="filledSlideCount"
-                  select="count($slides[normalize-space(Datum[@ID='Url' or @Name='Case Study URL']) != ''])"/>
+                  select="count($slides[normalize-space(Datum[@ID='Url' or @Name='Case Study URL']) != ''
+                                        or Datum[@ID='CaseStudyPick' or starts-with(@Name, 'Pick the case study')]/DCR/*])"/>
 
     <xsl:if test="$filledSlideCount &gt;= 3">
 
@@ -162,6 +235,9 @@
         <xsl:if test="$instructionsText != ''"><xsl:attribute name="data-instructions"><xsl:value-of select="$instructionsText"/></xsl:attribute></xsl:if>
         <xsl:attribute name="data-transition"><xsl:value-of select="$transitionMode"/></xsl:attribute>
         <xsl:if test="$slidePadding"><xsl:attribute name="data-slide-padding">true</xsl:attribute></xsl:if>
+        <xsl:if test="$descLength != ''"><xsl:attribute name="data-desc-length"><xsl:value-of select="$descLength"/></xsl:attribute></xsl:if>
+        <xsl:if test="$isFr"><xsl:attribute name="data-locale">fr</xsl:attribute></xsl:if>
+        <xsl:if test="$bg != ''"><xsl:attribute name="style">--cs-bg: <xsl:value-of select="$bg"/>;</xsl:attribute></xsl:if>
 
         <div class="rbccm-case-studies__container">
 
@@ -207,20 +283,115 @@
               </svg>
             </button>
 
-            <!-- TRACK - one empty shell per slide. JS matches
-                 data-cs-url to a feed record and injects the tile. -->
+            <!-- TRACK - one slide per Group. A picked case study is
+                 printed in full; a URL-only slide is an empty shell the
+                 script fills from the feed (data-cs-url matched by slug). -->
             <div class="rbccm-case-studies__track">
               <xsl:for-each select="$slides">
                 <xsl:variable name="url" select="normalize-space(Datum[@ID='Url' or @Name='Case Study URL'])"/>
-                <xsl:if test="$url != ''">
-                  <div class="rbccm-case-studies__slide">
-                    <xsl:attribute name="data-cs-url"><xsl:value-of select="$url"/></xsl:attribute>
-                    <xsl:variable name="ovEyebrow"  select="normalize-space(Datum[@ID='Eyebrow'  or @Name='Eyebrow Override (blank = use feed)'])"/>
-                    <xsl:variable name="ovReadTime" select="normalize-space(Datum[@ID='ReadTime' or @Name='Read Time Override (blank = use feed)'])"/>
-                    <xsl:if test="$ovEyebrow  != ''"><xsl:attribute name="data-cs-eyebrow"><xsl:value-of select="$ovEyebrow"/></xsl:attribute></xsl:if>
-                    <xsl:if test="$ovReadTime != ''"><xsl:attribute name="data-cs-readtime"><xsl:value-of select="$ovReadTime"/></xsl:attribute></xsl:if>
-                  </div>
-                </xsl:if>
+                <xsl:variable name="ovEyebrow"  select="normalize-space(Datum[@ID='Eyebrow'  or @Name='Eyebrow Override (blank = use feed)'])"/>
+                <xsl:variable name="ovReadTime" select="normalize-space(Datum[@ID='ReadTime' or @Name='Read Time Override (blank = use feed)'])"/>
+                <xsl:variable name="ovTitle"    select="normalize-space(Datum[@ID='TitleOverride' or starts-with(@Name, 'Title Override')])"/>
+
+                <!-- The picked record. Its wrapper element is wildcarded. -->
+                <xsl:variable name="pick" select="Datum[@ID='CaseStudyPick' or starts-with(@Name, 'Pick the case study')]/DCR"/>
+                <xsl:variable name="rec"  select="$pick/*[1]"/>
+
+                <!-- Link for a picked slide: the record's own link, else
+                     the typed URL, else built from where the record is
+                     saved (.../casestudy/data/YYYY/MM/slug gives
+                     /en/expertise/transactions/case-study/YYYY/MM/slug). -->
+                <xsl:variable name="savedRaw">
+                  <xsl:choose>
+                    <xsl:when test="contains($pick/@path, 'casestudy/data/')"><xsl:value-of select="substring-after($pick/@path, 'casestudy/data/')"/></xsl:when>
+                    <xsl:when test="contains($rec/can_url, 'casestudy/data/')"><xsl:value-of select="substring-after($rec/can_url, 'casestudy/data/')"/></xsl:when>
+                  </xsl:choose>
+                </xsl:variable>
+                <xsl:variable name="saved">
+                  <xsl:choose>
+                    <xsl:when test="contains($savedRaw, '.xml')"><xsl:value-of select="substring-before($savedRaw, '.xml')"/></xsl:when>
+                    <xsl:when test="contains($savedRaw, '&amp;')"><xsl:value-of select="substring-before($savedRaw, '&amp;')"/></xsl:when>
+                    <xsl:otherwise><xsl:value-of select="$savedRaw"/></xsl:otherwise>
+                  </xsl:choose>
+                </xsl:variable>
+                <xsl:variable name="pickLink">
+                  <xsl:choose>
+                    <xsl:when test="normalize-space($rec/link) != ''"><xsl:value-of select="normalize-space($rec/link)"/></xsl:when>
+                    <xsl:when test="$url != ''"><xsl:value-of select="$url"/></xsl:when>
+                    <xsl:when test="normalize-space($saved) != ''"><xsl:value-of select="concat('/en/expertise/transactions/case-study/', normalize-space($saved))"/></xsl:when>
+                  </xsl:choose>
+                </xsl:variable>
+                <xsl:variable name="pickTitle">
+                  <xsl:choose>
+                    <xsl:when test="$ovTitle != ''"><xsl:value-of select="$ovTitle"/></xsl:when>
+                    <xsl:otherwise><xsl:call-template name="plain"><xsl:with-param name="s" select="$rec/title"/></xsl:call-template></xsl:otherwise>
+                  </xsl:choose>
+                </xsl:variable>
+
+                <xsl:choose>
+
+                  <!-- PICKED: print the whole card. -->
+                  <xsl:when test="$rec and string($pickLink) != '' and string($pickTitle) != ''">
+                    <xsl:variable name="pickEyebrow">
+                      <xsl:choose>
+                        <xsl:when test="$ovEyebrow != ''"><xsl:value-of select="$ovEyebrow"/></xsl:when>
+                        <xsl:when test="normalize-space($rec/eyebrow) != ''"><xsl:call-template name="plain"><xsl:with-param name="s" select="$rec/eyebrow"/></xsl:call-template></xsl:when>
+                        <xsl:when test="normalize-space($rec/subcategory) != ''"><xsl:call-template name="plain"><xsl:with-param name="s" select="$rec/subcategory"/></xsl:call-template></xsl:when>
+                        <xsl:otherwise>Case Study</xsl:otherwise>
+                      </xsl:choose>
+                    </xsl:variable>
+                    <xsl:variable name="pickDesc"><xsl:call-template name="plain"><xsl:with-param name="s" select="$rec/description"/></xsl:call-template></xsl:variable>
+                    <xsl:variable name="pickThumb" select="normalize-space($rec/thumbnail)"/>
+                    <xsl:variable name="timeRaw">
+                      <xsl:choose>
+                        <xsl:when test="$ovReadTime != ''"><xsl:value-of select="$ovReadTime"/></xsl:when>
+                        <xsl:otherwise><xsl:value-of select="normalize-space($rec/time_to_read)"/></xsl:otherwise>
+                      </xsl:choose>
+                    </xsl:variable>
+                    <xsl:variable name="timeLow" select="translate($timeRaw, 'READLCTU', 'readlctu')"/>
+
+                    <div class="rbccm-case-studies__slide" data-cs-rendered="true">
+                      <xsl:attribute name="data-cs-url"><xsl:value-of select="$pickLink"/></xsl:attribute>
+                      <a class="rbccm-case-studies__card">
+                        <xsl:attribute name="href"><xsl:value-of select="$pickLink"/></xsl:attribute>
+                        <div class="rbccm-case-studies__media">
+                          <xsl:if test="$pickThumb != ''">
+                            <img loading="lazy" alt="">
+                              <xsl:attribute name="src"><xsl:value-of select="$pickThumb"/></xsl:attribute>
+                            </img>
+                          </xsl:if>
+                        </div>
+                        <div class="rbccm-case-studies__body">
+                          <p class="rbccm-case-studies__eyebrow"><xsl:value-of select="$pickEyebrow"/></p>
+                          <div class="rbccm-case-studies__divider" aria-hidden="true"></div>
+                          <h3 class="rbccm-case-studies__title"><xsl:value-of select="$pickTitle"/></h3>
+                          <xsl:if test="string($pickDesc) != ''">
+                            <p class="rbccm-case-studies__desc"><xsl:value-of select="$pickDesc"/></p>
+                          </xsl:if>
+                          <xsl:if test="string($timeRaw) != ''">
+                            <span class="rbccm-case-studies__cta">
+                              <xsl:value-of select="$timeRaw"/>
+                              <xsl:if test="not($isFr) and not(contains($timeLow, 'read')) and not(contains($timeLow, 'lecture'))"> read</xsl:if>
+                              <xsl:text> </xsl:text>
+                              <svg xmlns="http://www.w3.org/2000/svg" width="8" height="10" viewBox="0 0 8 10" fill="currentColor" aria-hidden="true"><path d="M2 0L1 1l3 4-3 4 1 1 4-5z"/></svg>
+                            </span>
+                          </xsl:if>
+                        </div>
+                      </a>
+                    </div>
+                  </xsl:when>
+
+                  <!-- URL ONLY: empty shell, filled by the script. -->
+                  <xsl:when test="$url != ''">
+                    <div class="rbccm-case-studies__slide">
+                      <xsl:attribute name="data-cs-url"><xsl:value-of select="$url"/></xsl:attribute>
+                      <xsl:if test="$ovEyebrow  != ''"><xsl:attribute name="data-cs-eyebrow"><xsl:value-of select="$ovEyebrow"/></xsl:attribute></xsl:if>
+                      <xsl:if test="$ovReadTime != ''"><xsl:attribute name="data-cs-readtime"><xsl:value-of select="$ovReadTime"/></xsl:attribute></xsl:if>
+                      <xsl:if test="$ovTitle    != ''"><xsl:attribute name="data-cs-title"><xsl:value-of select="$ovTitle"/></xsl:attribute></xsl:if>
+                    </div>
+                  </xsl:when>
+
+                </xsl:choose>
               </xsl:for-each>
             </div>
 

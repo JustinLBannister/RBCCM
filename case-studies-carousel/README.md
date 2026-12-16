@@ -25,11 +25,38 @@ all" outlined CTA below.
 
 ## Responsive behaviour
 
-- **Desktop (≥992px)** — slick carousel, 1 slide per view, arrows +
-  dots visible.
-- **Mobile (<992px)** — slick `unslick` in the responsive config.
-  Cards stack vertically as a plain column; no arrows, no dots. The
-  "View all" CTA still renders below.
+The carousel runs at every width, one card at a time, with arrows and
+dots. Below 768px the image sits above the text. Below 1300px the
+arrows are plain chevrons under the card, either side of the dots;
+from 1300px they are circled and sit outside the card.
+
+## Slides: pick or URL
+
+Each slide is filled one of two ways:
+
+- **Pick the case study.** The server prints the whole card into the
+  page from the picked record: title, description, image, link and
+  read time are in the page's HTML without scripts. A pick is a copy
+  taken when it is picked, so after the case study is edited, clear
+  the pick, pick it again and save.
+- **Case Study URL.** Paste the case study's address. The script
+  fills the card from the case-studies feed. A URL that is not in
+  the feed is dropped.
+
+A pick wins over a URL on the same slide, and the two kinds can be
+mixed in one carousel. Fewer than three filled slides prints nothing.
+
+Per slide, "Eyebrow Override", "Read Time Override" and "Title
+Override" replace what the case study supplies.
+
+## Section settings
+
+- **Background colour.** Blank is white. Type `grey` for the pale
+  band (`#E7EEF1`) or a hex colour. Anything else is ignored.
+- **Description length.** Blank cuts the description at about 100
+  characters. Type `full` for the whole description, or a number.
+- **Locale.** Type `fr` on French pages so read times are left as
+  written.
 
 ## Slick init
 

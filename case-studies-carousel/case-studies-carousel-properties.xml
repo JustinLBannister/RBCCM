@@ -1,20 +1,21 @@
 <!-- ============================================================
      Case Studies Carousel - Properties + Data
      ============================================================
-     URL-driven schema (v2). Replaces the earlier DCR-picker
-     approach that hung TeamSite's publish walk. Authors paste
-     the public URL of a case study - the runtime JS fetches the
-     shared case-studies feed
+     Each slide is a picked case study or a pasted URL.
+
+     Picked: the server prints the whole card into the page from
+     the picked record, so title, description, image and link are
+     in the HTML without scripts.
+
+     URL only: the script fetches the shared case-studies feed
        /en/expertise/transactions/data/case-studies.page
-     matches each slide's URL to a feed record by slug, and
-     hydrates the tile markup (title / description / thumbnail /
-     eyebrow / read-time) from the feed.
+     matches the slide's URL to a feed record by slug, and fills
+     the card (title / description / thumbnail / eyebrow /
+     read-time) from the feed.
 
-     Publish is instant: TeamSite only serializes text Datums.
-     No DCR references, no external calls, no dep-walk hang risk.
-
-     Optional per-slide overrides let authors tweak eyebrow or
-     read-time without touching the case-study DCR itself.
+     A pick wins over a URL on the same slide; the two kinds can
+     be mixed. Optional per-slide overrides change the eyebrow,
+     read time or title without touching the case study itself.
 
      Deploy alongside the skin:
        /assets/rbccm/css/components/case-studies-carousel.css
@@ -81,6 +82,18 @@
        CSS override so authors don't need to edit stylesheet. -->
   <Datum ID="SlidePadding" Type="Boolean" Name="Slide Padding (15px each side)">false</Datum>
 
+  <!-- === BACKGROUND ==========================================
+       Colour behind the whole section. Blank = white. Type
+       "grey" for the pale band (#E7EEF1) or any hex colour
+       such as #E7EEF1. Anything else is ignored. -->
+  <Datum ID="Background" Type="String" Name="Background colour (blank = white; type grey, or a hex colour such as #E7EEF1)"></Datum>
+
+  <!-- === DESCRIPTION LENGTH ==================================
+       Blank = cut at about 100 characters with an ellipsis.
+       Type "full" to show the whole description, or a number
+       of characters (for example 160). -->
+  <Datum ID="DescLength" Type="String" Name="Description length (blank = about 100 characters; type full, or a number)"></Datum>
+
 
   <!-- === FEED URL =============================================
        Where the JS fetches case-study metadata from. Default
@@ -112,8 +125,8 @@
 
 
   <!-- === SECTION PADDING (optional overrides) ================
-       Blank = baked-in defaults (40/16 mobile, 64/24 992+,
-       64/170 1440+). Supply any CSS length to override. Written
+       Blank = baked-in defaults (40px mobile, 64px 992+; the
+       side gutter is always 23px). Supply any CSS length to override. Written
        as CSS custom properties on the section so the stylesheet
        keeps its defaults and an override is a one-Datum change. -->
   <Datum ID="PadTopMobile"     Type="String" Name="Mobile padding-top (blank = 40px)"/>
@@ -126,10 +139,9 @@
 <Data>
 
   <!-- === CASE STUDY SLIDES ===================================
-       One Group per slide. Author's only required input is the
-       case-study URL. Everything else - title, description,
-       image, eyebrow, read-time - is read from the shared
-       case-studies feed at render time by the JS runtime.
+       One Group per slide. Pick the case study (printed into
+       the page by the server) or paste its URL (filled from the
+       shared case-studies feed by the script).
 
        WORKFLOW
          1. Browse to the case study on the site.
@@ -137,7 +149,7 @@
          3. Paste into the Case Study URL Datum below.
          4. Save + publish. Done.
 
-       PER-SLIDE OVERRIDES (both optional)
+       PER-SLIDE OVERRIDES (all optional)
          Eyebrow Override    - replaces the eyebrow the feed
                                would show for this record. Use
                                to say "Featured deal" on one
@@ -156,7 +168,21 @@
          Replicatable="true"
          CloneGroupID="cs-slide">
 
+    <!-- Pick the case study here and the server prints the whole
+         card into the page (title, description, image, link), so
+         it is there without scripts. Leave it empty and paste a
+         URL below to have the script fill the card from the feed
+         instead. A pick wins over a URL. A pick is a copy taken
+         when it is picked: after the case study is edited, clear
+         the pick, pick it again and save. -->
+    <Datum ID="CaseStudyPick" Type="DCR" Name="Pick the case study (prints the card in the page; wins over the URL)">
+      <DCR Category="rbccm" Type="casestudy"/>
+      <DCR-Category Name="rbccm">
+        <DCR-Type Name="casestudy"/>
+      </DCR-Category>
+    </Datum>
     <Datum ID="Url"      Type="String" Name="Case Study URL"></Datum>
+    <Datum ID="TitleOverride" Type="String" Name="Title Override (blank = use the case study's title)"></Datum>
     <Datum ID="Eyebrow"  Type="String" Name="Eyebrow Override (blank = use feed)"></Datum>
     <Datum ID="ReadTime" Type="String" Name="Read Time Override (blank = use feed)"></Datum>
 
