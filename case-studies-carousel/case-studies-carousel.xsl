@@ -38,8 +38,8 @@
   </xsl:template>
 
 
-  <!-- swap - recursive string replace (XSLT 1.0). -->
-  <xsl:template name="swap">
+  <!-- rbccm-cs-swap - recursive string replace (XSLT 1.0). -->
+  <xsl:template name="rbccm-cs-swap">
     <xsl:param name="s" select="''"/>
     <xsl:param name="find"/>
     <xsl:param name="with"/>
@@ -47,7 +47,7 @@
       <xsl:when test="$find != '' and contains($s, $find)">
         <xsl:value-of select="substring-before($s, $find)"/>
         <xsl:value-of select="$with"/>
-        <xsl:call-template name="swap">
+        <xsl:call-template name="rbccm-cs-swap">
           <xsl:with-param name="s" select="substring-after($s, $find)"/>
           <xsl:with-param name="find" select="$find"/>
           <xsl:with-param name="with" select="$with"/>
@@ -57,14 +57,14 @@
     </xsl:choose>
   </xsl:template>
 
-  <!-- strip-tags - drop anything between < and > in authored text. -->
-  <xsl:template name="strip-tags">
+  <!-- rbccm-cs-strip-tags - drop anything between < and > in authored text. -->
+  <xsl:template name="rbccm-cs-strip-tags">
     <xsl:param name="s" select="''"/>
     <xsl:choose>
       <xsl:when test="contains($s, '&lt;') and contains(substring-after($s, '&lt;'), '&gt;')">
         <xsl:value-of select="substring-before($s, '&lt;')"/>
         <xsl:text> </xsl:text>
-        <xsl:call-template name="strip-tags">
+        <xsl:call-template name="rbccm-cs-strip-tags">
           <xsl:with-param name="s" select="substring-after(substring-after($s, '&lt;'), '&gt;')"/>
         </xsl:call-template>
       </xsl:when>
@@ -72,17 +72,17 @@
     </xsl:choose>
   </xsl:template>
 
-  <!-- plain - record text as plain text: tags out, the written-out
+  <!-- rbccm-cs-plain - record text as plain text: tags out, the written-out
        entities editors use (&#36; for a dollar sign, &period;,
        &comma;, &amp;) turned back into characters, whitespace
        folded. The script decodes any other entity left over. -->
-  <xsl:template name="plain">
+  <xsl:template name="rbccm-cs-plain">
     <xsl:param name="s" select="''"/>
-    <xsl:variable name="a"><xsl:call-template name="strip-tags"><xsl:with-param name="s" select="string($s)"/></xsl:call-template></xsl:variable>
-    <xsl:variable name="b"><xsl:call-template name="swap"><xsl:with-param name="s" select="string($a)"/><xsl:with-param name="find" select="'&amp;#36;'"/><xsl:with-param name="with" select="'$'"/></xsl:call-template></xsl:variable>
-    <xsl:variable name="c"><xsl:call-template name="swap"><xsl:with-param name="s" select="string($b)"/><xsl:with-param name="find" select="'&amp;period;'"/><xsl:with-param name="with" select="'.'"/></xsl:call-template></xsl:variable>
-    <xsl:variable name="d"><xsl:call-template name="swap"><xsl:with-param name="s" select="string($c)"/><xsl:with-param name="find" select="'&amp;comma;'"/><xsl:with-param name="with" select="','"/></xsl:call-template></xsl:variable>
-    <xsl:variable name="e"><xsl:call-template name="swap"><xsl:with-param name="s" select="string($d)"/><xsl:with-param name="find" select="'&amp;amp;'"/><xsl:with-param name="with" select="'&amp;'"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="a"><xsl:call-template name="rbccm-cs-strip-tags"><xsl:with-param name="s" select="string($s)"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="b"><xsl:call-template name="rbccm-cs-swap"><xsl:with-param name="s" select="string($a)"/><xsl:with-param name="find" select="'&amp;#36;'"/><xsl:with-param name="with" select="'$'"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="c"><xsl:call-template name="rbccm-cs-swap"><xsl:with-param name="s" select="string($b)"/><xsl:with-param name="find" select="'&amp;period;'"/><xsl:with-param name="with" select="'.'"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="d"><xsl:call-template name="rbccm-cs-swap"><xsl:with-param name="s" select="string($c)"/><xsl:with-param name="find" select="'&amp;comma;'"/><xsl:with-param name="with" select="','"/></xsl:call-template></xsl:variable>
+    <xsl:variable name="e"><xsl:call-template name="rbccm-cs-swap"><xsl:with-param name="s" select="string($d)"/><xsl:with-param name="find" select="'&amp;amp;'"/><xsl:with-param name="with" select="'&amp;'"/></xsl:call-template></xsl:variable>
     <xsl:call-template name="clean"><xsl:with-param name="s" select="string($e)"/></xsl:call-template>
   </xsl:template>
 
@@ -324,7 +324,7 @@
                 <xsl:variable name="pickTitle">
                   <xsl:choose>
                     <xsl:when test="$ovTitle != ''"><xsl:value-of select="$ovTitle"/></xsl:when>
-                    <xsl:otherwise><xsl:call-template name="plain"><xsl:with-param name="s" select="$rec/title"/></xsl:call-template></xsl:otherwise>
+                    <xsl:otherwise><xsl:call-template name="rbccm-cs-plain"><xsl:with-param name="s" select="$rec/title"/></xsl:call-template></xsl:otherwise>
                   </xsl:choose>
                 </xsl:variable>
 
@@ -335,12 +335,12 @@
                     <xsl:variable name="pickEyebrow">
                       <xsl:choose>
                         <xsl:when test="$ovEyebrow != ''"><xsl:value-of select="$ovEyebrow"/></xsl:when>
-                        <xsl:when test="normalize-space($rec/eyebrow) != ''"><xsl:call-template name="plain"><xsl:with-param name="s" select="$rec/eyebrow"/></xsl:call-template></xsl:when>
-                        <xsl:when test="normalize-space($rec/subcategory) != ''"><xsl:call-template name="plain"><xsl:with-param name="s" select="$rec/subcategory"/></xsl:call-template></xsl:when>
+                        <xsl:when test="normalize-space($rec/eyebrow) != ''"><xsl:call-template name="rbccm-cs-plain"><xsl:with-param name="s" select="$rec/eyebrow"/></xsl:call-template></xsl:when>
+                        <xsl:when test="normalize-space($rec/subcategory) != ''"><xsl:call-template name="rbccm-cs-plain"><xsl:with-param name="s" select="$rec/subcategory"/></xsl:call-template></xsl:when>
                         <xsl:otherwise>Case Study</xsl:otherwise>
                       </xsl:choose>
                     </xsl:variable>
-                    <xsl:variable name="pickDesc"><xsl:call-template name="plain"><xsl:with-param name="s" select="$rec/description"/></xsl:call-template></xsl:variable>
+                    <xsl:variable name="pickDesc"><xsl:call-template name="rbccm-cs-plain"><xsl:with-param name="s" select="$rec/description"/></xsl:call-template></xsl:variable>
                     <xsl:variable name="pickThumb" select="normalize-space($rec/thumbnail)"/>
                     <xsl:variable name="timeRaw">
                       <xsl:choose>
