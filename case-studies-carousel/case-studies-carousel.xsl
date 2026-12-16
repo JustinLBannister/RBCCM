@@ -175,6 +175,15 @@
                        or $padTopDesktop != '' or $padBottomDesktop != ''"/>
 
 
+    <!-- "Last updated" is added to the CSS and JS addresses as ?v=...
+         so a new upload is fetched straight away; the server keeps
+         each address for about a day. Blank adds nothing. Only
+         letters, digits, dot, dash and underscore are kept. -->
+    <xsl:variable name="cacheRaw" select="normalize-space(/Properties/Datum[@ID='CacheVersion'])"/>
+    <xsl:variable name="cacheVersion">
+      <xsl:if test="translate($cacheRaw, 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-_', '') = ''"><xsl:value-of select="$cacheRaw"/></xsl:if>
+    </xsl:variable>
+
     <!-- Background colour: blank = white (the stylesheet default).
          "grey" is the pale band; otherwise only a #rgb or #rrggbb
          hex colour is accepted, anything else is ignored. -->
@@ -207,7 +216,9 @@
     <xsl:if test="$filledSlideCount &gt;= 3">
 
       <!-- === EXTERNAL CSS === -->
-      <link rel="stylesheet" href="/assets/rbccm/css/components/case-studies-carousel.css"/>
+      <link rel="stylesheet">
+        <xsl:attribute name="href">/assets/rbccm/css/components/case-studies-carousel.css<xsl:if test="$cacheVersion != ''">?v=<xsl:value-of select="$cacheVersion"/></xsl:if></xsl:attribute>
+      </link>
 
       <!-- Inline padding overrides. -->
       <xsl:if test="$hasPadOverride">
@@ -442,7 +453,9 @@
       </section>
 
       <!-- === EXTERNAL JS === -->
-      <script src="/assets/rbccm/js/components/case-studies-carousel.js"></script>
+      <script>
+        <xsl:attribute name="src">/assets/rbccm/js/components/case-studies-carousel.js<xsl:if test="$cacheVersion != ''">?v=<xsl:value-of select="$cacheVersion"/></xsl:if></xsl:attribute>
+      </script>
 
     </xsl:if><!-- /filledSlideCount >= 3 -->
 

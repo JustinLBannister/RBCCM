@@ -55,6 +55,10 @@ Override" replace what the case study supplies.
   band (`#E7EEF1`) or a hex colour. Anything else is ignored.
 - **Description length.** Blank cuts the description at about 100
   characters. Type `full` for the whole description, or a number.
+- **Last updated.** Bump it after every CSS or JS upload, on every
+  copy of the component (format YYYY-MM-DD-HHMM). It is added to the
+  CSS and JS addresses so browsers fetch the new files; without it
+  the server keeps serving the previous files for about a day.
 - **Locale.** Type `fr` on French pages so read times are left as
   written.
 
