@@ -173,6 +173,25 @@
   object-position: 50% 50%;
   width: 100% !important;
 }
+/* Image hover, matching the Outlook featured insight: the photo
+   grows slightly inside its rounded frame while the row is hovered.
+   The image is not a link, so this is a visual cue only. */
+.rbccm-insight-list__img.rbccm-insight-list__img--etf-innovators {
+  transition: transform 0.4s ease;
+}
+@media (hover: hover) {
+  .rbccm-insight-list__item.rbccm-insight-list__item--etf-innovators:hover .rbccm-insight-list__img.rbccm-insight-list__img--etf-innovators {
+    transform: scale(1.08);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rbccm-insight-list__img.rbccm-insight-list__img--etf-innovators {
+    transition: none;
+  }
+  .rbccm-insight-list__item.rbccm-insight-list__item--etf-innovators:hover .rbccm-insight-list__img.rbccm-insight-list__img--etf-innovators {
+    transform: none;
+  }
+}
 
 /* Content: category, title, summary, meta, button, 12 apart. */
 .rbccm-insight-list__content.rbccm-insight-list__content--etf-innovators {

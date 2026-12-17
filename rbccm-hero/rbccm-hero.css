@@ -1635,14 +1635,8 @@ h1.rbccm-hero__body,    p.rbccm-hero__body {
   .rbccm-hero--etf-innovators { padding: 118px 0 120px; }   /* 98 nav (from 768) + 20; bottom clears the name tag */
 }
 @media (min-width: 992px) {
-  /* 470px until the banner art (2880 x 700, shown below the 98px nav)
-     is wider than its 372px slot, from about a 1530 window. Past that
-     the art scales with the width, so the section grows with it (98px
-     nav + 24.3vw of art) to keep the whole banner in view, up to
-     620px. */
   .rbccm-hero--etf-innovators {
     min-height: 470px;
-    min-height: clamp(470px, calc(98px + 24.3vw), 620px);
     padding-bottom: 56px;      /* top stays 118 (98 nav + 20) from 768 */
   }
 }
@@ -1677,18 +1671,29 @@ h1.rbccm-hero__body,    p.rbccm-hero__body {
   position: absolute;
 }
 @media (min-width: 992px) {
-  /* Desktop art is a 2880 x 700 banner made for the area below the
-     nav, so the layer starts at the nav's bottom edge (98px) instead
-     of under it, and the art is pinned to the top: the subject's head
-     is never covered or cropped. Up to about a 1530 window the art is
-     wider than the section and its sides are cropped; the horizontal
-     position keeps the subject (62% across the art, 946px at this
-     scale) three quarters of the way across narrow desktops, clear of
-     the copy, and settles to the art's left edge from about 1260. */
+  /* Desktop art is a wide banner (1920 x 467) made for the area below
+     the nav. The layer starts at the nav's bottom edge (98px) instead
+     of under it, so the subject's head is never covered by the nav.
+     The art is always drawn at the layer's full height and centred, so
+     the subject keeps the same size and the same place against the
+     copy at every desktop width. At that size the art is about 1497px
+     wide: narrower windows crop its sides evenly; wider windows show a
+     band of the art's own edge colour on each side, with the art's
+     last 170px fading into it so there is no hard edge. Layers, top
+     first: left fade, right fade, the art, the two edge colours. */
   .rbccm-hero--etf-innovators .rbccm-hero__bg-image {
-    background-image: var(--rbccm-hero-bg-desktop);
-    background-position: left top;
-    background-position: min(0px, calc(75vw - 946px)) top;
+    background-image:
+      linear-gradient(90deg, #04408F 0%, #04408F 8px, rgba(4, 64, 143, 0) 100%),
+      linear-gradient(270deg, #1856A6 0%, #1856A6 8px, rgba(24, 86, 166, 0) 100%),
+      var(--rbccm-hero-bg-desktop),
+      linear-gradient(90deg, #03306F 0%, #04408F calc(50% - 748px), #04408F 50%, #1856A6 50%, #1856A6 calc(50% + 748px), #0F4488 100%);
+    background-position:
+      calc(50% - 662px) top,
+      calc(50% + 662px) top,
+      center top,
+      center top;
+    background-repeat: no-repeat;
+    background-size: 180px 100%, 180px 100%, auto 100%, 100% 100%;
     top: 98px;
   }
   /* Desktop: navy behind the copy, fading out before the photo. */
@@ -1749,7 +1754,7 @@ h1.rbccm-hero__body,    p.rbccm-hero__body {
   letter-spacing: -0.16px;
   line-height: 150%;
   margin: 0;
-  max-width: 510px;
+  max-width: 472px;
 }
 .rbccm-hero--etf-innovators .rbccm-hero__subtitle strong { font-weight: 700; }
 /* Tablet (768-991): a 450px paragraph, and the art anchored
@@ -1763,7 +1768,7 @@ h1.rbccm-hero__body,    p.rbccm-hero__body {
     font-size: 15px;           /* desktop: Roboto 15 / 150% */
     letter-spacing: 0;
     line-height: 150%;
-    max-width: 554px;
+    max-width: 472px;
   }
 }
 
