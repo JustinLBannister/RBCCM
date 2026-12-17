@@ -25,7 +25,7 @@ $(document).ready(function() {
                page that uses this script scrolls to the content column. */
             var $target = $('#awards-table').length ? $('#awards-table') : $('#content-column');
             if ($target.length) {
-                $("html, body").stop(true).animate({ scrollTop: $target.offset().top - 100}, 500);
+                $("html, body").animate({ scrollTop: $target.offset().top - 100}, 500);
             }
         });
     });
